@@ -5,7 +5,7 @@ Jeu d'arcade 3D pour téléphone, à jouer en paysage dans le navigateur. Il est
 > **État** : en développement. La version en ligne montre pour l'instant une vitrine des modèles 3D.
 
 ## Jouer
-- **En ligne** : le lien GitHub Pages du dépôt.
+- **En ligne** : https://gerarbolo.github.io/midnight-delivery/ (ajouter `?modele=police`, `?modele=scooter`… pour voir un seul modèle).
 - **Sur son ordinateur** : depuis ce dossier, lancer un petit serveur local puis ouvrir http://localhost:8080 :
   ```
   python3 -m http.server 8080

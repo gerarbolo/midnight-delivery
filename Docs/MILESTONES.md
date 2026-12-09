@@ -64,8 +64,8 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 ### M0.3 — Mise en ligne · 🚧
 - **Fonctionnalités** : F-100
 - **Tâches** :
-  - [ ] Créer le dépôt Git (fait le 9 déc. : branche `main`, `.gitignore`, `README.md`) et le dépôt GitHub public `midnight-delivery`, envoyer le code
-  - [ ] Activer GitHub Pages
+  - [x] Créer le dépôt Git et le dépôt GitHub public `midnight-delivery` (https://github.com/gerarbolo/midnight-delivery), envoyer le code
+  - [x] Activer GitHub Pages (branche `main`, https forcé, `.nojekyll`) → https://gerarbolo.github.io/midnight-delivery/
   - [ ] Ouvrir le lien https sur un Android et sur un iPhone
 - **Critère de fin** : la vitrine des modèles s'ouvre par le lien GitHub Pages sur les deux téléphones.
 - **Terminée le** : —

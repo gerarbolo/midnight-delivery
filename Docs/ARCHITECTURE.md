@@ -222,7 +222,7 @@ Une image de jeu (environ 1/60 s) :
 ## Configuration et environnements
 - **Développement** : un serveur local est obligatoire (les modules JavaScript ne marchent pas en ouvrant `index.html` en double-clic). Au choix : extension *Live Server* de VS Code, ou `npx serve .`, ou `python3 -m http.server`.
 - **Test sur téléphone** : même Wi-Fi que l'ordinateur et adresse IP locale (ex. `http://192.168.1.20:8080`), ou lien GitHub Pages. L'installation sur l'écran d'accueil demande le lien **https** de GitHub Pages.
-- **Publication** : envoi du code sur la branche principale du dépôt GitHub → GitHub Pages publie automatiquement.
+- **Publication** : envoi du code sur la branche `main` de https://github.com/gerarbolo/midnight-delivery → GitHub Pages publie automatiquement en 1 à 2 minutes sur https://gerarbolo.github.io/midnight-delivery/. Le fichier vide `.nojekyll` demande à GitHub de servir les fichiers tels quels. L'outil `gh` est installé dans `~/.local/gh/bin/gh`.
 - **Applications (M9)** : Capacitor copie le dossier du jeu dans des projets Android Studio et Xcode.
 - Aucune variable d'environnement ni clé secrète.
 
