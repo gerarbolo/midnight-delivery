@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M1.1 terminée (9 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/debogage.js` (provisoire), `js/vitrine.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M1.2 terminée (9 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/debogage.js` (provisoire), `js/vitrine.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -30,7 +30,7 @@ Les 19 modèles ont été exportés avec Three.js r180 (`THREE.GLTFExporter r180
 |---|---|---|---|
 | `three` (`three.module.js`) | r180 | tous les modules 3D | Moteur de rendu 3D |
 | `GLTFLoader` (addons de Three.js) | r180 | `chargement.js` | Lire les fichiers `.glb` |
-| `BufferGeometryUtils` (addons de Three.js) | r180 | `chargement.js`, `ville.js` | Fusionner les morceaux d'un modèle en un seul objet |
+| `BufferGeometryUtils` (addons de Three.js) | r180 | `chargement.js`, `ville.js` | Fusionner les morceaux d'un modèle (ou les dalles de trottoir) en un seul objet |
 | Capacitor (`@capacitor/core`, `android`, `ios`) | — | M9 seulement | Applications des stores |
 | `@capacitor/haptics` | — | M9 seulement | Vibrations sur iPhone (impossible depuis Safari) |
 
@@ -52,7 +52,8 @@ Jeux/
 │   ├── vitrine.js          # PROVISOIRE (M0.2-M1) : les 19 modèles alignés (?vitrine), supprimé en fin de M1
 │   ├── debogage.js         # PROVISOIRE (M1) : vues de contrôle « dessus » et « rue », remplacé par la caméra du joueur en M2
 │   ├── scene.js            # moteur de rendu, caméra 3e personne, lumières, brouillard
-│   ├── ville.js            # grille 8×8, graphe des rues, routes, bâtiments, réverbères
+│   ├── ville.js            # grille 8×8, graphe des rues, routes, trottoirs, marquages
+│   ├── batiments.js        # placement des immeubles (graine fixe), campanile, cafés, tri des immeubles visibles
 │   ├── joueur.js           # scooter sur rails, voies, verrou de virage, demi-tour, turbo
 │   ├── livreur.js          # personnage en blocs fabriqué dans le code
 │   ├── commandes.js        # glissement du pouce, boutons tactiles, clavier
@@ -146,7 +147,7 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 
 ### scene.js — rendu
 - **Rôle** : crée le moteur de rendu, la caméra 3e personne, les lumières de nuit et le brouillard.
-- **Points d'attention** : densité de pixels plafonnée (`PERF.pixelRatioMax`, ex. 1,5) ; distance de vue de la caméra = fin du brouillard, pour ne pas dessiner ce qu'on ne voit pas ; ombres coupées ou limitées au scooter.
+- **Points d'attention** : densité de pixels plafonnée (`PERF.pixelRatioMax`, ex. 1,5) ; la caméra voit loin (`CAMERA.loin`) pour le campanile, mais `batiments.js` ne dessine pas les immeubles cachés par le brouillard ; ombres coupées ou limitées au scooter.
 
 ### ville.js — la ville
 - **Rôle** : construit la grille de 8 × 8 carrefours et son **graphe** (carrefours = nœuds, rues = segments), les routes à 3 voies, les lignes de verrou, les pâtés de maisons, le campanile, les réverbères.
@@ -158,7 +159,20 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
   - `dimensions` : `largeurRoute` (voies × largeur de voie), `bordRoutes` (bord extérieur des rues du bord), `limite` (demi-côté de la ville, cadre compris).
 - **Le dessin** : 3 dessins pour toutes les rues. Le sol est en asphalte, donc là où il n'y a pas de trottoir, c'est la route. Les pâtés et un cadre tout autour de la ville sont des dalles de trottoir de 15 cm, fusionnées en un objet ; le cadre empêche les rues du bord de sembler continuer. Les marquages (tirets entre les voies, lignes de verrou) sont fusionnés en un objet qui ignore l'éclairage.
 - **Ligne de verrou** : à `distanceVerrou` (10 m) **du bord du carrefour**, pas de son centre. Chaque rue en a deux, une par sens.
-- **Dépend de** : `chargement.js` (à partir de M1.2), `config.js`, `BufferGeometryUtils`
+- **Dépend de** : `config.js`, `BufferGeometryUtils`
+
+### batiments.js — les bâtiments
+- **Rôle** : place les 462 bâtiments (avec 8 × 8 carrefours) et les dessine.
+- **Fonction** : `creerBatiments(scene, ville, modeles)` renvoie `placements` (un objet par bâtiment : `nom`, `x`, `z` du centre au sol, `direction` de la façade, `echelle`) et `mettreAJour(camera)`, à appeler à chaque image une fois la caméra placée.
+- **Placement** :
+  - Chaque pâté reçoit 4 rangées, une par côté, façade vers la rue, à `largeurTrottoir` du bord de la route. Elles tournent **en moulinet** : la rangée nord part du coin nord-ouest et s'arrête où commence le 1er bâtiment de la rangée est, etc. Chaque coin appartient à une seule rangée, donc aucune façade n'est traversée (les arrières peuvent se chevaucher au fond du pâté, invisible depuis la rue).
+  - Le 1er bâtiment de chaque rangée est un café d'angle avec la probabilité `probabiliteCafe`, tourné pour que sa terrasse fasse le coin. Ensuite, on tire des immeubles (jamais deux identiques côte à côte) tant qu'ils rentrent, puis on les agrandit entre `echelleMin` et `echelleMax` pour combler ; le reste devient des ruelles.
+  - Le pâté du centre est une place : le campanile au milieu, un café à chaque coin.
+  - Un cadre d'immeubles tournés vers la ville l'entoure, sur la bande `bordure`.
+  - Le hasard vient d'un petit générateur à graine (`mulberry32`, graine `VILLE.graine`) : la ville est identique à chaque partie.
+- **Dessin** : un `InstancedMesh` par modèle pour le corps et un pour les lumières, qui partagent la même liste de positions : 14 dessins pour tous les immeubles et cafés, plus 2 pour le campanile. À chaque image, `trierVisibles` ne garde que les exemplaires devant la caméra et à moins de `BROUILLARD.fin` (piège P-12) : environ 30 exemplaires et moins de 100 000 triangles au niveau de la rue.
+- **Campanile** : objet à part, avec des copies des deux matériaux qui **ignorent le brouillard**, pour rester visible de partout (F-024). C'est pour lui que la caméra voit jusqu'à `CAMERA.loin` (1 000 m) au lieu de s'arrêter à la fin du brouillard.
+- **Dépend de** : `chargement.js` (`MATERIAUX`), `ville.js` (`DIRECTIONS`), `config.js`
 - **Utilisé par** : `joueur.js`, `trafic.js`, `missions.js`, `guidage.js`, `interface.js` (mini-carte)
 - **Points d'attention** : les immeubles identiques sont dessinés en une fois (`InstancedMesh`). La disposition est tirée au hasard avec une graine fixe, pour que la ville soit la même à chaque partie (on apprend la carte).
 
@@ -251,6 +265,8 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-09 | Modèles fusionnés en couleurs de sommets + immeubles instanciés | Passer de milliers à moins de ~150 dessins par image sur téléphone | Afficher les modèles bruts |
 | 2026-12-09 | Ville générée par une graine fixe | Même carte à chaque partie : le joueur l'apprend | Carte dessinée à la main (trop long), carte aléatoire à chaque partie |
 | 2026-12-09 | HUD en HTML/CSS au-dessus du canvas | Plus simple à mettre en page et à rendre lisible que du texte en 3D | HUD dessiné dans Three.js |
+| 2026-12-09 | Rues de 50 m entre deux centres de carrefours (au lieu de 40) | Avec 40 m, il restait ~10 m par côté de pâté : les immeubles (10 à 17 m de large) ne tenaient pas | 60 m (rythme plus lent, plus d'immeubles à dessiner) ; immeubles réduits à 65 % (portes plus petites que le livreur) |
+| 2026-12-09 | Tri des immeubles visibles fait par le jeu, à chaque image | Un `InstancedMesh` est dessiné en entier dès qu'un exemplaire est visible (2 millions de triangles) | Découper la ville en quartiers fusionnés (beaucoup plus de mémoire) |
 
 ## À préciser
 - Vitesse du scooter, longueur des rues et largeur des voies : à fixer en M2 (valeurs de départ dans `config.js`).
@@ -259,5 +275,6 @@ Une image de jeu (environ 1/60 s) :
 - `Building 2` (palais vénitien) contient un morceau de canal et des poteaux d'amarrage (`canal`, `mooring_poles`) : à masquer ou à placer en bord d'eau.
 - Budget visé sur téléphone : moins de ~150 dessins et ~300 000 triangles par image (à confirmer par mesure en M1).
 - Copie de Lato en local (`assets/polices/`) ou police système en repli.
-- **Deux lignes de verrou par rue** (une par sens), à 9,5 m l'une de l'autre avec des rues de 40 m : en roulant, on croise d'abord celle de l'autre sens. À trancher en M2.3 en conduisant : n'éclairer que la prochaine ligne utile, la dessiner en dents de requin tournées vers le joueur, ou allonger les rues.
-- **Taille des pâtés** : 29,5 m de côté avec des rues de 40 m (40 − 10,5 de route). Les immeubles mesurent jusqu'à 16,8 m de large et 15,1 m de profondeur : à vérifier en M1.2 qu'ils tiennent sur chaque côté avec le café d'angle.
+- **Deux lignes de verrou par rue** (une par sens), à 19,5 m l'une de l'autre avec des rues de 50 m : en roulant, on croise d'abord celle de l'autre sens. À trancher en M2.3 en conduisant : n'éclairer que la prochaine ligne utile, la dessiner en dents de requin tournées vers le joueur, ou allonger les rues.
+- **Pub très fréquent** : le pub (`immeuble5`, le plus étroit) sert souvent à combler la fin des rangées : 112 pubs sur 462 bâtiments. À équilibrer si la ville paraît répétitive (poids par immeuble dans `config.js`).
+- **Campanile sans brouillard** : vu de près, il est un peu plus net que les immeubles voisins ; à revoir avec l'ambiance de nuit (M1.3).

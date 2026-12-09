@@ -81,6 +81,12 @@ Problèmes classiques de ce type de projet (Three.js, navigateur mobile, PWA). I
 - **Causes** : le nom écrit dans `config.js` n'est pas exactement celui que voit Three.js. Le chargeur de Three.js **retire les points, deux-points, crochets et barres obliques** des noms et remplace les espaces par `_`. Fausse piste : le fichier `.glb` contient bien `scooter.headlight.lens`.
 - **Remèdes** : écrire le nom sans ces caractères (`scooterheadlightlens`). Pour connaître le nom exact d'une pièce : `console.log` de `piece.name` dans `preparerModele()` (`js/chargement.js`).
 
+### P-12 — Le téléphone rame dès que la ville a ses immeubles
+**Mots-clés** : InstancedMesh, frustumCulled, triangles, performance, brouillard
+- **Symptômes** : le compteur affiche plus de 2 millions de triangles au niveau de la rue ; les images/s chutent.
+- **Causes** : un `InstancedMesh` est trié par Three.js **en bloc** : si un seul exemplaire est visible, tous les exemplaires sont dessinés, même ceux cachés derrière la caméra ou dans le brouillard.
+- **Remèdes** : `batiments.js` fait le tri lui-même à chaque image (`trierVisibles`) : il ne recopie que les exemplaires devant la caméra et à moins de `BROUILLARD.fin`, et règle `count`. Les `InstancedMesh` ont `frustumCulled = false`. Seule la vue de dessus (débogage) dessine toute la ville.
+
 ---
 
 <!-- Gabarit d'une entrée :

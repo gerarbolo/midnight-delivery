@@ -8,7 +8,7 @@ Dernière mise à jour : 2026-12-09
 | Milestone | Objectif | Fonctionnalités | Avancement | Audit | Statut |
 |---|---|---|---|---|---|
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 reporté à la fin de M1 | ✅ |
-| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 1/3 | 🔍 (avec M0) | 🚧 |
+| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 2/3 | 🔍 (avec M0) | 🚧 |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 0/4 | | 📝 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
@@ -94,14 +94,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : la vue de dessus montre toute la grille, les 3 voies et les lignes de verrou.
 - **Terminée le** : 2026-12-09 (vérifié sur ordinateur : 64 carrefours, 112 rues, graphe cohérent ; 3 dessins et 2 878 triangles pour toutes les rues ; reste à regarder sur téléphone après mise en ligne)
 
-### M1.2 — Bâtiments et repères · 📝
+### M1.2 — Bâtiments et repères · ✅
 - **Fonctionnalités** : F-020, F-024, F-025
 - **Tâches** :
-  - [ ] Remplir les pâtés avec les 6 immeubles, tirés au hasard avec une graine fixe, dessinés en `InstancedMesh`
-  - [ ] Campanile au centre, cafés d'angle aux coins
-  - [ ] Masquer le morceau de canal du palais vénitien si besoin
+  - [x] Remplir les pâtés avec les 6 immeubles, tirés au hasard avec une graine fixe, dessinés en `InstancedMesh` (`js/batiments.js`)
+  - [x] Campanile au centre, cafés d'angle aux coins
+  - [x] Masquer le morceau de canal du palais vénitien si besoin
 - **Critère de fin** : la ville est entière, identique à chaque rechargement, campanile visible depuis le bord.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-09 (vérifié sur ordinateur : 462 bâtiments, aucun sur une route, aucune façade traversée, même ville à chaque tirage ; au niveau de la rue 17 à 19 dessins et 70 000 à 95 000 triangles ; rues passées de 40 à 50 m, choix du développeur, car les immeubles ne tenaient pas dans les pâtés)
 
 ### M1.3 — Ambiance de nuit et performance · 📝
 - **Fonctionnalités** : F-022, F-101

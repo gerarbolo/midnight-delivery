@@ -24,12 +24,13 @@ export function creerScene(canvas) {
   scene.background = new THREE.Color(CONFIG.COULEURS.brouillard);
 
   // --- La caméra : l'œil du joueur ---
-  // La distance de vue s'arrête à la fin du brouillard : inutile de dessiner ce qu'on ne voit pas.
+  // Elle voit loin pour que le campanile reste visible de partout. Ce qui est caché par le brouillard
+  // n'est pas dessiné pour autant : batiments.js ne garde que les immeubles proches.
   const camera = new THREE.PerspectiveCamera(
     CONFIG.CAMERA.champDeVision,
     window.innerWidth / window.innerHeight,
     CONFIG.CAMERA.procheMin,
-    CONFIG.BROUILLARD.fin,
+    CONFIG.CAMERA.loin,
   );
   camera.position.set(0, 2, 5); // 2 m de haut, 5 m en arrière
   camera.lookAt(0, 0.5, 0);

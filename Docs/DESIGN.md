@@ -161,12 +161,12 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 | `Firefighters.glb` | — | Camion de pompiers à échelle, gyrophares | Spécial | 3,0 × 3,9 × 14,9 |
 | `Van.glb` | — | Camionnette chargée de cartons | Dépôts | 2,4 × 2,5 × 6,0 |
 | `Building 1.glb` | bicycle-city-canal-house-fronts | Maisons d'Amsterdam (vélos devant) | Pâtés | 13,9 × 16,8 × 8,7 |
-| `Building 2.glb` | canal-city-palazzos | Palais vénitien (avec un bout de canal) | Pâtés | 16,6 × 15,8 × 15,1 |
+| `Building 2.glb` | canal-city-palazzos | Palais vénitien (le bout de canal et les poteaux sont retirés dans `config.js`) | Pâtés | 16,6 × 15,8 × 15,1 (13,6 de profondeur sans le canal) |
 | `Building 4.glb` | motorbike-alley-tube-houses | Maisons étroites, volets bleu-vert | Pâtés | 11,9 × 19,0 × 11,2 |
 | `Building 6.glb` | — | Maisons anglaises à boutiques et auvents | Pâtés | 16,8 × 14,9 × 11,1 |
 | `Building 7.glb` | — | Pub anglais (devanture, lanternes) | Pâtés | 9,9 × 14,4 × 10,9 |
 | `Building 8.glb` | — | Maisons anglaises à bow-windows et jardinets | Pâtés | 15,4 × 11,7 × 14,2 |
-| `Building 5 (corner).glb` | — | Café d'angle avec terrasse | Coins de rue | 7,1 × 9,3 × 8,0 |
+| `Building 5 (corner).glb` | — | Café d'angle avec terrasse : façades vers +z et +x, terrasse sur ce coin | Coins de rue | 7,1 × 9,3 × 8,0 |
 | `Building 3.glb` | — | Campanile de 42 m | Repère central | 7,6 × 42,4 × 8,5 |
 
 *Tailles mesurées avec Three.js en M0.2 (9 déc.), pièces à leur place finale, avant mise à l'échelle par le code. Tous les modèles regardent vers +z.* Le briefing parle de « 7 immeubles » : il y en a 6 de pâtés, plus le café d'angle et le campanile.

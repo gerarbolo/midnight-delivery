@@ -18,12 +18,18 @@ export const CONFIG = {
   VILLE: {
     carrefours: 8,          // nombre de carrefours par côté (8 × 8 ; repli : 6 ou 4)
     graine: 2026,           // nombre fixe : la ville est la même à chaque partie
-    longueurRue: 40,        // m entre deux carrefours (provisoire)
+    longueurRue: 50,        // m entre deux centres de carrefours (provisoire ; 40 m était trop court pour les immeubles)
     largeurVoie: 3.5,       // m
     voies: 3,               // gauche = trafic d'en face, milieu = plots, droite = trafic dans le sens
     distanceVerrou: 10,     // m avant le bord du carrefour : la voie à ce moment fixe la direction (F-013)
     hauteurTrottoir: 0.15,  // m : les pâtés de maisons sont des dalles un peu plus hautes que la route
-    bordure: 25,            // m : largeur de la bande de trottoir (et plus tard d'immeubles) autour de la ville
+    bordure: 25,            // m : largeur de la bande de trottoir et d'immeubles autour de la ville
+    largeurTrottoir: 2.5,   // m entre le bord de la route et les façades
+    // Bâtiments (F-020, F-025) : tirés au hasard avec la graine, donc toujours les mêmes
+    immeubles: ['immeuble1', 'immeuble2', 'immeuble3', 'immeuble4', 'immeuble5', 'immeuble6'],
+    probabiliteCafe: 0.25,  // chance qu'un coin de pâté soit un café d'angle (0 = jamais, 1 = toujours)
+    echelleMin: 0.9,        // les immeubles sont agrandis ou rétrécis entre ces deux valeurs
+    echelleMax: 1.1,        //   pour remplir chaque côté de pâté sans trou
     // Marquages au sol
     longueurTiret: 3,       // m : tirets entre deux voies
     espaceTiret: 4,         // m entre deux tirets
@@ -75,12 +81,14 @@ export const CONFIG = {
   CAMERA: {
     champDeVision: 60,      // degrés (angle vertical de la caméra)
     procheMin: 0.1,         // m : en dessous, rien n'est dessiné
+    loin: 1000,             // m : au-delà, rien n'est dessiné. Assez loin pour voir le campanile
+                            //   depuis le bord ; les immeubles, eux, s'arrêtent à la fin du brouillard.
   },
 
   // --- Brouillard ---
   BROUILLARD: {
     debut: 10,              // m : le brouillard commence à cette distance
-    fin: 60,                // m : au-delà, tout est caché (= distance de vue de la caméra)
+    fin: 60,                // m : au-delà, tout est caché ; les immeubles plus loin ne sont pas dessinés
   },
 
   // --- Performance ---
@@ -161,8 +169,10 @@ export const CONFIG = {
       fichier: 'immeuble-1.glb', echelle: 1, masquer: [],
       lumieres: { fenetre: ['windows-soot-black'] },
     },
-    immeuble2: { // palais vénitien (le canal et les poteaux sont à l'avant, côté +z)
-      fichier: 'immeuble-2.glb', echelle: 1, masquer: [],
+    immeuble2: { // palais vénitien : le canal et les poteaux d'amarrage, devant la façade, sont retirés
+      fichier: 'immeuble-2.glb', echelle: 1,
+      masquer: ['canal_canal_green_dark', 'canal_canal_green_light', 'mooring_poles_dark_wood',
+        'mooring_poles_terracotta', 'mooring_poles_warm_white', 'mooring_poles_carnival_gold', 'mooring_poles_canal_green'],
       lumieres: { fenetre: ['windows_soot_black', 'loggia_soot_black'] },
     },
     immeuble3: { // maisons étroites à volets bleu-vert
@@ -181,7 +191,7 @@ export const CONFIG = {
       fichier: 'immeuble-6.glb', echelle: 1, masquer: [],
       lumieres: { fenetre: ['windows_soot_black_dark', 'bay_windows_soot_black_dark', 'outriggers_soot_black_dark', 'doors_soot_black_dark'] },
     },
-    cafeAngle: { // café d'angle avec terrasse
+    cafeAngle: { // café d'angle : ses deux façades regardent +z et +x, la terrasse fait le coin
       fichier: 'cafe-angle.glb', echelle: 1, masquer: [],
       lumieres: { fenetre: ['facade_soot_black', 'body_soot_black', 'signs_warm_white'] },
     },

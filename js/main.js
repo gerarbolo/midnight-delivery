@@ -1,6 +1,6 @@
 // =========================================================
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
-// M1 : charge les 19 modèles et affiche la ville (vues de contrôle).
+// M1 : charge les 19 modèles et affiche la ville avec ses bâtiments (vues de contrôle).
 // Avec ?vitrine ou ?modele=nom dans l'adresse : la vitrine des modèles.
 // =========================================================
 
@@ -11,6 +11,7 @@ import { creerScene } from './scene.js';
 import { chargerModeles } from './chargement.js';
 import { creerVitrine } from './vitrine.js';
 import { creerVille } from './ville.js';
+import { creerBatiments } from './batiments.js';
 import { creerVuesDebogage } from './debogage.js';
 
 // --- Afficher les erreurs à l'écran (sur téléphone, on ne voit pas la console) ---
@@ -63,8 +64,16 @@ async function demarrer() {
     affichage = { animer: animerVitrine, camera: () => camera, legende: () => TEXTES.infos.vitrine };
   } else {
     const ville = creerVille(scene);
+    const batiments = creerBatiments(scene, ville, modeles);
     const vues = creerVuesDebogage(scene, camera, ville);
-    affichage = { animer: vues.animer, camera: vues.camera, legende: () => TEXTES.infos.vue(vues.nomVue()) };
+    affichage = {
+      animer(delta) {
+        vues.animer(delta);
+        batiments.mettreAJour(vues.camera()); // une fois la caméra placée : on garde les immeubles qu'elle voit
+      },
+      camera: vues.camera,
+      legende: () => TEXTES.infos.vue(vues.nomVue()),
+    };
   }
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---

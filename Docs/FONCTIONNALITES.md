@@ -15,7 +15,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|---|
 | Partie et règles | 6 | 4 | 2 | 0 | 0 | 0 |
 | Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 0 |
-| Ville | 7 | 4 | 2 | 1 | 0 | 0 |
+| Ville | 7 | 4 | 2 | 1 | 0 | 3 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 0 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 0 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 0 |
@@ -25,7 +25,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **1** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **4** |
 
 ---
 
@@ -64,12 +64,12 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Ville
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-020 | La ville est une grille de 8 × 8 carrefours, avec des pâtés de maisons européens bâtis à partir des modèles | 🔴 | 🚧 | M1 | Taille dans `config.js` (repli possible en 4 × 4). Grille et graphe faits (M1.1), bâtiments en M1.2 |
+| F-020 | La ville est une grille de 8 × 8 carrefours, avec des pâtés de maisons européens bâtis à partir des modèles | 🔴 | ✅ | M1 | Taille dans `config.js` (repli possible en 4 × 4). Rues de 50 m, 462 bâtiments tirés avec une graine fixe (M1.2) |
 | F-021 | Chaque rue a 3 voies : à droite le trafic dans son sens, à gauche le trafic d'en face, au milieu des plots de chantier par endroits | 🔴 | 🚧 | M1 | 3 voies et marquages faits (M1.1) ; plots ajoutés en M3 |
 | F-022 | La ville est plongée dans la nuit : brouillard bleu nuit, réverbères chauds, fenêtres allumées | 🔴 | 📝 | M1 | Le brouillard cache aussi les rues lointaines (performance) |
 | F-023 | Un livreur en blocs, fabriqué dans le code, conduit le scooter | 🔴 | 📝 | M2 | |
-| F-024 | Un campanile de 42 m au centre sert de repère visible de partout | 🟠 | 📝 | M1 | `Building 3.glb` |
-| F-025 | Des cafés d'angle occupent des coins de rue | 🟠 | 📝 | M1 | `Building 5 (corner).glb` |
+| F-024 | Un campanile de 42 m au centre sert de repère visible de partout | 🟠 | ✅ | M1 | `Building 3.glb`, sur une place au centre, sans brouillard pour rester visible (M1.2) |
+| F-025 | Des cafés d'angle occupent des coins de rue | 🟠 | ✅ | M1 | `Building 5 (corner).glb`, un coin de pâté sur quatre en moyenne, et les 4 coins de la place (M1.2) |
 | F-026 | Des raccourcis secrets (ruelles, parcs) ne laissent passer que le scooter | 🟡 | 📝 | M7 | |
 
 ## Livraisons et colis
