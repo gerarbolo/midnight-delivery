@@ -150,7 +150,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Plateforme et performance
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | 📝 | M0 | |
+| F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | ✅ | M0 | https://gerarbolo.github.io/midnight-delivery/ (vérifié le 9 déc.) |
 | F-101 | Le jeu reste fluide sur un téléphone de milieu de gamme (viser 60 images/s, jamais sous 30) | 🔴 | 📝 | M1 | Vérifié à chaque milestone |
 | F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | 📝 | M2 | |
 | F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 📝 | M5 | |

@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-09
 ## Vue d'ensemble
 | Milestone | Objectif | Fonctionnalités | Avancement | Audit | Statut |
 |---|---|---|---|---|---|
-| M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 2/3 | 🔍 | 🚧 |
+| M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 à faire | ✅ |
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 0/3 | | 📝 |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 0/4 | | 📝 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
@@ -61,22 +61,22 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : les 19 modèles s'affichent à la bonne taille, tournés dans le même sens, fenêtres et phares allumés ; chaque modèle coûte au plus 2 à 3 dessins.
 - **Terminée le** : 2026-12-09 (vérifié sur ordinateur : 39 dessins pour 19 modèles + sol, 86 334 triangles ; pièces lumineuses repérées à l'écran une par une ; vitrine provisoire dans `js/vitrine.js`, un modèle seul avec `?modele=nom`)
 
-### M0.3 — Mise en ligne · 🚧
+### M0.3 — Mise en ligne · ✅
 - **Fonctionnalités** : F-100
 - **Tâches** :
   - [x] Créer le dépôt Git et le dépôt GitHub public `midnight-delivery` (https://github.com/gerarbolo/midnight-delivery), envoyer le code
   - [x] Activer GitHub Pages (branche `main`, https forcé, `.nojekyll`) → https://gerarbolo.github.io/midnight-delivery/
-  - [ ] Ouvrir le lien https sur un Android et sur un iPhone
+  - [x] Ouvrir le lien https sur un Android et sur un iPhone
 - **Critère de fin** : la vitrine des modèles s'ouvre par le lien GitHub Pages sur les deux téléphones.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-09
 
 **Critères de fin de la milestone**
-- [ ] La vitrine tourne par un lien https sur Android et iPhone.
-- [ ] Aucune erreur dans la console.
+- [x] La vitrine tourne par un lien https sur Android et iPhone.
+- [x] Aucune erreur dans la console.
 
 🔍 **Audit de code en fin de milestone** (skill `code-audit`), rapide : il fixe les bonnes habitudes avant que le code grossisse.
 
-**Terminée le** : —
+**Terminée le** : 2026-12-09 (audit 🔍 pas encore fait : à lancer au début de la prochaine session ou à reporter)
 
 ---
 
