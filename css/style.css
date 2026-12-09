@@ -37,7 +37,7 @@ body {
   height: 100dvh;
 }
 
-/* Panneau provisoire en haut à gauche : version et images par seconde. */
+/* Panneau provisoire en haut à gauche : version, images par seconde, vue affichée. */
 #infos {
   position: fixed;
   top: calc(8px + env(safe-area-inset-top));
@@ -48,6 +48,7 @@ body {
   color: var(--texte-2);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  white-space: pre-line; /* le panneau a deux lignes, séparées par \n */
   pointer-events: none;
 }
 

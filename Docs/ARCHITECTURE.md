@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M0.2 terminée (9 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/vitrine.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M1.1 terminée (9 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/debogage.js` (provisoire), `js/vitrine.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -49,7 +49,8 @@ Jeux/
 │   ├── config.js           # TOUS les réglages (vitesses, durées, points, couleurs)
 │   ├── textes.js           # TOUS les textes affichés (français)
 │   ├── chargement.js       # chargement des .glb, barre de progression, échelle, fusion
-│   ├── vitrine.js          # PROVISOIRE (M0.2-M0.3) : les 19 modèles alignés, supprimé en M1
+│   ├── vitrine.js          # PROVISOIRE (M0.2-M1) : les 19 modèles alignés (?vitrine), supprimé en fin de M1
+│   ├── debogage.js         # PROVISOIRE (M1) : vues de contrôle « dessus » et « rue », remplacé par la caméra du joueur en M2
 │   ├── scene.js            # moteur de rendu, caméra 3e personne, lumières, brouillard
 │   ├── ville.js            # grille 8×8, graphe des rues, routes, bâtiments, réverbères
 │   ├── joueur.js           # scooter sur rails, voies, verrou de virage, demi-tour, turbo
@@ -135,8 +136,13 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : un immeuble passe de ~35 dessins par image à 2 (corps + fenêtres). Sans cela, 8 × 8 carrefours dépassent largement ce qu'un téléphone supporte. Les pièces en miroir (échelle négative) ont leurs triangles remis à l'endroit après fusion. Une pièce lumineuse introuvable affiche un avertissement dans la console.
 
 ### vitrine.js — scène de contrôle (provisoire)
-- **Rôle** : aligne les 11 véhicules devant les 8 bâtiments et fait tourner la caméra autour. `?modele=police` (ou tout autre nom de `CONFIG.MODELES`) montre un seul modèle en gros plan.
-- **Durée de vie** : sert jusqu'à M0.3 (mise en ligne) ; à supprimer quand `ville.js` existe (M1).
+- **Rôle** : aligne les 11 véhicules devant les 8 bâtiments et fait tourner la caméra autour. S'affiche avec `?vitrine` ; `?modele=police` (ou tout autre nom de `CONFIG.MODELES`) montre un seul modèle en gros plan.
+- **Durée de vie** : gardée pendant M1 pour vérifier les bâtiments ; supprimée en fin de M1, avant l'audit.
+
+### debogage.js — vues de contrôle (provisoire)
+- **Rôle** : deux vues de la ville, sans joueur. « dessus » : caméra orthographique (sans perspective) qui cadre toute la ville, brouillard coupé. « rue » : la caméra du jeu roule au milieu de la rue centrale à la vitesse du scooter, avec le brouillard. Toucher l'écran ou la touche V change de vue ; `?vue=rue` démarre dans la rue.
+- **Fonction** : `creerVuesDebogage(scene, camera, ville)` renvoie `animer(delta)`, `camera()` (la caméra à utiliser pour dessiner) et `nomVue()`.
+- **Durée de vie** : remplacé par la caméra 3e personne en M2.1.
 
 ### scene.js — rendu
 - **Rôle** : crée le moteur de rendu, la caméra 3e personne, les lumières de nuit et le brouillard.
@@ -144,7 +150,15 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 
 ### ville.js — la ville
 - **Rôle** : construit la grille de 8 × 8 carrefours et son **graphe** (carrefours = nœuds, rues = segments), les routes à 3 voies, les lignes de verrou, les pâtés de maisons, le campanile, les réverbères.
-- **Dépend de** : `chargement.js`, `config.js`
+- **Fonction** : `creerVille(scene)` renvoie `{ graphe, dimensions }`. Exporte aussi `DIRECTIONS` (`nord`, `est`, `sud`, `ouest`, chacune avec `dx` et `dz`).
+- **Repère** : la ville est centrée sur (0, 0) ; le **nord est vers −z** (en haut de la vue de dessus), l'est vers +x. Avec 8 carrefours, le centre (0, 0) tombe au milieu d'un pâté : la place du campanile.
+- **Le graphe** (M1.1) :
+  - `graphe.noeuds[j * n + i]` est le carrefour de la colonne `i` et de la ligne `j` : `{ id, i, j, x, z, voisins, rues }`. `voisins.nord` est l'id du carrefour voisin au nord, `rues.nord` l'id de la rue qui y mène ; `null` en bord de ville (4 coins à 2 rues, 24 carrefours en T, 36 carrefours complets).
+  - `graphe.rues[id]` : `{ id, a, b, direction, longueur }`. Chaque rue n'existe qu'une fois, de `a` (à l'ouest ou au nord) vers `b` ; `direction` vaut `'est'` ou `'sud'` ; `longueur` est mesurée d'un centre de carrefour à l'autre.
+  - `dimensions` : `largeurRoute` (voies × largeur de voie), `bordRoutes` (bord extérieur des rues du bord), `limite` (demi-côté de la ville, cadre compris).
+- **Le dessin** : 3 dessins pour toutes les rues. Le sol est en asphalte, donc là où il n'y a pas de trottoir, c'est la route. Les pâtés et un cadre tout autour de la ville sont des dalles de trottoir de 15 cm, fusionnées en un objet ; le cadre empêche les rues du bord de sembler continuer. Les marquages (tirets entre les voies, lignes de verrou) sont fusionnés en un objet qui ignore l'éclairage.
+- **Ligne de verrou** : à `distanceVerrou` (10 m) **du bord du carrefour**, pas de son centre. Chaque rue en a deux, une par sens.
+- **Dépend de** : `chargement.js` (à partir de M1.2), `config.js`, `BufferGeometryUtils`
 - **Utilisé par** : `joueur.js`, `trafic.js`, `missions.js`, `guidage.js`, `interface.js` (mini-carte)
 - **Points d'attention** : les immeubles identiques sont dessinés en une fois (`InstancedMesh`). La disposition est tirée au hasard avec une graine fixe, pour que la ville soit la même à chaque partie (on apprend la carte).
 
@@ -245,3 +259,5 @@ Une image de jeu (environ 1/60 s) :
 - `Building 2` (palais vénitien) contient un morceau de canal et des poteaux d'amarrage (`canal`, `mooring_poles`) : à masquer ou à placer en bord d'eau.
 - Budget visé sur téléphone : moins de ~150 dessins et ~300 000 triangles par image (à confirmer par mesure en M1).
 - Copie de Lato en local (`assets/polices/`) ou police système en repli.
+- **Deux lignes de verrou par rue** (une par sens), à 9,5 m l'une de l'autre avec des rues de 40 m : en roulant, on croise d'abord celle de l'autre sens. À trancher en M2.3 en conduisant : n'éclairer que la prochaine ligne utile, la dessiner en dents de requin tournées vers le joueur, ou allonger les rues.
+- **Taille des pâtés** : 29,5 m de côté avec des rues de 40 m (40 − 10,5 de route). Les immeubles mesurent jusqu'à 16,8 m de large et 15,1 m de profondeur : à vérifier en M1.2 qu'ils tiennent sur chaque côté avec le café d'angle.

@@ -1,0 +1,239 @@
+// =========================================================
+// ville.js — la ville : grille de carrefours, graphe des rues,
+// routes, trottoirs et marquages au sol.
+//
+// Le graphe (F-020) :
+//   - un « nœud » = un carrefour, repéré par sa colonne i et sa ligne j ;
+//   - une « rue » = le segment entre deux carrefours voisins.
+// Le scooter et le trafic rouleront sur ce graphe (conduite sur rails, M2).
+//
+// Repère : la ville est centrée sur (0, 0). Le nord est vers -z,
+// c'est-à-dire en haut de l'écran dans la vue de dessus.
+//
+// M1.1 : graphe, routes, trottoirs, marquages. Bâtiments en M1.2.
+// =========================================================
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { CONFIG } from './config.js';
+
+/** Les 4 directions : de combien de carrefours on avance en i (dx) et en j (dz). */
+export const DIRECTIONS = {
+  nord: { dx: 0, dz: -1 },
+  est: { dx: 1, dz: 0 },
+  sud: { dx: 0, dz: 1 },
+  ouest: { dx: -1, dz: 0 },
+};
+
+/**
+ * Construit la ville et l'ajoute à la scène.
+ * @returns {{ graphe: Object, dimensions: Object }}
+ */
+export function creerVille(scene) {
+  const graphe = creerGraphe();
+  const dimensions = calculerDimensions();
+
+  // 3 dessins pour toutes les rues de la ville : sol, trottoirs, marquages.
+  scene.add(creerSol(dimensions));
+  scene.add(creerTrottoirs(graphe, dimensions));
+  scene.add(creerMarquages(graphe, dimensions));
+
+  return { graphe, dimensions };
+}
+
+// ---------------------------------------------------------
+// Le graphe des rues
+// ---------------------------------------------------------
+
+/**
+ * Crée les carrefours (nœuds) et les rues qui les relient.
+ * Chaque carrefour connaît, pour chaque direction, son voisin et la rue qui y mène
+ * (null en bord de ville : c'est là que le demi-tour sera possible, F-015).
+ */
+function creerGraphe() {
+  const n = CONFIG.VILLE.carrefours;
+  const L = CONFIG.VILLE.longueurRue;
+  const centre = (n - 1) / 2; // décalage pour que la ville soit centrée sur (0, 0)
+
+  const noeuds = [];
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      noeuds.push({
+        id: j * n + i, // le carrefour (i, j) est toujours noeuds[j * n + i]
+        i,
+        j,
+        x: (i - centre) * L, // m
+        z: (j - centre) * L, // m
+        voisins: { nord: null, est: null, sud: null, ouest: null }, // id du carrefour voisin
+        rues: { nord: null, est: null, sud: null, ouest: null },    // id de la rue qui y mène
+      });
+    }
+  }
+
+  // Chaque rue n'est créée qu'une fois : en partant de chaque carrefour vers l'est et vers le sud.
+  const rues = [];
+  const opposee = { est: 'ouest', sud: 'nord' };
+  for (const noeud of noeuds) {
+    for (const direction of ['est', 'sud']) {
+      const i = noeud.i + DIRECTIONS[direction].dx;
+      const j = noeud.j + DIRECTIONS[direction].dz;
+      if (i >= n || j >= n) continue; // bord de la ville : pas de rue de ce côté
+
+      const voisin = noeuds[j * n + i];
+      const rue = {
+        id: rues.length,
+        a: noeud.id,   // carrefour de départ (à l'ouest ou au nord)
+        b: voisin.id,  // carrefour d'arrivée (à l'est ou au sud)
+        direction,     // sens de a vers b : 'est' ou 'sud'
+        longueur: L,   // m, d'un centre de carrefour à l'autre
+      };
+      rues.push(rue);
+
+      noeud.voisins[direction] = voisin.id;
+      noeud.rues[direction] = rue.id;
+      voisin.voisins[opposee[direction]] = noeud.id;
+      voisin.rues[opposee[direction]] = rue.id;
+    }
+  }
+
+  return { noeuds, rues };
+}
+
+/** Les mesures utiles de la ville, calculées une fois à partir de config.js (en m). */
+function calculerDimensions() {
+  const V = CONFIG.VILLE;
+  const largeurRoute = V.voies * V.largeurVoie;
+  const ecart = (V.carrefours - 1) * V.longueurRue; // du premier au dernier carrefour
+  return {
+    largeurRoute,
+    // Bord extérieur des rues du bord : la route s'arrête ici, le cadre de trottoir commence.
+    bordRoutes: ecart / 2 + largeurRoute / 2,
+    // Demi-côté de toute la ville, cadre compris : le sol va de -limite à +limite.
+    limite: ecart / 2 + largeurRoute / 2 + V.bordure,
+  };
+}
+
+// ---------------------------------------------------------
+// Le dessin : sol, trottoirs, marquages
+// ---------------------------------------------------------
+
+/** Le sol en asphalte : là où il n'y a pas de trottoir, c'est la route. */
+function creerSol(dimensions) {
+  const cote = dimensions.limite * 2;
+  const sol = new THREE.Mesh(
+    new THREE.PlaneGeometry(cote, cote),
+    new THREE.MeshLambertMaterial({ color: CONFIG.COULEURS.sol }),
+  );
+  sol.rotation.x = -Math.PI / 2; // le plan est vertical à la création : on le couche
+  sol.name = 'sol';
+  return sol;
+}
+
+/**
+ * Les pâtés de maisons : une dalle un peu surélevée entre quatre carrefours,
+ * plus un cadre tout autour de la ville. Tout est fusionné en un seul objet.
+ */
+function creerTrottoirs(graphe, dimensions) {
+  const n = CONFIG.VILLE.carrefours;
+  const demiRoute = dimensions.largeurRoute / 2;
+  const dalles = [];
+
+  // Un pâté entre les carrefours (i, j) et (i + 1, j + 1), bord à bord avec les routes.
+  for (let j = 0; j < n - 1; j++) {
+    for (let i = 0; i < n - 1; i++) {
+      const coinA = graphe.noeuds[j * n + i];
+      const coinB = graphe.noeuds[(j + 1) * n + i + 1];
+      dalles.push(creerDalle(coinA.x + demiRoute, coinB.x - demiRoute, coinA.z + demiRoute, coinB.z - demiRoute));
+    }
+  }
+
+  // Le cadre : 4 bandes autour de la ville. Les bandes est et ouest s'arrêtent
+  // aux bandes nord et sud, pour que deux dalles ne se superposent pas (scintillement).
+  const { bordRoutes, limite } = dimensions;
+  dalles.push(creerDalle(-limite, limite, -limite, -bordRoutes));          // nord
+  dalles.push(creerDalle(-limite, limite, bordRoutes, limite));            // sud
+  dalles.push(creerDalle(-limite, -bordRoutes, -bordRoutes, bordRoutes)); // ouest
+  dalles.push(creerDalle(bordRoutes, limite, -bordRoutes, bordRoutes));   // est
+
+  const geometrie = mergeGeometries(dalles);
+  dalles.forEach((d) => d.dispose());
+
+  const trottoirs = new THREE.Mesh(geometrie, new THREE.MeshLambertMaterial({ color: CONFIG.COULEURS.trottoir }));
+  trottoirs.name = 'trottoirs';
+  return trottoirs;
+}
+
+/** Une dalle de trottoir posée au sol, de xMin à xMax et de zMin à zMax (m). */
+function creerDalle(xMin, xMax, zMin, zMax) {
+  const hauteur = CONFIG.VILLE.hauteurTrottoir;
+  const dalle = new THREE.BoxGeometry(xMax - xMin, hauteur, zMax - zMin);
+  dalle.translate((xMin + xMax) / 2, hauteur / 2, (zMin + zMax) / 2);
+  return dalle;
+}
+
+/**
+ * Les marquages de toutes les rues, fusionnés en un seul objet :
+ *   - des tirets entre les voies ;
+ *   - une ligne de verrou en travers de la rue, distanceVerrou mètres avant
+ *     le bord de chaque carrefour (une à chaque bout, pour les deux sens).
+ * Ils sont posés juste au-dessus de l'asphalte et ignorent l'éclairage, pour rester lisibles la nuit.
+ */
+function creerMarquages(graphe, dimensions) {
+  const V = CONFIG.VILLE;
+  const demiRoute = dimensions.largeurRoute / 2;
+  const couleurTiret = new THREE.Color(CONFIG.COULEURS.marquage);
+  const couleurVerrou = new THREE.Color(CONFIG.COULEURS.verrou);
+  const positions = [];
+  const couleurs = [];
+
+  for (const rue of graphe.rues) {
+    const a = graphe.noeuds[rue.a];
+    const b = graphe.noeuds[rue.b];
+    // On travaille « le long de la rue » (u) et « en travers » (v), puis on convertit en x et z.
+    const leLongDeX = rue.direction === 'est';
+    const uA = leLongDeX ? a.x : a.z;
+    const uB = leLongDeX ? b.x : b.z;
+    const vCentre = leLongDeX ? a.z : a.x;
+    const debut = uA + demiRoute; // bord du carrefour a
+    const fin = uB - demiRoute;   // bord du carrefour b
+
+    const ajouter = (u0, u1, v0, v1, couleur) => {
+      if (leLongDeX) ajouterRectangle(positions, couleurs, u0, u1, vCentre + v0, vCentre + v1, couleur);
+      else ajouterRectangle(positions, couleurs, vCentre + v0, vCentre + v1, u0, u1, couleur);
+    };
+
+    // Tirets : une ligne entre chaque paire de voies voisines.
+    for (let k = 1; k < V.voies; k++) {
+      const v = -demiRoute + k * V.largeurVoie;
+      for (let u = debut + V.espaceTiret / 2; u + V.longueurTiret <= fin; u += V.longueurTiret + V.espaceTiret) {
+        ajouter(u, u + V.longueurTiret, v - V.largeurLigne / 2, v + V.largeurLigne / 2, couleurTiret);
+      }
+    }
+
+    // Lignes de verrou : en roulant vers b, on franchit celle qui est proche de b, et inversement.
+    const e = V.epaisseurVerrou;
+    ajouter(fin - V.distanceVerrou - e / 2, fin - V.distanceVerrou + e / 2, -demiRoute, demiRoute, couleurVerrou);
+    ajouter(debut + V.distanceVerrou - e / 2, debut + V.distanceVerrou + e / 2, -demiRoute, demiRoute, couleurVerrou);
+  }
+
+  const geometrie = new THREE.BufferGeometry();
+  geometrie.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometrie.setAttribute('color', new THREE.Float32BufferAttribute(couleurs, 3));
+
+  const marquages = new THREE.Mesh(geometrie, new THREE.MeshBasicMaterial({ vertexColors: true }));
+  marquages.position.y = 0.02; // 2 cm au-dessus de l'asphalte, pour ne pas se mélanger avec lui
+  marquages.name = 'marquages';
+  return marquages;
+}
+
+/**
+ * Ajoute un rectangle à plat (2 triangles tournés vers le ciel) de x0 à x1 et de z0 à z1.
+ * L'ordre des sommets compte : vu d'en haut, il doit tourner dans le sens inverse des aiguilles d'une montre.
+ */
+function ajouterRectangle(positions, couleurs, x0, x1, z0, z1, couleur) {
+  positions.push(
+    x0, 0, z0, x0, 0, z1, x1, 0, z1, // 1er triangle
+    x0, 0, z0, x1, 0, z1, x1, 0, z0, // 2e triangle
+  );
+  for (let s = 0; s < 6; s++) couleurs.push(couleur.r, couleur.g, couleur.b);
+}

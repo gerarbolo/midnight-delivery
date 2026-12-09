@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-09
 ## Vue d'ensemble
 | Milestone | Objectif | Fonctionnalités | Avancement | Audit | Statut |
 |---|---|---|---|---|---|
-| M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 à faire | ✅ |
-| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 0/3 | | 📝 |
+| M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 reporté à la fin de M1 | ✅ |
+| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 1/3 | 🔍 (avec M0) | 🚧 |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 0/4 | | 📝 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
@@ -76,7 +76,7 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 
 🔍 **Audit de code en fin de milestone** (skill `code-audit`), rapide : il fixe les bonnes habitudes avant que le code grossisse.
 
-**Terminée le** : 2026-12-09 (audit 🔍 pas encore fait : à lancer au début de la prochaine session ou à reporter)
+**Terminée le** : 2026-12-09 (audit 🔍 reporté le 9 déc. à la fin de M1 : il portera sur M0 et M1 ensemble, une fois `vitrine.js` supprimé)
 
 ---
 
@@ -85,14 +85,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 **Dépend de** : M0
 **Fonctionnalités** : F-020, F-021, F-022, F-024, F-025, F-101
 
-### M1.1 — Graphe des rues et routes · 📝
+### M1.1 — Graphe des rues et routes · ✅
 - **Fonctionnalités** : F-020, F-021
 - **Tâches** :
-  - [ ] `ville.js` : grille de carrefours (taille dans `config.js`), graphe carrefours/rues
-  - [ ] Routes à 3 voies, marquages, trottoirs, lignes de verrou 10 m avant chaque carrefour
-  - [ ] Caméra de débogage vue de dessus
+  - [x] `ville.js` : grille de carrefours (taille dans `config.js`), graphe carrefours/rues
+  - [x] Routes à 3 voies, marquages, trottoirs, lignes de verrou 10 m avant chaque carrefour
+  - [x] Caméra de débogage vue de dessus (`js/debogage.js`, provisoire : vues « dessus » et « rue »)
 - **Critère de fin** : la vue de dessus montre toute la grille, les 3 voies et les lignes de verrou.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-09 (vérifié sur ordinateur : 64 carrefours, 112 rues, graphe cohérent ; 3 dessins et 2 878 triangles pour toutes les rues ; reste à regarder sur téléphone après mise en ligne)
 
 ### M1.2 — Bâtiments et repères · 📝
 - **Fonctionnalités** : F-020, F-024, F-025
@@ -114,6 +114,9 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 
 **Critères de fin de la milestone**
 - [ ] Ville 8 × 8 de nuit, fluide sur un téléphone réel (sinon : réduire la taille et le noter dans KNOWLEDGES.md).
+- [ ] `js/vitrine.js` supprimé (la vitrine reste accessible avec `?vitrine` ou `?modele=nom` jusque-là, pour vérifier les bâtiments en M1.2).
+
+🔍 **Audit de code en fin de milestone** (skill `code-audit`), reporté de M0 le 9 déc. : il couvre M0 et M1.
 
 **Risques**
 - Performance sur iPhone ancien ou Android d'entrée de gamme → repli : ville 6 × 6 ou 4 × 4, brouillard plus proche.

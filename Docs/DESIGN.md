@@ -44,7 +44,9 @@ Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été *
 | `--nuit` | `#111827` | Fond des écrans, ciel |
 | `--brouillard` | `#0D1730` | Brouillard (à ajuster en 3D pour la profondeur) |
 | `--asphalte` | `#263449` | Routes, panneaux du HUD |
-| `--marquage` | `#8A97AB` | Lignes de voies, ligne de verrou (plus claire) |
+| `--marquage` | `#8A97AB` | Tirets entre les voies |
+| `--verrou` | `#D5DEEA` | Ligne de verrou, plus claire que les tirets (choisie en M1.1, à confirmer) |
+| `--trottoir` | `#3B475C` | Trottoirs et pâtés de maisons, un peu plus clairs que l'asphalte (choisie en M1.1, à confirmer) |
 | `--lumiere` | `#FFC56B` | Réverbères, fenêtres allumées, phares |
 | `--feu-arriere` | `#E2384D` | Feux arrière des voitures (assez sombre pour ne pas se confondre avec le rose danger) |
 | `--texte` | `#E8EEF6` | Texte principal |

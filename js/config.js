@@ -21,7 +21,14 @@ export const CONFIG = {
     longueurRue: 40,        // m entre deux carrefours (provisoire)
     largeurVoie: 3.5,       // m
     voies: 3,               // gauche = trafic d'en face, milieu = plots, droite = trafic dans le sens
-    distanceVerrou: 10,     // m avant le carrefour : la voie à ce moment fixe la direction (F-013)
+    distanceVerrou: 10,     // m avant le bord du carrefour : la voie à ce moment fixe la direction (F-013)
+    hauteurTrottoir: 0.15,  // m : les pâtés de maisons sont des dalles un peu plus hautes que la route
+    bordure: 25,            // m : largeur de la bande de trottoir (et plus tard d'immeubles) autour de la ville
+    // Marquages au sol
+    longueurTiret: 3,       // m : tirets entre deux voies
+    espaceTiret: 4,         // m entre deux tirets
+    largeurLigne: 0.15,     // m : largeur des tirets
+    epaisseurVerrou: 0.5,   // m : épaisseur de la ligne de verrou (en travers de la rue)
   },
 
   // --- Joueur (F-010 à F-018) ---
@@ -52,6 +59,9 @@ export const CONFIG = {
   COULEURS: {
     brouillard: '#0D1730',  // brouillard bleu nuit (--brouillard), sert aussi de fond à la scène
     sol: '#263449',         // asphalte (--asphalte)
+    trottoir: '#3B475C',    // trottoirs et pâtés de maisons (--trottoir, à confirmer)
+    marquage: '#8A97AB',    // tirets entre les voies (--marquage)
+    verrou: '#D5DEEA',      // ligne de verrou, plus claire que les tirets (--verrou, à confirmer)
     joueur: '#4DE3DC',      // cyan : moi et mes dépôts (--joueur)
     colis: ['#FCD27B', '#FFA552', '#C6E95B'], // jaune ●, orange ▲, vert-jaune ■
     danger: '#F472A6',      // rose : chocs (--danger)

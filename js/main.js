@@ -1,6 +1,7 @@
 // =========================================================
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
-// M0.2 : charge les 19 modèles et les montre dans la vitrine.
+// M1 : charge les 19 modèles et affiche la ville (vues de contrôle).
+// Avec ?vitrine ou ?modele=nom dans l'adresse : la vitrine des modèles.
 // =========================================================
 
 import * as THREE from 'three';
@@ -9,6 +10,8 @@ import { CONFIG } from './config.js';
 import { creerScene } from './scene.js';
 import { chargerModeles } from './chargement.js';
 import { creerVitrine } from './vitrine.js';
+import { creerVille } from './ville.js';
+import { creerVuesDebogage } from './debogage.js';
 
 // --- Afficher les erreurs à l'écran (sur téléphone, on ne voit pas la console) ---
 const zoneErreurs = document.getElementById('erreurs');
@@ -25,7 +28,7 @@ let imagesComptees = 0;
 let tempsComptage = 0;
 let premiereImage = true;
 
-function mettreAJourInfos(renderer, delta) {
+function mettreAJourInfos(renderer, delta, legende) {
   imagesComptees++;
   tempsComptage += delta;
   // Une fois par seconde seulement (toucher au HTML coûte cher), plus une fois tout de suite
@@ -33,7 +36,8 @@ function mettreAJourInfos(renderer, delta) {
   if (tempsComptage >= 1 || premiereImage) {
     const ips = premiereImage ? '…' : Math.round(imagesComptees / tempsComptage);
     const { calls, triangles } = renderer.info.render;
-    zoneInfos.textContent = TEXTES.infos.ligne(THREE.REVISION, ips, calls, triangles.toLocaleString('fr-FR'));
+    zoneInfos.textContent = TEXTES.infos.ligne(THREE.REVISION, ips, calls, triangles.toLocaleString('fr-FR'))
+      + '\n' + legende;
     imagesComptees = 0;
     tempsComptage = 0;
     premiereImage = false;
@@ -50,7 +54,18 @@ async function demarrer() {
     zoneInfos.textContent = TEXTES.chargement.progression(charges, total);
   });
 
-  const animerVitrine = creerVitrine(scene, camera, modeles);
+  // Ce qu'on affiche : la vitrine des modèles, ou la ville avec ses vues de contrôle.
+  // Les deux donnent la même chose : animer(delta), la caméra à utiliser et une légende.
+  const parametres = new URLSearchParams(location.search);
+  let affichage;
+  if (parametres.has('vitrine') || parametres.has('modele')) {
+    const animerVitrine = creerVitrine(scene, camera, modeles);
+    affichage = { animer: animerVitrine, camera: () => camera, legende: () => TEXTES.infos.vitrine };
+  } else {
+    const ville = creerVille(scene);
+    const vues = creerVuesDebogage(scene, camera, ville);
+    affichage = { animer: vues.animer, camera: vues.camera, legende: () => TEXTES.infos.vue(vues.nomVue()) };
+  }
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---
   let tempsPrecedent = performance.now();
@@ -59,9 +74,9 @@ async function demarrer() {
     const delta = Math.min((maintenant - tempsPrecedent) / 1000, CONFIG.PERF.deltaMax);
     tempsPrecedent = maintenant;
 
-    animerVitrine(delta);
-    renderer.render(scene, camera);
-    mettreAJourInfos(renderer, delta);
+    affichage.animer(delta);
+    renderer.render(scene, affichage.camera());
+    mettreAJourInfos(renderer, delta, affichage.legende());
 
     requestAnimationFrame(boucle);
   }
