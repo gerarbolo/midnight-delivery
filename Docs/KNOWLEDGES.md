@@ -1,0 +1,99 @@
+# Base de connaissances — bugs rencontrés
+
+Dernière mise à jour : 2026-12-09
+
+À consulter **avant** de chercher la cause d'un bug : il est peut-être déjà connu.
+Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi, et la fausse piste), remèdes (ce qui a été fait, où).
+
+## Index
+| ID | Titre | Module | Date |
+|---|---|---|---|
+| — | Aucun bug rencontré pour l'instant (le code n'est pas commencé) | — | — |
+
+---
+
+## Pièges connus d'avance (pas encore rencontrés dans ce projet)
+Problèmes classiques de ce type de projet (Three.js, navigateur mobile, PWA). Ils ne sont pas encore arrivés ici. Quand l'un d'eux se produit, le transformer en entrée `K-xxx` avec la date et l'endroit du correctif.
+
+### P-01 — Page blanche en ouvrant `index.html` en double-clic
+**Mots-clés** : CORS, file://, module, import, page blanche
+- **Symptômes** : rien ne s'affiche ; dans la console : `Access to script at 'file:///…/main.js' from origin 'null' has been blocked by CORS policy`.
+- **Causes** : les modules JavaScript et le chargement des `.glb` sont interdits depuis un fichier local.
+- **Remèdes** : toujours passer par un serveur local (Live Server, `npx serve .`, `python3 -m http.server`). Voir ARCHITECTURE.md › Configuration.
+
+### P-02 — Un modèle ne se charge pas (404)
+**Mots-clés** : glb, 404, espace, parenthèse, nom de fichier, majuscules
+- **Symptômes** : erreur 404 sur `Building%205%20(corner).glb`, ou ça marche sur Mac mais pas sur GitHub Pages.
+- **Causes** : espaces et parenthèses dans les noms ; GitHub Pages respecte les majuscules (`Car 2.glb` ≠ `car 2.glb`), le Mac non.
+- **Remèdes** : renommer les modèles en minuscules sans espace (`cafe-angle.glb`), voir ARCHITECTURE.md › Correspondance des modèles.
+
+### P-03 — Le jeu rame sur téléphone alors qu'il est fluide sur ordinateur
+**Mots-clés** : lent, fps, draw calls, saccades, chauffe
+- **Symptômes** : moins de 30 images/s sur téléphone ; le téléphone chauffe.
+- **Causes** : trop d'objets dessinés séparément (un immeuble brut = ~35 objets, la ville en contient des centaines) ; écran haute densité rendu en pleine résolution.
+- **Remèdes** : fusion des modèles + immeubles instanciés (`chargement.js`, `ville.js`), densité de pixels plafonnée, brouillard + distance de vue réduite. Mesurer avec `renderer.info.render.calls`.
+
+### P-04 — La page défile ou zoome quand on glisse le doigt
+**Mots-clés** : tactile, scroll, zoom, double tap, swipe
+- **Symptômes** : la page bouge, rebondit ou zoome pendant le jeu ; le glissement est parfois ignoré.
+- **Causes** : comportement par défaut du navigateur au toucher.
+- **Remèdes** : `touch-action: none` sur le jeu, `preventDefault()` dans des écouteurs `{ passive: false }`, `user-scalable=no` dans la balise viewport.
+
+### P-05 — Aucun son sur iPhone
+**Mots-clés** : audio, Safari, iOS, AudioContext, suspended, muet
+- **Symptômes** : pas de son, ou `AudioContext` à l'état `suspended`.
+- **Causes** : les navigateurs interdisent le son avant un geste de l'utilisateur ; sur iPhone, le bouton silencieux coupe aussi le son des pages web.
+- **Remèdes** : démarrer ou reprendre l'audio dans le clic sur « Jouer ».
+
+### P-06 — Les vibrations ne marchent pas sur iPhone
+**Mots-clés** : vibrate, vibration, haptique, iOS, Safari
+- **Symptômes** : `navigator.vibrate` vaut `undefined` sur iPhone.
+- **Causes** : Safari ne propose pas l'API de vibration.
+- **Remèdes** : tester son existence avant de l'appeler ; sur iPhone, vibrations seulement dans l'application Capacitor (`@capacitor/haptics`, M9). Voir F-084.
+
+### P-07 — Le bas de l'interface est caché sur téléphone
+**Mots-clés** : 100vh, barre d'adresse, encoche, safe-area
+- **Symptômes** : boutons du bas coupés ou sous l'encoche.
+- **Causes** : `100vh` inclut la barre du navigateur ; l'encoche mange un côté en paysage.
+- **Remèdes** : `100dvh`, `viewport-fit=cover` et marges `env(safe-area-inset-*)`.
+
+### P-08 — Le scooter fait un bond après une pause ou un changement d'appli
+**Mots-clés** : delta, saut, téléportation, requestAnimationFrame, pause
+- **Symptômes** : en revenant dans le jeu, le scooter et le chrono font un saut.
+- **Causes** : le temps écoulé entre deux images est énorme après une mise en veille.
+- **Remèdes** : plafonner `delta` (ex. 0,1 s) et mettre la partie en pause sur l'événement `visibilitychange` (F-075).
+
+### P-09 — L'ancienne version du jeu reste affichée après une mise à jour
+**Mots-clés** : cache, service worker, PWA, mise à jour, ancienne version
+- **Symptômes** : le téléphone montre toujours l'ancienne version malgré l'envoi sur GitHub Pages.
+- **Causes** : le service worker sert les fichiers en cache.
+- **Remèdes** : changer le numéro de version du cache dans `sw.js` à chaque publication ; pendant le développement, pas de service worker (il n'arrive qu'en M8).
+
+### P-10 — Des pièces s'allument alors qu'elles ne devraient pas
+**Mots-clés** : light, emissive, fenêtres, phares, nom des pièces
+- **Symptômes** : un mur de briques ou des feuilles brillent la nuit.
+- **Causes** : des noms comme `body_brick_red_light` ou `foliage-leaf-green-light` contiennent « light » au sens de *couleur claire*.
+- **Remèdes** : reconnaître les pièces lumineuses par le **début** du nom (`windows`, `headlamp`, `tail`…), voir DESIGN.md › Pièces lumineuses.
+
+### P-11 — Une pièce lumineuse reste éteinte (« introuvable » dans la console)
+**Mots-clés** : lumières, nom de pièce, point, sanitize, introuvable, config
+- **Symptômes** : dans la console : `Modèle « vespa » : pièce lumineuse « scooter.headlight.lens » introuvable (voir CONFIG.MODELES)` ; le phare reste éteint.
+- **Causes** : le nom écrit dans `config.js` n'est pas exactement celui que voit Three.js. Le chargeur de Three.js **retire les points, deux-points, crochets et barres obliques** des noms et remplace les espaces par `_`. Fausse piste : le fichier `.glb` contient bien `scooter.headlight.lens`.
+- **Remèdes** : écrire le nom sans ces caractères (`scooterheadlightlens`). Pour connaître le nom exact d'une pièce : `console.log` de `piece.name` dans `preparerModele()` (`js/chargement.js`).
+
+---
+
+<!-- Gabarit d'une entrée :
+
+### K-001 — <titre court et cherchable>
+**Date** : AAAA-MM-JJ · **Module** : … · **Mots-clés** : …
+
+**Symptômes**
+- …
+
+**Causes**
+- …
+
+**Remèdes**
+- …
+-->

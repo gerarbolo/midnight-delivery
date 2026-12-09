@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="420" viewBox="0 0 880 420" font-family="Lato, system-ui, sans-serif">
+<rect width="880" height="420" fill="#111827"/>
+<text x="32" y="44" fill="#E8EEF6" font-size="22" font-weight="900">MIDNIGHT <tspan fill="#4DE3DC">DELIVERY</tspan> — palette</text>
+<text x="32" y="84" fill="#9AA8BD" font-size="12" font-weight="700" letter-spacing="1.5">COULEURS DE JEU (SENS + SYMBOLE)</text>
+<rect x="32" y="98" width="150" height="90" rx="10" fill="#4DE3DC"/>
+<text x="107" y="155" text-anchor="middle" fill="#111827" font-size="34" font-weight="900">◆</text>
+<text x="32" y="210" fill="#E8EEF6" font-size="14" font-weight="700">Joueur / dépôt</text>
+<text x="32" y="228" fill="#9AA8BD" font-size="12">#4DE3DC</text>
+<rect x="198" y="98" width="150" height="90" rx="10" fill="#FCD27B"/>
+<text x="273" y="155" text-anchor="middle" fill="#111827" font-size="34" font-weight="900">●</text>
+<text x="198" y="210" fill="#E8EEF6" font-size="14" font-weight="700">Colis 1</text>
+<text x="198" y="228" fill="#9AA8BD" font-size="12">#FCD27B</text>
+<rect x="364" y="98" width="150" height="90" rx="10" fill="#FFA552"/>
+<text x="439" y="155" text-anchor="middle" fill="#111827" font-size="34" font-weight="900">▲</text>
+<text x="364" y="210" fill="#E8EEF6" font-size="14" font-weight="700">Colis 2</text>
+<text x="364" y="228" fill="#9AA8BD" font-size="12">#FFA552</text>
+<rect x="530" y="98" width="150" height="90" rx="10" fill="#C6E95B"/>
+<text x="605" y="155" text-anchor="middle" fill="#111827" font-size="34" font-weight="900">■</text>
+<text x="530" y="210" fill="#E8EEF6" font-size="14" font-weight="700">Colis 3</text>
+<text x="530" y="228" fill="#9AA8BD" font-size="12">#C6E95B</text>
+<rect x="696" y="98" width="150" height="90" rx="10" fill="#F472A6"/>
+<text x="771" y="155" text-anchor="middle" fill="#111827" font-size="34" font-weight="900">✕</text>
+<text x="696" y="210" fill="#E8EEF6" font-size="14" font-weight="700">Danger</text>
+<text x="696" y="228" fill="#9AA8BD" font-size="12">#F472A6</text>
+<text x="32" y="270" fill="#9AA8BD" font-size="12" font-weight="700" letter-spacing="1.5">AMBIANCE ET INTERFACE</text>
+<rect x="32" y="284" width="90" height="70" rx="8" fill="#111827" stroke="#3A4A63" stroke-width="1"/>
+<text x="32" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Nuit</text>
+<text x="32" y="391" fill="#9AA8BD" font-size="11">#111827</text>
+<rect x="134" y="284" width="90" height="70" rx="8" fill="#0D1730" stroke="#3A4A63" stroke-width="1"/>
+<text x="134" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Brouillard</text>
+<text x="134" y="391" fill="#9AA8BD" font-size="11">#0D1730</text>
+<rect x="236" y="284" width="90" height="70" rx="8" fill="#263449" stroke="#3A4A63" stroke-width="1"/>
+<text x="236" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Asphalte</text>
+<text x="236" y="391" fill="#9AA8BD" font-size="11">#263449</text>
+<rect x="338" y="284" width="90" height="70" rx="8" fill="#8A97AB" stroke="#3A4A63" stroke-width="1"/>
+<text x="338" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Marquage</text>
+<text x="338" y="391" fill="#9AA8BD" font-size="11">#8A97AB</text>
+<rect x="440" y="284" width="90" height="70" rx="8" fill="#FFC56B" stroke="#3A4A63" stroke-width="1"/>
+<text x="440" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Lumière</text>
+<text x="440" y="391" fill="#9AA8BD" font-size="11">#FFC56B</text>
+<rect x="542" y="284" width="90" height="70" rx="8" fill="#E2384D" stroke="#3A4A63" stroke-width="1"/>
+<text x="542" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Feu arrière</text>
+<text x="542" y="391" fill="#9AA8BD" font-size="11">#E2384D</text>
+<rect x="644" y="284" width="90" height="70" rx="8" fill="#E8EEF6" stroke="#3A4A63" stroke-width="1"/>
+<text x="644" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Texte</text>
+<text x="644" y="391" fill="#9AA8BD" font-size="11">#E8EEF6</text>
+<rect x="746" y="284" width="90" height="70" rx="8" fill="#9AA8BD" stroke="#3A4A63" stroke-width="1"/>
+<text x="746" y="374" fill="#E8EEF6" font-size="13" font-weight="700">Texte 2</text>
+<text x="746" y="391" fill="#9AA8BD" font-size="11">#9AA8BD</text>
+</svg>

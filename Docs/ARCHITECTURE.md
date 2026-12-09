@@ -1,0 +1,247 @@
+# Architecture — Midnight Delivery
+
+Dernière mise à jour : 2026-12-09
+
+> **État** : M0.2 terminée (9 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/vitrine.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+
+## Vue d'ensemble
+Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
+
+Principes :
+- **Un réglage = un seul endroit** : vitesses, durées, points, couleurs dans `js/config.js` ; tous les textes affichés dans `js/textes.js`.
+- **Petits fichiers par sujet**, commentés en français, pour un développeur débutant.
+- **Pas d'outil de compilation** : les fichiers sont servis tels quels (modules JavaScript natifs). Ce que l'on écrit est ce qui tourne.
+- **Conduite sur rails** : le scooter et le trafic se déplacent sur un graphe de rues, sans moteur physique.
+
+## Stack technique
+| Couche | Technologie | Version | Rôle |
+|---|---|---|---|
+| Langage | JavaScript (modules ES) | ES2020+ | Tout le jeu |
+| Rendu 3D | Three.js | r180 (paquet npm `three@0.180.0`, figé) | Scène, caméra, lumières, modèles |
+| Interface | HTML + CSS | — | Écrans, HUD, boutons tactiles (au-dessus du canvas 3D) |
+| Données | `localStorage` du navigateur | — | Record, score cumulé, véhicules débloqués, réglages |
+| Hébergement de test | GitHub Pages | — | Lien https pour jouer et installer sur téléphone |
+| Application (plus tard) | Capacitor | dernière stable | Emballe le jeu web en application Android et iPhone |
+
+Les 19 modèles ont été exportés avec Three.js r180 (`THREE.GLTFExporter r180`, relevé dans les fichiers) : utiliser la même version évite les surprises.
+
+## Dépendances et bibliothèques
+| Bibliothèque | Version | Utilisée par (module) | Pourquoi |
+|---|---|---|---|
+| `three` (`three.module.js`) | r180 | tous les modules 3D | Moteur de rendu 3D |
+| `GLTFLoader` (addons de Three.js) | r180 | `chargement.js` | Lire les fichiers `.glb` |
+| `BufferGeometryUtils` (addons de Three.js) | r180 | `chargement.js`, `ville.js` | Fusionner les morceaux d'un modèle en un seul objet |
+| Capacitor (`@capacitor/core`, `android`, `ios`) | — | M9 seulement | Applications des stores |
+| `@capacitor/haptics` | — | M9 seulement | Vibrations sur iPhone (impossible depuis Safari) |
+
+Three.js est **copié dans `lib/three/`** plutôt que chargé depuis Internet : le jeu marche hors ligne une fois installé et la version ne change pas toute seule. Une `importmap` dans `index.html` permet d'écrire `import * as THREE from 'three'` et `import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'`. Depuis r170, `three.module.js` a besoin de `three.core.js` à côté de lui : les deux fichiers vont ensemble.
+
+## Arborescence
+```
+Jeux/
+├── index.html              # page unique : canvas 3D + tous les écrans en HTML
+├── manifest.webmanifest    # PWA : nom, icônes, orientation paysage (M5)
+├── sw.js                   # service worker : jeu hors ligne (M8)
+├── css/
+│   └── style.css           # HUD, écrans, boutons, couleurs de l'interface
+├── js/
+│   ├── main.js             # point d'entrée : démarrage, boucle de jeu, états
+│   ├── config.js           # TOUS les réglages (vitesses, durées, points, couleurs)
+│   ├── textes.js           # TOUS les textes affichés (français)
+│   ├── chargement.js       # chargement des .glb, barre de progression, échelle, fusion
+│   ├── vitrine.js          # PROVISOIRE (M0.2-M0.3) : les 19 modèles alignés, supprimé en M1
+│   ├── scene.js            # moteur de rendu, caméra 3e personne, lumières, brouillard
+│   ├── ville.js            # grille 8×8, graphe des rues, routes, bâtiments, réverbères
+│   ├── joueur.js           # scooter sur rails, voies, verrou de virage, demi-tour, turbo
+│   ├── livreur.js          # personnage en blocs fabriqué dans le code
+│   ├── commandes.js        # glissement du pouce, boutons tactiles, clavier
+│   ├── trafic.js           # voitures, police, pompiers, plots, chocs, Frôlé !
+│   ├── missions.js         # dépôts, sacoche, adresses, pourboires, score, combo, chrono
+│   ├── guidage.js          # chemin le plus court, flèche, flèches de carrefour
+│   ├── interface.js        # HUD, mini-carte, écrans (accueil, pause, résultat…)
+│   ├── audio.js            # musique, effets, sirènes (M8)
+│   ├── effets.js           # tremblement, traînée, particules, ville qui s'éteint (M8)
+│   └── sauvegarde.js       # lecture/écriture localStorage
+├── assets/
+│   ├── modeles/            # les 19 .glb, renommés sans espaces ni accents
+│   ├── sons/               # effets et musique (M8)
+│   ├── polices/            # Lato en .woff2 (hors ligne)
+│   └── icones/             # icônes de l'application (PWA, stores)
+├── lib/
+│   └── three/              # copie locale de Three.js r180 (licence MIT dans LICENSE)
+│       ├── three.module.js #   point d'entrée, importe three.core.js
+│       ├── three.core.js
+│       └── addons/         #   loaders/GLTFLoader.js, utils/BufferGeometryUtils.js
+└── Docs/                   # cette documentation
+```
+
+### Correspondance des modèles
+Les fichiers de `Ressources/Models 3D/` sont copiés dans `assets/modeles/` avec un nom sans espace ni parenthèse (les espaces cassent les adresses web) :
+
+| Fichier d'origine | Nom dans le jeu | Usage | Triangles |
+|---|---|---|---|
+| `modelScooter.glb` | `scooter.glb` | Scooter rouge du joueur | 2 396 |
+| `Vespa.glb` | `vespa.glb` | Véhicule à débloquer | 14 696 ⚠️ |
+| `Bike 1.glb` | `velo-cargo.glb` | Véhicule à débloquer | 3 124 |
+| `Cars 1.glb`, `Car 2.glb` … `Car 5.glb` | `voiture-1.glb` … `voiture-5.glb` | Trafic | 1 968 à 5 260 |
+| `Police Car.glb` | `police.glb` | Véhicule spécial | 2 284 |
+| `Firefighters.glb` | `pompiers.glb` | Véhicule spécial (14,9 m de long) | 5 520 |
+| `Van.glb` | `camionnette.glb` | Devant chaque dépôt | 2 808 |
+| `Building 1.glb`, `2`, `4`, `6`, `7`, `8` | `immeuble-1.glb` à `immeuble-6.glb` (dans cet ordre : Building 4 → immeuble-3, 6 → 4, 7 → 5, 8 → 6) | Pâtés de maisons | 3 812 à 5 912 |
+| `Building 5 (corner).glb` | `cafe-angle.glb` | Coins de rue | 2 696 |
+| `Building 3.glb` | `campanile.glb` | Repère central (42 m) | 4 372 |
+
+Correspondance précise de chaque voiture (familiale, break, 4x4, ancienne, mariage) dans [DESIGN.md](DESIGN.md#modèles-3d).
+
+## Modules
+
+### main.js — chef d'orchestre
+- **Rôle** : lance le chargement, crée la scène, fait tourner la boucle de jeu (`requestAnimationFrame`) et gère les états du jeu.
+- **Fichiers** : `js/main.js`
+- **Dépend de** : tous les modules
+- **Utilisé par** : `index.html`
+- **Points d'attention** : la boucle utilise le temps écoulé réel (`delta`) pour que la vitesse soit la même à 30 et à 60 images/s. `delta` est plafonné (ex. 0,1 s) pour éviter un saut après une pause du téléphone.
+
+États du jeu :
+```mermaid
+stateDiagram-v2
+  [*] --> Chargement
+  Chargement --> Accueil
+  Accueil --> Partie : Jouer
+  Partie --> Pause : bouton, Échap, appli en arrière-plan
+  Pause --> Partie : Reprendre
+  Pause --> Partie : Recommencer
+  Partie --> Resultat : minuit
+  Resultat --> Partie : Rejouer
+  Resultat --> Accueil
+```
+L'écran « Tournez votre téléphone » se superpose à n'importe quel état quand le téléphone est en portrait (et met la partie en pause).
+
+### config.js — réglages
+- **Rôle** : un objet unique exporté, rangé par thème (`PARTIE`, `VILLE`, `JOUEUR`, `TRAFIC`, `SCORE`, `COULEURS`, `PERF`). Aucune logique.
+- **Utilisé par** : tous les modules
+- **Points d'attention** : chaque valeur porte un commentaire avec son unité (s, m, m/s, points). C'est le seul fichier à toucher pour équilibrer.
+
+### chargement.js — modèles 3D
+- **Rôle** : charge les 19 `.glb`, met à jour la barre de progression, remet chaque modèle à l'échelle, puis le **prépare pour le téléphone** :
+  1. les couleurs des matériaux sont recopiées dans les sommets (les modèles n'ont aucune texture, seulement 6 à 83 matériaux de couleur unie) ;
+  2. tous les morceaux sont fusionnés en **un seul objet** avec un seul matériau ;
+  3. les pièces lumineuses sont fusionnées à part, avec un matériau qui brille, pour pouvoir les allumer et les éteindre. Elles sont listées **par leur nom exact, modèle par modèle**, dans `CONFIG.MODELES` (aucune règle automatique : voir DESIGN.md › Pièces lumineuses).
+- **Fonctions** : `chargerModeles(surProgression)` renvoie les modèles préparés par nom (`modeles.scooter`…), chacun avec `geometrieCorps`, `geometrieLumieres`, `taille` (m) et `triangles` ; `creerObjet(modele)` fabrique un objet affichable qui partage les géométries (pas de copie en mémoire).
+- **Matériaux** : deux seulement pour tout le jeu (`MATERIAUX.corps` en Lambert, `MATERIAUX.lumieres` en Basic, qui ignore l'éclairage). Éteindre les fenêtres de toute la ville = changer un seul matériau.
+- **Mise en place** : chaque modèle est posé au sol (y = 0), centré, puis mis à l'échelle (`echelle` dans `config.js`). Tous les modèles sont déjà en mètres et regardent vers **+z** (l'avant des véhicules, la façade principale des bâtiments).
+- **Dépend de** : `three`, `GLTFLoader`, `BufferGeometryUtils`, `config.js`, `textes.js`
+- **Utilisé par** : `ville.js`, `joueur.js`, `trafic.js`, `missions.js`
+- **Points d'attention** : un immeuble passe de ~35 dessins par image à 2 (corps + fenêtres). Sans cela, 8 × 8 carrefours dépassent largement ce qu'un téléphone supporte. Les pièces en miroir (échelle négative) ont leurs triangles remis à l'endroit après fusion. Une pièce lumineuse introuvable affiche un avertissement dans la console.
+
+### vitrine.js — scène de contrôle (provisoire)
+- **Rôle** : aligne les 11 véhicules devant les 8 bâtiments et fait tourner la caméra autour. `?modele=police` (ou tout autre nom de `CONFIG.MODELES`) montre un seul modèle en gros plan.
+- **Durée de vie** : sert jusqu'à M0.3 (mise en ligne) ; à supprimer quand `ville.js` existe (M1).
+
+### scene.js — rendu
+- **Rôle** : crée le moteur de rendu, la caméra 3e personne, les lumières de nuit et le brouillard.
+- **Points d'attention** : densité de pixels plafonnée (`PERF.pixelRatioMax`, ex. 1,5) ; distance de vue de la caméra = fin du brouillard, pour ne pas dessiner ce qu'on ne voit pas ; ombres coupées ou limitées au scooter.
+
+### ville.js — la ville
+- **Rôle** : construit la grille de 8 × 8 carrefours et son **graphe** (carrefours = nœuds, rues = segments), les routes à 3 voies, les lignes de verrou, les pâtés de maisons, le campanile, les réverbères.
+- **Dépend de** : `chargement.js`, `config.js`
+- **Utilisé par** : `joueur.js`, `trafic.js`, `missions.js`, `guidage.js`, `interface.js` (mini-carte)
+- **Points d'attention** : les immeubles identiques sont dessinés en une fois (`InstancedMesh`). La disposition est tirée au hasard avec une graine fixe, pour que la ville soit la même à chaque partie (on apprend la carte).
+
+### joueur.js — scooter sur rails
+- **Rôle** : position du scooter sur le graphe (segment courant + distance parcourue + voie), changement de voie en douceur, verrou de virage, demi-tour en bord de ville, frein, turbo.
+- **Dépend de** : `ville.js`, `commandes.js`, `livreur.js`, `config.js`
+- **Points d'attention** : la direction est enregistrée au passage de la ligne de verrou, puis appliquée au carrefour, quelle que soit la voie à ce moment-là.
+
+### commandes.js — entrées
+- **Rôle** : traduit le toucher et le clavier en **intentions** (`voieGauche`, `voieDroite`, `freiner`, `turbo`, `pause`). Le reste du jeu ne lit que ces intentions.
+- **Points d'attention** : moitié gauche de l'écran = glissement ; boutons à droite. `touch-action: none` et écouteurs `{ passive: false }` pour empêcher le défilement et le zoom.
+
+### trafic.js — véhicules et dangers
+- **Rôle** : fait rouler les voitures sur le graphe (voie de droite dans le sens du joueur, voie de gauche en sens inverse), place les plots, détecte chocs et « Frôlé ! ».
+- **Points d'attention** : collisions par simple distance sur la même voie (pas de physique). Un nombre fixe de voitures est créé au départ puis réutilisé, jamais recréé.
+
+### missions.js — livraisons et score
+- **Rôle** : dépôts, sacoche (3 cases), tirage des adresses, pourboires, colis fragiles/express, chrono et heure du jeu, score, combo, médaille.
+- **Utilisé par** : `interface.js`, `guidage.js`, `main.js` (fin de partie)
+
+### guidage.js — trouver son chemin
+- **Rôle** : calcule le plus court chemin dans le graphe vers la destination choisie, oriente la flèche au-dessus du scooter et indique la voie conseillée au prochain carrefour.
+
+### interface.js — HUD et écrans
+- **Rôle** : met à jour les éléments HTML (heure, score, sacoche, boutons) et dessine la mini-carte (canvas 2D). Affiche les 5 écrans et l'écran portrait.
+- **Points d'attention** : ne modifier le HTML que si la valeur a changé, pour ne pas ralentir le jeu.
+
+### sauvegarde.js — mémoire du téléphone
+- **Rôle** : lire et écrire dans `localStorage` sous des clés préfixées : `md.record`, `md.cumul`, `md.vehicules`, `md.reglages`.
+- **Points d'attention** : toujours prévoir une valeur par défaut si la lecture échoue (navigation privée).
+
+### audio.js et effets.js (couche 4)
+- **audio.js** : musique, effets, sirènes placées dans l'espace (Web Audio). Le son ne démarre qu'après un premier toucher (règle des navigateurs).
+- **effets.js** : tremblement, traînée, particules, fenêtres qui s'éteignent à 23 h 59.
+
+## Interactions entre modules
+```mermaid
+flowchart LR
+  CFG[config.js] -.-> TOUS((tous))
+  MAIN[main.js] --> CH[chargement.js]
+  MAIN --> SC[scene.js]
+  MAIN --> V[ville.js]
+  MAIN --> J[joueur.js]
+  MAIN --> T[trafic.js]
+  MAIN --> M[missions.js]
+  MAIN --> UI[interface.js]
+  CH --> V
+  CH --> J
+  CH --> T
+  CMD[commandes.js] --> J
+  CMD --> UI
+  V -- graphe des rues --> J
+  V -- graphe des rues --> T
+  V -- graphe des rues --> G[guidage.js]
+  J -- position --> T
+  J -- position --> M
+  T -- choc / frôlé --> M
+  M -- destination --> G
+  G -- flèches --> UI
+  M -- score, sacoche, heure --> UI
+  M --> S[sauvegarde.js]
+  UI --> S
+```
+
+## Flux de données
+Une image de jeu (environ 1/60 s) :
+1. `commandes.js` lit le doigt ou le clavier → intentions.
+2. `joueur.js` avance le scooter sur son segment, applique le changement de voie, enregistre la direction au passage de la ligne de verrou, choisit le segment suivant au carrefour.
+3. `trafic.js` avance les véhicules, teste chocs et frôlés avec la position du joueur → événements.
+4. `missions.js` fait baisser chrono et pourboires, traite les événements (−5 s, +10), détecte dépôt et adresses → chargement, livraison, score.
+5. `guidage.js` recalcule le chemin si la destination ou le segment a changé.
+6. `interface.js` met à jour le HUD et la mini-carte ; `scene.js` place la caméra et dessine.
+7. À minuit, `main.js` passe à l'état Résultat ; `sauvegarde.js` enregistre record et score cumulé.
+
+## Configuration et environnements
+- **Développement** : un serveur local est obligatoire (les modules JavaScript ne marchent pas en ouvrant `index.html` en double-clic). Au choix : extension *Live Server* de VS Code, ou `npx serve .`, ou `python3 -m http.server`.
+- **Test sur téléphone** : même Wi-Fi que l'ordinateur et adresse IP locale (ex. `http://192.168.1.20:8080`), ou lien GitHub Pages. L'installation sur l'écran d'accueil demande le lien **https** de GitHub Pages.
+- **Publication** : envoi du code sur la branche principale du dépôt GitHub → GitHub Pages publie automatiquement.
+- **Applications (M9)** : Capacitor copie le dossier du jeu dans des projets Android Studio et Xcode.
+- Aucune variable d'environnement ni clé secrète.
+
+## Décisions techniques
+| Date | Décision | Raison | Alternatives écartées |
+|---|---|---|---|
+| 2026-12-09 | JavaScript + Three.js, sans moteur de jeu | Un seul code pour Android et iPhone, gratuit, adapté à un débutant | Unity, Godot (trop lourds à apprendre en 2 jours) |
+| 2026-12-09 | PWA sur GitHub Pages, puis Capacitor | Testable tout de suite par un lien ; stores ensuite sans réécrire | Application native dès le départ |
+| 2026-12-09 | Pas d'outil de compilation, Three.js copié dans `lib/` | Rien à installer, fonctionne hors ligne, ce qu'on écrit est ce qui tourne | Vite (plus rapide à recharger, mais une étape de plus à comprendre) |
+| 2026-12-09 | Three.js r180 | Version qui a exporté les 19 modèles | Dernière version (risque d'écarts) |
+| 2026-12-09 | Conduite sur rails sur un graphe de rues | Conduite libre trop frustrante au doigt et trop complexe | Physique de véhicule |
+| 2026-12-09 | Modèles fusionnés en couleurs de sommets + immeubles instanciés | Passer de milliers à moins de ~150 dessins par image sur téléphone | Afficher les modèles bruts |
+| 2026-12-09 | Ville générée par une graine fixe | Même carte à chaque partie : le joueur l'apprend | Carte dessinée à la main (trop long), carte aléatoire à chaque partie |
+| 2026-12-09 | HUD en HTML/CSS au-dessus du canvas | Plus simple à mettre en page et à rendre lisible que du texte en 3D | HUD dessiné dans Three.js |
+
+## À préciser
+- Vitesse du scooter, longueur des rues et largeur des voies : à fixer en M2 (valeurs de départ dans `config.js`).
+- Vespa : 14 696 triangles, trois fois plus que le scooter ; à alléger si le téléphone ralentit avec elle.
+- Le scooter du joueur mesure 0,74 × 1,45 × 2,20 m (mesuré en M0.2, fanion compris) et regarde vers +z comme les autres. Le fanion peut être gardé (repère visuel) ou masqué (`masquer` dans `config.js`).
+- `Building 2` (palais vénitien) contient un morceau de canal et des poteaux d'amarrage (`canal`, `mooring_poles`) : à masquer ou à placer en bord d'eau.
+- Budget visé sur téléphone : moins de ~150 dessins et ~300 000 triangles par image (à confirmer par mesure en M1).
+- Copie de Lato en local (`assets/polices/`) ou police système en repli.

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="844" height="390" viewBox="0 0 844 390" font-family="Lato, system-ui, sans-serif">
+  <!-- Maquette indicative du HUD en paysage (844 × 390). Pas une capture du jeu. -->
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D1730"/><stop offset="1" stop-color="#111827"/></linearGradient>
+    <linearGradient id="col" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD27B" stop-opacity="0"/><stop offset="1" stop-color="#FCD27B" stop-opacity=".55"/></linearGradient>
+  </defs>
+  <rect width="844" height="390" fill="url(#ciel)"/>
+  <!-- Bâtiments simplifiés et fenêtres -->
+  <g fill="#1B2438">
+    <rect x="0" y="120" width="250" height="170"/><rect x="594" y="110" width="250" height="180"/>
+    <rect x="300" y="150" width="70" height="60"/><rect x="474" y="145" width="70" height="65"/>
+  </g>
+  <g fill="#FFC56B" opacity=".85">
+    <rect x="30" y="150" width="14" height="18"/><rect x="70" y="150" width="14" height="18"/><rect x="150" y="190" width="14" height="18"/><rect x="200" y="150" width="14" height="18"/>
+    <rect x="630" y="140" width="14" height="18"/><rect x="700" y="180" width="14" height="18"/><rect x="780" y="140" width="14" height="18"/><rect x="740" y="220" width="14" height="18"/>
+  </g>
+  <!-- Colonne de lumière d'une adresse -->
+  <rect x="548" y="70" width="22" height="140" fill="url(#col)"/>
+  <text x="559" y="66" text-anchor="middle" fill="#FCD27B" font-size="16" font-weight="900">●</text>
+  <!-- Route en perspective, 3 voies -->
+  <polygon points="250,390 594,390 460,210 384,210" fill="#263449"/>
+  <g stroke="#8A97AB" stroke-width="3" stroke-dasharray="14 12">
+    <line x1="365" y1="390" x2="409" y2="210"/><line x1="479" y1="390" x2="435" y2="210"/>
+  </g>
+  <line x1="300" y1="300" x2="544" y2="300" stroke="#E8EEF6" stroke-width="4" opacity=".6"/>
+  <text x="560" y="304" fill="#9AA8BD" font-size="11">ligne de verrou</text>
+  <!-- Voiture en face (voie gauche) et plot (voie du milieu) -->
+  <rect x="384" y="226" width="22" height="14" rx="3" fill="#C9D3DF"/><circle cx="388" cy="238" r="2.5" fill="#FFC56B"/><circle cx="402" cy="238" r="2.5" fill="#FFC56B"/>
+  <polygon points="422,256 428,244 434,256" fill="#FFA552"/>
+  <!-- Scooter + livreur (vue de dos) et flèche de guidage -->
+  <g transform="translate(480 300)">
+    <rect x="-16" y="10" width="32" height="40" rx="6" fill="#C0392B"/>
+    <rect x="-12" y="-14" width="24" height="26" rx="3" fill="#2A3346"/>
+    <rect x="-9" y="-32" width="18" height="18" rx="4" fill="#4DE3DC"/>
+    <rect x="-14" y="46" width="10" height="6" fill="#E2384D"/><rect x="4" y="46" width="10" height="6" fill="#E2384D"/>
+  </g>
+  <polygon points="480,236 496,258 486,258 486,268 474,268 474,258 464,258" fill="#4DE3DC" transform="rotate(35 480 252)"/>
+  <!-- HUD haut gauche : pause, heure, barre, sacoche -->
+  <g transform="translate(16 14)">
+    <rect width="40" height="40" rx="10" fill="#111827" fill-opacity=".75"/>
+    <rect x="13" y="11" width="5" height="18" rx="1" fill="#E8EEF6"/><rect x="22" y="11" width="5" height="18" rx="1" fill="#E8EEF6"/>
+    <text x="54" y="31" fill="#4DE3DC" font-size="30" font-weight="900">23:42</text>
+    <rect x="54" y="42" width="140" height="6" rx="3" fill="#263449"/><rect x="54" y="42" width="42" height="6" rx="3" fill="#4DE3DC"/>
+    <g transform="translate(0 60)">
+      <rect width="48" height="48" rx="8" fill="#111827" fill-opacity=".75" stroke="#FCD27B" stroke-width="4"/>
+      <text x="24" y="28" text-anchor="middle" fill="#FCD27B" font-size="20" font-weight="900">●</text><text x="24" y="43" text-anchor="middle" fill="#E8EEF6" font-size="11" font-weight="700">+45</text>
+      <rect x="56" width="48" height="48" rx="8" fill="#111827" fill-opacity=".75" stroke="#FFA552" stroke-width="2"/>
+      <text x="80" y="28" text-anchor="middle" fill="#FFA552" font-size="20" font-weight="900">▲</text><text x="80" y="43" text-anchor="middle" fill="#E8EEF6" font-size="11" font-weight="700">+32</text>
+      <rect x="112" width="48" height="48" rx="8" fill="#111827" fill-opacity=".75" stroke="#C6E95B" stroke-width="2"/>
+      <text x="136" y="28" text-anchor="middle" fill="#C6E95B" font-size="20" font-weight="900">■</text><text x="136" y="43" text-anchor="middle" fill="#E8EEF6" font-size="11" font-weight="700">+8</text>
+    </g>
+  </g>
+  <!-- HUD haut centre : score et combo -->
+  <text x="422" y="26" text-anchor="middle" fill="#9AA8BD" font-size="12" font-weight="700" letter-spacing="1.2">SCORE</text>
+  <text x="410" y="56" text-anchor="middle" fill="#E8EEF6" font-size="28" font-weight="900">1 240</text>
+  <text x="476" y="56" fill="#FCD27B" font-size="22" font-weight="900" font-style="italic">x2</text>
+  <!-- Annonce -->
+  <text x="560" y="280" fill="#F472A6" font-size="24" font-weight="900" font-style="italic">-5 s</text>
+  <!-- Mini-carte haut droite -->
+  <g transform="translate(708 14)">
+    <rect width="120" height="120" rx="8" fill="#111827" fill-opacity=".8" stroke="#3A4A63"/>
+    <g stroke="#3A4A63" stroke-width="5">
+      <line x1="10" y1="30" x2="110" y2="30"/><line x1="10" y1="60" x2="110" y2="60"/><line x1="10" y1="90" x2="110" y2="90"/>
+      <line x1="30" y1="10" x2="30" y2="110"/><line x1="60" y1="10" x2="60" y2="110"/><line x1="90" y1="10" x2="90" y2="110"/>
+    </g>
+    <text x="90" y="34" text-anchor="middle" fill="#FCD27B" font-size="12">●</text>
+    <text x="30" y="64" text-anchor="middle" fill="#FFA552" font-size="11">▲</text>
+    <text x="90" y="94" text-anchor="middle" fill="#C6E95B" font-size="11">■</text>
+    <text x="14" y="114" fill="#4DE3DC" font-size="12">◆</text>
+    <text x="72" y="64" fill="#F472A6" font-size="10">✕</text>
+    <polygon points="60,80 66,94 54,94" fill="#4DE3DC"/>
+  </g>
+  <!-- Flèches de carrefour bas centre -->
+  <g transform="translate(410 382)" font-size="28" font-weight="900" text-anchor="middle">
+    <text x="-50" y="10" fill="#9AA8BD">↰</text><text x="0" y="10" fill="#9AA8BD">↑</text><text x="50" y="10" fill="#FCD27B">↱</text>
+  </g>
+  <!-- Boutons bas droite -->
+  <circle cx="704" cy="330" r="36" fill="#111827" fill-opacity=".75"/>
+  <circle cx="704" cy="330" r="36" fill="none" stroke="#4DE3DC" stroke-width="5" stroke-dasharray="140 226" transform="rotate(-90 704 330)"/>
+  <text x="704" y="335" text-anchor="middle" fill="#E8EEF6" font-size="13" font-weight="900">TURBO</text>
+  <circle cx="790" cy="310" r="32" fill="#263449" fill-opacity=".9"/>
+  <text x="790" y="315" text-anchor="middle" fill="#E8EEF6" font-size="13" font-weight="900">FREIN</text>
+  <!-- Zone de glissement -->
+  <rect x="16" y="200" width="200" height="170" rx="12" fill="none" stroke="#9AA8BD" stroke-dasharray="6 6" opacity=".35"/>
+  <text x="116" y="290" text-anchor="middle" fill="#9AA8BD" font-size="12" opacity=".7">← glisser →</text>
+  <text x="116" y="306" text-anchor="middle" fill="#9AA8BD" font-size="10" opacity=".6">(zone invisible en jeu)</text>
+</svg>

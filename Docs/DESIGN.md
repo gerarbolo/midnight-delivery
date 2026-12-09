@@ -1,0 +1,211 @@
+# Design — Midnight Delivery
+
+Dernière mise à jour : 2026-12-09
+
+Les fichiers sources (maquettes, palette, références) sont dans `Docs/Design/`.
+
+## Intention
+**« La ville dort. Les colis n'attendent pas. »** (accroche du dossier initial)
+
+Une ville européenne en 3D low-poly aux couleurs unies, plongée dans la nuit : rues sombres, réverbères chauds, fenêtres allumées qui s'éteignent à minuit. Le joueur doit ressentir la **vitesse** et l'**urgence** (le chrono, la dernière minute), mais la lecture doit rester **immédiate** sur un petit écran : on doit savoir en un coup d'œil où aller, ce qui est dangereux, et combien de temps il reste.
+
+Règles qui en découlent :
+- **La couleur porte le sens** : cyan = moi et mes dépôts, jaune/orange/vert-jaune = mes colis, rose = danger. Aucune autre couleur vive dans le décor, pour que ces repères ressortent sur le bleu nuit.
+- **Chaque couleur de jeu a un symbole** (● ▲ ■) pour les daltoniens.
+- **Peu d'interface** : le HUD reste dans les coins, le centre de l'écran appartient à la route.
+
+Références (liens à vérifier) :
+| Référence | Ce qu'on y prend |
+|---|---|
+| Crazy Taxi (capture : `Design/reference-camera-3e-personne.jpg`) | Caméra basse derrière le véhicule, flèche de guidage, pourboires |
+| Subway Surfers | Changement de voie au doigt, véhicule qui avance seul |
+| Crossy Road | 3D en blocs lisible sur téléphone |
+| Townscaper | Low-poly chaleureux, fenêtres allumées la nuit |
+| Hotline Miami | Effets d'impact, tremblement d'écran |
+| Sayonara Wild Hearts | Vitesse et musique pour la fin à minuit |
+| Bruno Simon (bruno-simon.com) | Conduite 3D low-poly avec Three.js |
+| Game UI Database (gameuidatabase.com) | Menus, pause, résultat |
+
+## Couleurs
+Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été **relevées à l'œil** et restent à confirmer. Elles sont reprises dans `js/config.js` (`COULEURS`) pour la 3D et en variables CSS dans `css/style.css` pour l'interface.
+
+### Couleurs de jeu (sens)
+| Nom / token | Valeur | Usage | Symbole |
+|---|---|---|---|
+| `--joueur` | `#4DE3DC` cyan | Scooter (accents), dépôts, colonnes des dépôts, flèche de guidage, chiffre de l'heure | ◆ |
+| `--colis-1` | `#FCD27B` jaune | 1re case de sacoche, son adresse et sa colonne ; flèche conseillée au carrefour | ● |
+| `--colis-2` | `#FFA552` orange | 2e case, son adresse et sa colonne | ▲ |
+| `--colis-3` | `#C6E95B` vert-jaune | 3e case, son adresse et sa colonne | ■ |
+| `--danger` | `#F472A6` rose | Choc, « -5 s », clignotement d'invincibilité, voitures sur la mini-carte | ✕ |
+
+### Couleurs d'ambiance
+| Nom / token | Valeur | Usage |
+|---|---|---|
+| `--nuit` | `#111827` | Fond des écrans, ciel |
+| `--brouillard` | `#0D1730` | Brouillard (à ajuster en 3D pour la profondeur) |
+| `--asphalte` | `#263449` | Routes, panneaux du HUD |
+| `--marquage` | `#8A97AB` | Lignes de voies, ligne de verrou (plus claire) |
+| `--lumiere` | `#FFC56B` | Réverbères, fenêtres allumées, phares |
+| `--feu-arriere` | `#E2384D` | Feux arrière des voitures (assez sombre pour ne pas se confondre avec le rose danger) |
+| `--texte` | `#E8EEF6` | Texte principal |
+| `--texte-2` | `#9AA8BD` | Texte secondaire, étiquettes |
+
+### Médailles
+| Médaille | Valeur |
+|---|---|
+| Bronze | `#D08A4E` |
+| Argent | `#C9D3DF` |
+| Or | `#FFD34D` |
+
+Palette visuelle : `Design/palette.svg`.
+
+## Typographie
+La police du dossier initial est **Lato** (libre, licence OFL), copiée en local dans `assets/polices/` pour fonctionner hors ligne. Repli : `system-ui, sans-serif`.
+
+| Rôle | Police | Taille | Graisse | Interligne |
+|---|---|---|---|---|
+| Titre du jeu (accueil) | Lato Heavy, majuscules | 56–72 px | 900 | 1 |
+| Titre d'écran (Pause, Résultat) | Lato Heavy, majuscules | 36 px | 900 | 1,1 |
+| Heure (HUD) | Lato Heavy, chiffres à chasse fixe | 32 px | 900 | 1 |
+| Score (HUD) | Lato Heavy | 28 px | 900 | 1 |
+| Étiquettes (TEMPS, SCORE) | Lato Bold, majuscules, espacement 0,08 em | 13 px | 700 | 1 |
+| Texte (règles, crédits) | Lato Regular | 16 px | 400 | 1,4 |
+| Annonces en jeu (« Frôlé ! +10 », « -5 s ») | Lato Heavy, italique | 24–32 px | 900 | 1 |
+
+Les chiffres qui changent (heure, score, pourboires) utilisent `font-variant-numeric: tabular-nums` pour ne pas trembler.
+
+## Espacements et grille
+- Écran **paysage uniquement**. Repère de conception : 844 × 390 px (iPhone récent) ; doit tenir de 640 × 360 à 1 000 × 450.
+- Échelle d'espacement : 4, 8, 12, 16, 24, 32 px.
+- Marge du HUD : 12 px **plus** les zones sûres de l'écran (`env(safe-area-inset-left)` etc.) pour éviter l'encoche.
+- Hauteurs : `100dvh` (et non `100vh`, faux sur mobile).
+
+Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
+```
+┌──────────────────────────────────────────────────────────────┐
+│ ⏸ 23:42 ▓▓▓▓▓▓░░░        SCORE 1 240  x2         ┌────────┐ │
+│ [●45][▲32][■ 8]                                    │mini-   │ │
+│                                                    │carte   │ │
+│                          ⬆ (flèche 3D)             └────────┘ │
+│                         🛵                                    │
+│  ← glisser →                                                  │
+│  (moitié gauche)          ↰  ↑  ↱          [TURBO]  [FREIN]  │
+└──────────────────────────────────────────────────────────────┘
+```
+- **Moitié gauche** : zone de glissement invisible (aucun bouton).
+- **Bas à droite** : turbo (au-dessus ou à gauche) et frein, à portée du pouce droit.
+
+## Composants
+
+### Heure et barre de temps
+- Heure en cyan, format `23:42` (une minute de jeu = 2 s réelles).
+- Barre de temps restant sous l'heure : cyan, puis jaune après 23:50, puis rose et clignotante après 23:59.
+
+### Sacoche (3 cases)
+- Case de 48 × 48 px minimum, bord de la couleur du colis, symbole au centre, pourboire en petit dessous.
+- Case vide : contour pointillé `--texte-2`.
+- Colis fragile : petite icône de verre ; colis express : contour animé et compte à rebours.
+- États : vide, chargé, destination active (case agrandie, contour épais), livré (flash puis vide).
+
+### Mini-carte
+- Coin haut droit, environ 120 × 120 px, fond `--nuit` à 80 % d'opacité, coins arrondis 8 px.
+- Rues en `--asphalte` clair, dépôts en cyan ◆, adresses en ● ▲ ■ de couleur, scooter en flèche cyan, police et pompiers en rose.
+- Tourne avec le scooter (le haut = devant le joueur). Toucher une adresse la choisit comme destination.
+
+### Flèches de carrefour
+- Trois flèches (↰ ↑ ↱) en bas au centre, apparaissent à l'approche d'un carrefour, disparaissent après.
+- Flèche conseillée en jaune `--colis-1` ; les autres en `--texte-2`. Si une direction n'existe pas : flèche absente.
+- Après la ligne de verrou : la flèche choisie reste allumée, les autres s'estompent.
+
+### Flèche de guidage (3D)
+- Flèche cyan au-dessus et devant le scooter, orientée vers la prochaine rue à prendre.
+
+### Colonnes de lumière (3D)
+- Cylindre vertical semi-transparent, additif, de la couleur du colis (ou cyan pour un dépôt), haut de ~60 m pour dépasser les toits et rester visible à travers le brouillard. Symbole du colis en haut.
+
+### Boutons tactiles
+- Turbo : rond, 72 px, avec jauge circulaire cyan autour ; grisé tant que la jauge est vide.
+- Frein : rond, 64 px, `--asphalte` ; s'éclaire en `--feu-arriere` quand il est maintenu.
+- Pause : 44 × 44 px, en haut à gauche.
+- Boutons d'écran (Jouer, Reprendre, Rejouer) : pilule pleine cyan, texte `--nuit` en Lato Heavy, 56 px de haut minimum.
+- États : normal, appuyé (plus sombre et réduit à 95 %), désactivé (opacité 40 %).
+
+### Écrans
+| Écran | Contenu |
+|---|---|
+| Chargement | Titre, barre de progression cyan, pourcentage |
+| Accueil | « MIDNIGHT » en blanc, « DELIVERY » en cyan (comme le dossier), accroche, règles en 3 lignes, record, bouton Jouer, accès Crédits et son ; choix du véhicule (couche 4) |
+| Pause | Fond flouté sombre, Reprendre, Recommencer, son on/off |
+| Résultat | Médaille, score (compteur qui monte), colis livrés, record, « Nouveau record ! », Rejouer |
+| Portrait | Icône de téléphone qui pivote, « Tournez votre téléphone » |
+| Crédits | Modèles, sons, musique, police : auteur et licence |
+
+## Iconographie et images
+
+### Modèles 3D
+19 fichiers `.glb` dans `Ressources/Models 3D/`, tous low-poly en couleurs unies (**aucune texture**), même style, même orientation, exportés avec Three.js r180. **Auteur et licence inconnus** : à retrouver avant toute diffusion.
+
+| Fichier | Nom interne | Ce que c'est | Usage | Taille approx. (l × h × L, m) |
+|---|---|---|---|---|
+| `modelScooter.glb` | night-market-scooter | Scooter rouge avec coffre, fanion sur perche | Joueur | 0,7 × 1,5 × 2,2 |
+| `Vespa.glb` | — | Vespa (6 matériaux, 14 696 triangles) | À débloquer | 0,7 × 1,1 × 1,7 |
+| `Bike 1.glb` | solarpunk-garden-city-cargo-bike | Vélo cargo avec bac de plantes et panneau solaire | À débloquer | 0,7 × 1,0 × 2,8 |
+| `Car 5.glb` | suburban-street-family-car | Familiale | Trafic | 2,0 × 1,6 × 4,7 |
+| `Cars 1.glb` | highway-and-roadworks-cars | Break (même carrosserie que la familiale, bavettes) | Trafic | 2,0 × 1,5 × 4,7 |
+| `Car 3.glb` | desert-canyon-off-road-truck | 4x4 pick-up, rampe de phares | Trafic | 2,2 × 2,3 × 5,4 |
+| `Car 2.glb` | speakeasy-vintage-car | Voiture ancienne | Trafic | 1,8 × 1,8 × 4,2 |
+| `Car 4.glb` | — | Voiture de mariage (nœuds rose pâle) | Trafic | 2,0 × 1,5 × 4,4 |
+| `Police Car.glb` | — | Voiture de police, rampe lumineuse | Spécial | 2,1 × 1,8 × 5,2 |
+| `Firefighters.glb` | — | Camion de pompiers à échelle, gyrophares | Spécial | 3,0 × 3,9 × 14,9 |
+| `Van.glb` | — | Camionnette chargée de cartons | Dépôts | 2,4 × 2,5 × 6,0 |
+| `Building 1.glb` | bicycle-city-canal-house-fronts | Maisons d'Amsterdam (vélos devant) | Pâtés | 13,9 × 16,8 × 8,7 |
+| `Building 2.glb` | canal-city-palazzos | Palais vénitien (avec un bout de canal) | Pâtés | 16,6 × 15,8 × 15,1 |
+| `Building 4.glb` | motorbike-alley-tube-houses | Maisons étroites, volets bleu-vert | Pâtés | 11,9 × 19,0 × 11,2 |
+| `Building 6.glb` | — | Maisons anglaises à boutiques et auvents | Pâtés | 16,8 × 14,9 × 11,1 |
+| `Building 7.glb` | — | Pub anglais (devanture, lanternes) | Pâtés | 9,9 × 14,4 × 10,9 |
+| `Building 8.glb` | — | Maisons anglaises à bow-windows et jardinets | Pâtés | 15,4 × 11,7 × 14,2 |
+| `Building 5 (corner).glb` | — | Café d'angle avec terrasse | Coins de rue | 7,1 × 9,3 × 8,0 |
+| `Building 3.glb` | — | Campanile de 42 m | Repère central | 7,6 × 42,4 × 8,5 |
+
+*Tailles mesurées avec Three.js en M0.2 (9 déc.), pièces à leur place finale, avant mise à l'échelle par le code. Tous les modèles regardent vers +z.* Le briefing parle de « 7 immeubles » : il y en a 6 de pâtés, plus le café d'angle et le campanile.
+
+**Pièces lumineuses** : listées par leur **nom exact**, modèle par modèle, dans `CONFIG.MODELES` (`js/config.js`), et repérées à l'écran une par une le 9 déc. 2026.
+- **Bâtiments** : la vitre est presque toujours la pièce `…soot_black…` (noire), le cadre `…warm_white` autour. Sont aussi allumés : vitrines des boutiques et du pub, lanternes (`lanterns_warm_white`), enseignes du café, cadran de l'horloge et meurtrières du campanile. Couleur : `--lumiere`.
+- **Véhicules** : phares en blanc chaud `#FFF1D0`, feux arrière en `--feu-arriere`, gyrophares dans leur couleur d'origine (bleus pour la police, rouges pour les pompiers). La voiture de mariage n'a pas de feux arrière.
+- **Pièges** : une règle du type « tout ce qui contient *light* ou commence par *windows* » se trompe : `body_brick_red_light` est une brique *claire*, et `windows` de la camionnette sont ses vitres noires. Three.js retire aussi les points des noms (`scooter.headlight.lens` devient `scooterheadlightlens`).
+
+### Livreur
+Personnage en blocs (cubes) fabriqué dans le code : casque cyan, veste sombre, posé sur le scooter. Il penche légèrement dans les virages.
+
+### Icônes d'interface
+Dessinées en SVG dans le code (pause, son, flèches, symboles ● ▲ ■ ◆), trait épais, coins arrondis.
+
+## Animations
+| Élément | Durée | Courbe | Pourquoi |
+|---|---|---|---|
+| Changement de voie | 0,18 s | ease-out | Réactif au doigt sans téléporter |
+| Caméra dans un virage | 0,4 s | amortissement | Suivre sans donner le mal de mer |
+| Clignotement d'invincibilité | 1,5 s (8 Hz) | — | Montrer qu'on est protégé |
+| « -5 s », « +100 », « Frôlé ! » | 0,8 s | monte et s'efface | Retour immédiat, ne cache pas la route |
+| Livraison | 0,3 s | ressort | Case de sacoche qui saute, particules |
+| Tremblement au choc | 0,25 s | décroissant | Sentir l'impact (couche 4) |
+| Fenêtres qui s'éteignent | 60 s (23 h 59) | rue par rue | La fin approche |
+| Score du résultat | 1,2 s | ease-out | Compteur qui monte |
+
+Durées dans `config.js`. Le jeu doit rester jouable si les effets sont coupés.
+
+## Accessibilité
+- **Daltonisme** : chaque couleur de colis a un symbole (● ▲ ■), le dépôt ◆, le danger ✕ ; les messages ne reposent jamais sur la couleur seule.
+- **Contraste** : texte clair sur fonds sombres ; vérifier `--texte-2` sur `--asphalte` (viser 4,5:1).
+- **Cibles tactiles** : 48 px minimum ; boutons principaux plus grands.
+- **Lisibilité** : HUD dans les coins, aucun texte plus petit que 13 px.
+- **Son** : aucune information donnée **seulement** par le son (la sirène a aussi des gyrophares et une marque rose sur la mini-carte).
+- **Vibrations** : désactivables.
+- **Flashs** : pas de clignotement plein écran ; le clignotement d'invincibilité ne touche que le scooter.
+
+## Fichiers de Docs/Design/
+| Fichier | Contenu |
+|---|---|
+| `reference-camera-3e-personne.jpg` | Capture de référence : caméra derrière le véhicule (copie de `Ressources/Réferences/Ref1.jpg`). Capture d'un jeu commercial : **gardée sur l'ordinateur, jamais publiée** (exclue par `.gitignore`) |
+| `palette.svg` | Nuancier des couleurs de jeu et d'ambiance avec leurs symboles |
+| `maquette-hud.svg` | Maquette de l'interface en partie, en paysage 844 × 390 |

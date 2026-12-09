@@ -1,0 +1,183 @@
+// =========================================================
+// config.js — TOUS les réglages du jeu, rangés par thème.
+// C'est le seul fichier à modifier pour équilibrer le jeu.
+// Chaque valeur porte son unité en commentaire.
+// Les valeurs marquées « provisoire » seront réglées en jouant (M2 à M6).
+// =========================================================
+
+export const CONFIG = {
+
+  // --- Partie (F-001, F-002) ---
+  PARTIE: {
+    duree: 120,             // s réelles : de 23:00 à minuit
+    heureDebut: 23 * 60,    // minutes depuis 0:00 (23:00)
+    heureFin: 24 * 60,      // minutes depuis 0:00 (minuit)
+  },
+
+  // --- Ville (F-020, F-021) ---
+  VILLE: {
+    carrefours: 8,          // nombre de carrefours par côté (8 × 8 ; repli : 6 ou 4)
+    graine: 2026,           // nombre fixe : la ville est la même à chaque partie
+    longueurRue: 40,        // m entre deux carrefours (provisoire)
+    largeurVoie: 3.5,       // m
+    voies: 3,               // gauche = trafic d'en face, milieu = plots, droite = trafic dans le sens
+    distanceVerrou: 10,     // m avant le carrefour : la voie à ce moment fixe la direction (F-013)
+  },
+
+  // --- Joueur (F-010 à F-018) ---
+  JOUEUR: {
+    vitesse: 12,            // m/s (≈ 43 km/h, provisoire)
+    dureeChangementVoie: 0.18, // s (DESIGN.md › Animations)
+    vitesseFrein: 5,        // m/s en freinant (provisoire)
+  },
+
+  // --- Trafic et chocs (F-040 à F-045) ---
+  TRAFIC: {
+    nombreVoitures: 20,     // voitures créées au départ puis réutilisées (provisoire)
+    vitesse: 8,             // m/s (provisoire)
+    penaliteChoc: 5,        // s retirées au chrono par un choc (F-041)
+    dureeInvincibilite: 1.5, // s de clignotement après un choc
+  },
+
+  // --- Score (F-050, F-035, F-052) ---
+  SCORE: {
+    livraison: 100,         // points par colis livré
+    pourboireMax: 50,       // points de pourboire au départ du dépôt (couche 2)
+    dureePourboire: 20,     // s pour que le pourboire tombe à 0 (couche 2)
+    frole: 10,              // points pour un « Frôlé ! » (couche 2)
+    colisMax: 3,            // places dans la sacoche
+  },
+
+  // --- Couleurs (voir Docs/DESIGN.md) ---
+  COULEURS: {
+    brouillard: '#0D1730',  // brouillard bleu nuit (--brouillard), sert aussi de fond à la scène
+    sol: '#263449',         // asphalte (--asphalte)
+    joueur: '#4DE3DC',      // cyan : moi et mes dépôts (--joueur)
+    colis: ['#FCD27B', '#FFA552', '#C6E95B'], // jaune ●, orange ▲, vert-jaune ■
+    danger: '#F472A6',      // rose : chocs (--danger)
+    // Couleurs des pièces lumineuses des modèles (voir LUMIERES plus bas) :
+    fenetre: '#FFC56B',     // fenêtres allumées, lanternes, réverbères (--lumiere)
+    phare: '#FFF1D0',       // phares, blanc chaud
+    feuArriere: '#E2384D',  // feux arrière (--feu-arriere)
+  },
+
+  // --- Caméra ---
+  CAMERA: {
+    champDeVision: 60,      // degrés (angle vertical de la caméra)
+    procheMin: 0.1,         // m : en dessous, rien n'est dessiné
+  },
+
+  // --- Brouillard ---
+  BROUILLARD: {
+    debut: 10,              // m : le brouillard commence à cette distance
+    fin: 60,                // m : au-delà, tout est caché (= distance de vue de la caméra)
+  },
+
+  // --- Performance ---
+  PERF: {
+    pixelRatioMax: 1.5,     // densité de pixels maximale (les téléphones montent à 3, trop lourd)
+    deltaMax: 0.1,          // s : temps maximal entre deux images, évite les sauts après une pause (piège P-08)
+  },
+
+  // --- Modèles 3D (dans assets/modeles/) ---
+  // Pour chaque modèle :
+  //   fichier  : nom du fichier .glb
+  //   echelle  : multiplie la taille (1 = taille d'origine ; les modèles sont déjà en mètres)
+  //   masquer  : noms de pièces à retirer complètement
+  //   lumieres : pièces qui brillent la nuit, rangées par couleur.
+  //              « fenetre », « phare », « feuArriere » prennent la couleur du même nom dans COULEURS ;
+  //              « gyrophare » garde la couleur d'origine de la pièce (bleu police, rouge pompiers).
+  //              Les noms doivent être EXACTS : Three.js retire les points des noms
+  //              (« scooter.headlight.lens » devient « scooterheadlightlens »).
+  //              On n'utilise jamais une règle du type « tout ce qui contient light » (piège P-10).
+  MODELES: {
+    // Véhicules du joueur
+    scooter: {
+      fichier: 'scooter.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['headlight'], feuArriere: ['taillight'], fenetre: ['sign-bowls'] },
+    },
+    vespa: {
+      fichier: 'vespa.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['scooterheadlightlens'], feuArriere: ['scootertaillightlens'] },
+    },
+    veloCargo: {
+      fichier: 'velo-cargo.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['headlight'] },
+    },
+
+    // Trafic
+    voiture1: { // break vert
+      fichier: 'voiture-1.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['headlamps'], feuArriere: ['tail-lamps'] },
+    },
+    voiture2: { // voiture ancienne
+      fichier: 'voiture-2.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['lenses'], feuArriere: ['tail-lens'] },
+    },
+    voiture3: { // 4x4 pick-up
+      fichier: 'voiture-3.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['headlamp-lenses', 'spot-lenses', 'light-bar-lens'], feuArriere: ['tail-lenses'] },
+    },
+    voiture4: { // voiture de mariage
+      fichier: 'voiture-4.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['headlamps-warm-white'] },
+    },
+    voiture5: { // familiale
+      fichier: 'voiture-5.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['headlamps'], feuArriere: ['tail-lamps'] },
+    },
+    police: {
+      fichier: 'police.glb', echelle: 1, masquer: [],
+      lumieres: {
+        phare: ['headlamps'], feuArriere: ['tail-lamps'],
+        gyrophare: ['lens-left', 'lens-right', 'beacon-l-rotor', 'beacon-r-rotor'],
+      },
+    },
+    pompiers: {
+      fichier: 'pompiers.glb', echelle: 1, masquer: [],
+      lumieres: {
+        phare: ['lamps_warm_white'], feuArriere: ['lamps_engine_red_light'],
+        gyrophare: ['light_bar_engine_red_light', 'beacon_l_engine_red_light', 'beacon_r_engine_red_light', 'beacon_tiller_engine_red_light'],
+      },
+    },
+    camionnette: {
+      fichier: 'camionnette.glb', echelle: 1, masquer: [],
+      lumieres: { phare: ['headlamps'], feuArriere: ['brake-lamp', 'lamps-rack-orange-dark'] },
+    },
+
+    // Bâtiments : les vitres sont presque toujours la pièce « soot_black » (noire), le cadre est autour.
+    // Pièces vérifiées une par une à l'écran le 9 déc. 2026.
+    immeuble1: { // maisons d'Amsterdam
+      fichier: 'immeuble-1.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['windows-soot-black'] },
+    },
+    immeuble2: { // palais vénitien (le canal et les poteaux sont à l'avant, côté +z)
+      fichier: 'immeuble-2.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['windows_soot_black', 'loggia_soot_black'] },
+    },
+    immeuble3: { // maisons étroites à volets bleu-vert
+      fichier: 'immeuble-3.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['balconies_teal_shutters', 'balconies_teal_shutters_light', 'body_soot_black', 'shutters_dark_wood'] },
+    },
+    immeuble4: { // maisons anglaises à boutiques
+      fichier: 'immeuble-4.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['windows_soot_black_dark', 'shopfronts_soot_black_dark', 'lanterns_warm_white'] },
+    },
+    immeuble5: { // pub anglais
+      fichier: 'immeuble-5.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['windows_soot_black_dark', 'pub_front_soot_black_dark', 'lanterns_warm_white'] },
+    },
+    immeuble6: { // maisons anglaises à bow-windows
+      fichier: 'immeuble-6.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['windows_soot_black_dark', 'bay_windows_soot_black_dark', 'outriggers_soot_black_dark', 'doors_soot_black_dark'] },
+    },
+    cafeAngle: { // café d'angle avec terrasse
+      fichier: 'cafe-angle.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['facade_soot_black', 'body_soot_black', 'signs_warm_white'] },
+    },
+    campanile: { // repère central de 42 m : cadran de l'horloge et meurtrières
+      fichier: 'campanile.glb', echelle: 1, masquer: [],
+      lumieres: { fenetre: ['clock_warm_white', 'shaft_soot_black'] },
+    },
+  },
+};

@@ -1,0 +1,191 @@
+# Fonctionnalités — Midnight Delivery
+
+Dernière mise à jour : 2026-12-09
+
+Source : *Midnight Delivery — Dossier de briefing* (9 déc. 2026), dossier initial PDF, et réponses aux questions du 9 déc. 2026.
+
+Priorités : 🔴 Indispensable · 🟠 Important · 🟡 Souhaitable · ⚪ Plus tard
+Statuts : 📝 À faire · 🚧 En cours · ✅ Fait · ❌ Abandonné
+
+Les priorités suivent les 4 couches du briefing : couche 1 (le socle) = 🔴 et une partie des 🟠, couche 2 (le sel) = 🟠, couches 3 et 4 = 🟡, applications des stores = ⚪.
+Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x conduite…). Un identifiant n'est jamais réutilisé.
+
+## Résumé
+| Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
+|---|---|---|---|---|---|---|
+| Partie et règles | 6 | 4 | 2 | 0 | 0 | 0 |
+| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 0 |
+| Ville | 7 | 4 | 2 | 1 | 0 | 0 |
+| Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 0 |
+| Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 0 |
+| Score et progression | 7 | 2 | 1 | 4 | 0 | 0 |
+| Interface en partie | 9 | 6 | 2 | 1 | 0 | 0 |
+| Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
+| Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
+| Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
+| Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 0 |
+| Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **0** |
+
+---
+
+## Partie et règles
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-001 | La partie va de 23 h 00 à minuit en 120 secondes réelles ; le chrono tourne pendant tous les déplacements | 🔴 | 📝 | M3 | Durée dans `config.js` |
+| F-002 | À minuit pile, la partie s'arrête net et aucun colis n'est livré après | 🔴 | 📝 | M3 | Version simple en M3 ; 12 coups et ville qui s'éteint en M8 (F-090, F-091) |
+| F-003 | Le joueur peut mettre en pause (bouton en haut à gauche ou Échap) ; le chrono s'arrête | 🔴 | 📝 | M5 | |
+| F-004 | Le joueur peut recommencer depuis la pause ou le résultat ; tout est remis à zéro (positions, sacoche, chrono, score, pénalités) | 🔴 | 📝 | M5 | Test exigé par le dossier initial |
+| F-005 | Le score final donne une médaille bronze, argent ou or | 🟠 | 📝 | M5 | Paliers provisoires en M5, recalculés en M6 |
+| F-006 | La pression monte : +1 voiture à 23 h 30, trafic plus rapide à 23 h 50 | 🟠 | 📝 | M6 | |
+
+## Conduite et contrôles
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-010 | Le scooter avance seul le long des rues (conduite sur rails) | 🔴 | 📝 | M2 | |
+| F-011 | Le joueur change de voie en glissant le pouce gauche vers la gauche ou la droite (3 voies) | 🔴 | 📝 | M2 | Un glissement = une voie |
+| F-012 | Sur ordinateur, le joueur change de voie avec les flèches gauche/droite ou Q/D | 🔴 | 📝 | M2 | Pour tester |
+| F-013 | La voie occupée en passant la ligne de verrou, 10 m avant le carrefour, fixe la direction : gauche, droite, ou tout droit au milieu | 🔴 | 📝 | M2 | |
+| F-014 | Après la ligne de verrou, le joueur peut encore esquiver sans changer la route choisie | 🔴 | 📝 | M2 | |
+| F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | 📝 | M2 | |
+| F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | 📝 | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg` |
+| F-017 | Le joueur freine en maintenant le bouton de droite (flèche bas ou S) | 🟠 | 📝 | M2 | Bouton tactile en M4 |
+| F-018 | Le joueur déclenche le turbo (bouton à droite, flèche haut ou Z) qui accélère le scooter | 🟡 | 📝 | M7 | Jauge : F-055 |
+
+### F-013 — Verrou de virage
+- **En tant que** joueur **je veux** que ma direction au carrefour soit fixée 10 m avant **afin de** ne pas tourner par erreur en esquivant une voiture.
+- **Critères d'acceptation** :
+  - [ ] Une ligne au sol est visible 10 m avant chaque carrefour.
+  - [ ] Voie de gauche en la passant = tourner à gauche ; droite = à droite ; milieu = tout droit.
+  - [ ] Changer de voie après la ligne ne modifie plus la direction.
+  - [ ] Si la direction choisie n'existe pas (rue absente en bord de ville), le scooter va tout droit, ou fait demi-tour s'il n'y a pas d'autre rue.
+- **Cas limites** : glissement pendant le passage exact de la ligne ; carrefour en T ; coin de la ville.
+
+## Ville
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-020 | La ville est une grille de 8 × 8 carrefours, avec des pâtés de maisons européens bâtis à partir des modèles | 🔴 | 📝 | M1 | Taille dans `config.js` (repli possible en 4 × 4) |
+| F-021 | Chaque rue a 3 voies : à droite le trafic dans son sens, à gauche le trafic d'en face, au milieu des plots de chantier par endroits | 🔴 | 📝 | M1 | Plots ajoutés en M3 |
+| F-022 | La ville est plongée dans la nuit : brouillard bleu nuit, réverbères chauds, fenêtres allumées | 🔴 | 📝 | M1 | Le brouillard cache aussi les rues lointaines (performance) |
+| F-023 | Un livreur en blocs, fabriqué dans le code, conduit le scooter | 🔴 | 📝 | M2 | |
+| F-024 | Un campanile de 42 m au centre sert de repère visible de partout | 🟠 | 📝 | M1 | `Building 3.glb` |
+| F-025 | Des cafés d'angle occupent des coins de rue | 🟠 | 📝 | M1 | `Building 5 (corner).glb` |
+| F-026 | Des raccourcis secrets (ruelles, parcs) ne laissent passer que le scooter | 🟡 | 📝 | M7 | |
+
+## Livraisons et colis
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-030 | Deux dépôts, aux bords opposés de la ville, ont chacun une camionnette garée devant | 🔴 | 📝 | M3 | `Van.glb` |
+| F-031 | En passant devant un dépôt, la sacoche se remplit automatiquement jusqu'à 3 colis, pour 3 adresses différentes | 🔴 | 📝 | M3 | Une sacoche à moitié pleine se complète (décidé le 9 déc.) |
+| F-032 | En passant devant l'adresse d'un colis, il est livré automatiquement | 🔴 | 📝 | M3 | Un colis ne rapporte qu'une fois |
+| F-033 | Chaque adresse est marquée par une colonne de lumière de la couleur de son colis (jaune, orange, vert-jaune), visible de loin ; les dépôts en cyan | 🔴 | 📝 | M3 | |
+| F-034 | Il n'y a pas de plafond de colis : on livre jusqu'à minuit | 🔴 | 📝 | M3 | Remplace la victoire à 5 colis du dossier initial |
+| F-035 | Chaque colis vaut 100 points plus un pourboire qui descend de 50 à 0 en 20 s, pour les 3 colis en même temps | 🟠 | 📝 | M6 | |
+| F-036 | Le joueur choisit sa destination en touchant un colis sur la mini-carte | 🟠 | 📝 | M4 | Par défaut : l'adresse la plus proche (décidé le 9 déc.) |
+| F-037 | Colis fragile : un choc fait perdre tout son pourboire | 🟡 | 📝 | M7 | |
+| F-038 | Colis express : double points s'il est livré en 15 s ; ensuite il devient un colis normal | 🟡 | 📝 | M7 | Décidé le 9 déc. |
+
+## Trafic et dangers
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-040 | Des voitures (5 modèles) circulent sur les voies de gauche et de droite, chacune dans son sens | 🔴 | 📝 | M3 | |
+| F-041 | Un choc avec un véhicule retire 5 s, suivi d'une courte invincibilité (le scooter clignote) | 🔴 | 📝 | M3 | Un choc ne casse pas le combo |
+| F-042 | Des plots de chantier bloquent par endroits la voie du milieu | 🔴 | 📝 | M3 | Toucher un plot = choc, -5 s (décidé le 9 déc.) |
+| F-043 | Les phares et feux arrière des véhicules sont allumés | 🟠 | 📝 | M3 | Pièces nommées « headlamp », « tail » |
+| F-044 | Passer très près d'un véhicule sans le toucher (« Frôlé ! ») rapporte +10 points | 🟠 | 📝 | M6 | Distance à équilibrer |
+| F-045 | Une voiture de police et un camion de pompiers, plus rapides, gyrophares allumés, circulent comme obstacles | 🟡 | 📝 | M7 | Sirène : F-083 |
+
+## Score et progression
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-050 | Chaque colis livré rapporte 100 points | 🔴 | 📝 | M3 | |
+| F-051 | Le meilleur score est gardé sur le téléphone | 🔴 | 📝 | M5 | |
+| F-052 | Les livraisons enchaînées donnent un combo x2, puis x3 ; livrer un colis dont le pourboire est tombé à 0 remet le combo à x1 | 🟠 | 📝 | M6 | Décidé le 9 déc. |
+| F-053 | Le score de toutes les parties s'additionne en un score cumulé | 🟡 | 📝 | M8 | |
+| F-054 | La Vespa (plus rapide) puis le vélo cargo (4 colis, plus lent) se débloquent au score cumulé, et se choisissent à l'accueil | 🟡 | 📝 | M8 | Seuils à équilibrer |
+| F-055 | Chaque « Frôlé ! » remplit la jauge de turbo | 🟡 | 📝 | M7 | |
+| F-056 | Un message « Nouveau record ! » s'affiche quand le record est battu | 🟡 | 📝 | M5 | |
+
+## Interface en partie
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-060 | En haut à gauche : l'heure (ex. 23:42) et une barre de temps restant | 🔴 | 📝 | M4 | |
+| F-061 | En haut au centre : le score et le combo | 🔴 | 📝 | M4 | Combo affiché dès M6 |
+| F-062 | Sous l'heure : les 3 cases de la sacoche, avec la couleur, le symbole et le pourboire de chaque colis | 🔴 | 📝 | M4 | Pourboire affiché dès M6 |
+| F-063 | En haut à droite : une mini-carte (rues, dépôts, adresses, scooter) | 🔴 | 📝 | M4 | |
+| F-064 | Une flèche au-dessus du scooter indique la direction à prendre | 🔴 | 📝 | M4 | Chemin le plus court dans le graphe des rues |
+| F-065 | Un choc affiche « -5 s » en rose | 🔴 | 📝 | M3 | |
+| F-066 | À l'approche d'un carrefour, trois flèches en bas au centre montrent où mène chaque voie ; celle conseillée est en jaune | 🟠 | 📝 | M4 | |
+| F-067 | En bas à droite : bouton frein, puis bouton turbo avec sa jauge | 🟠 | 📝 | M4 | Turbo ajouté en M7 |
+| F-068 | Les points gagnés apparaissent brièvement à l'écran (+100, Frôlé ! +10, x2) | 🟡 | 📝 | M6 | |
+
+## Écrans
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-070 | Écran de chargement avec une barre de progression | 🔴 | 📝 | M5 | |
+| F-071 | Accueil : titre, règles en 3 lignes, record, bouton Jouer | 🔴 | 📝 | M5 | |
+| F-072 | Pause : Reprendre, Recommencer | 🔴 | 📝 | M5 | |
+| F-073 | Résultat : score, médaille, colis livrés, record, bouton Rejouer | 🔴 | 📝 | M5 | |
+| F-074 | Si le téléphone est tenu en portrait, un écran demande de le tourner | 🔴 | 📝 | M5 | |
+| F-075 | La partie se met en pause toute seule si le joueur quitte l'application (appel, autre appli) | 🟠 | 📝 | M5 | Ajouté le 9 déc. |
+| F-076 | Un écran Crédits liste les auteurs et licences des modèles, sons et musique | 🟠 | 📝 | M5 | Exigé pour le rendu de la formation |
+
+## Son et vibrations
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-080 | Un bouton coupe le son et la musique ; le choix est mémorisé | 🟠 | 📝 | M8 | Demandé dans le dossier initial |
+| F-081 | Des effets sonores accompagnent chargement, livraison, choc, Frôlé ! et turbo | 🟠 | 📝 | M8 | Kenney, Freesound |
+| F-082 | Une musique électro de nuit tourne en boucle et accélère à 23 h 59 | 🟡 | 📝 | M8 | Morceau à choisir |
+| F-083 | La sirène de la police et des pompiers s'entend avant qu'on les voie | 🟡 | 📝 | M8 | Son placé dans l'espace |
+| F-084 | Le téléphone vibre lors d'un choc et d'une livraison (désactivable) | 🟡 | 📝 | M8 | Pas de vibration dans Safari sur iPhone : seulement Android en web, iPhone en application (M9) |
+
+## Ambiance et effets
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-090 | À 23 h 59, les fenêtres s'éteignent rue par rue | 🟡 | 📝 | M8 | |
+| F-091 | À minuit, 12 coups sonnent, la ville s'éteint, puis l'écran de résultat apparaît | 🟡 | 📝 | M8 | |
+| F-092 | L'écran tremble lors d'un choc | 🟡 | 📝 | M8 | |
+| F-093 | Une traînée suit le scooter en turbo et des particules marquent chaque livraison | 🟡 | 📝 | M8 | |
+
+## Plateforme et performance
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | 📝 | M0 | |
+| F-101 | Le jeu reste fluide sur un téléphone de milieu de gamme (viser 60 images/s, jamais sous 30) | 🔴 | 📝 | M1 | Vérifié à chaque milestone |
+| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | 📝 | M2 | |
+| F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 📝 | M5 | |
+| F-104 | L'interface évite l'encoche et les bords arrondis de l'écran | 🟠 | 📝 | M5 | |
+| F-105 | Une fois installé, le jeu fonctionne sans connexion | 🟡 | 📝 | M8 | |
+| F-106 | Le jeu est publié en application Android (Google Play) via Capacitor | ⚪ | 📝 | M9 | 25 $ une fois |
+| F-107 | Le jeu est publié en application iPhone (App Store) via Capacitor | ⚪ | 📝 | M9 | Mac + Xcode + 99 $/an |
+| F-108 | Une page de confidentialité indique qu'aucune donnée n'est collectée | ⚪ | 📝 | M9 | Exigée par les stores |
+
+## Accessibilité et réglages
+| ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
+|---|---|---|---|---|---|
+| F-110 | Chaque colis a un symbole (● ▲ ■) en plus de sa couleur, sur la sacoche, la mini-carte et les colonnes de lumière | 🟠 | 📝 | M4 | Aide aux daltoniens, décidée le 9 déc. |
+| F-111 | Les boutons tactiles font au moins 48 px et les textes restent lisibles en plein jeu | 🟠 | 📝 | M4 | |
+| F-112 | Les réglages (son, vibrations) sont mémorisés sur le téléphone | 🟡 | 📝 | M8 | |
+| F-113 | Des bulles d'aide guident la toute première partie (glisser, verrou, sacoche) | ⚪ | 📝 | — | Non retenu le 9 déc. ; les règles en 3 lignes suffisent pour l'instant |
+
+---
+
+## Hors périmètre
+Écartés pour ne pas y revenir :
+- **Comptes, serveur, classement en ligne, multijoueur** : tout reste sur le téléphone.
+- **Achats, publicité, paiement** : jeu gratuit.
+- **Conduite libre** : remplacée par la conduite sur rails (trop frustrante au doigt).
+- **Autres langues** : français seul. Les textes sont tout de même regroupés dans `js/textes.js` pour traduire plus tard sans toucher au reste.
+- **Mesure d'audience, notifications, SEO** : sans objet pour ce jeu.
+- **Victoire à 5 colis et bonus de temps restant** (dossier initial) : remplacés par le jeu sans plafond jusqu'à minuit.
+- **Murs de bâtiments qui bloquent sans pénalité** (dossier initial) : sans objet sur rails.
+
+## Questions ouvertes
+- [ ] Paliers des médailles bronze/argent/or : provisoires en M5, recalculés après les premiers tests sur la ville 8 × 8 (M6).
+- [ ] Score cumulé qui débloque la Vespa et le vélo cargo, et vitesses exactes.
+- [ ] Musique précise (électro, licence libre).
+- [ ] Source, auteur et licence des 19 modèles 3D, pour les crédits. Les fichiers ne contiennent aucune information d'auteur : ils ont été réexportés avec Three.js.
+- [x] Destination par défaut quand le joueur n'a rien touché sur la mini-carte → l'adresse la plus proche (9 déc.).
+- [x] Toucher un plot de chantier → même pénalité qu'un véhicule, -5 s (9 déc.).
+- [x] Passer devant un dépôt avec une sacoche à moitié pleine → elle se complète jusqu'à 3 colis (9 déc.).
+- [ ] Combo : x2 dès la 2e livraison enchaînée et x3 dès la 3e, ou x3 plafond après plus de livraisons ?

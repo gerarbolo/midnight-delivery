@@ -1,0 +1,477 @@
+# Plan de développement — Midnight Delivery
+
+Dernière mise à jour : 2026-12-09
+
+> **Statut du plan** : validé le 9 déc. 2026. Délai retenu : **couche 1 (le socle) jouable et rendue pour la formation des 10 et 11 décembre 2026**, puis couches 2 à 4 et applications des stores après la formation.
+
+## Vue d'ensemble
+| Milestone | Objectif | Fonctionnalités | Avancement | Audit | Statut |
+|---|---|---|---|---|---|
+| M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 2/3 | 🔍 | 🚧 |
+| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 0/3 | | 📝 |
+| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 0/4 | | 📝 |
+| M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
+| M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
+| M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
+| M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
+| M7 | La profondeur (couche 3) | F-018, F-026, F-037, F-038, F-045, F-055 | 0/4 | | 📝 |
+| M8 | La signature (couche 4) | F-053, F-054, F-080 à F-084, F-090 à F-093, F-105, F-112 | 0/5 | 🔍 | 📝 |
+| M9 | Applications Android et iPhone | F-106, F-107, F-108 | 0/3 | 🔍 | 📝 |
+
+Statuts : 📝 À faire · 🚧 En cours · ✅ Fait
+
+Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 = M6, couche 3 = M7, couche 4 = M8. Chaque couche se termine par un jeu complet et jouable : si le temps manque, on s'arrête à la dernière couche finie.
+
+### Calendrier de la formation (couche 1)
+| Créneau | Sous-étapes | Résultat attendu |
+|---|---|---|
+| Jeudi 10, matin | M0.1 → M1.3 | Les modèles chargés, la ville de nuit visible sur le téléphone |
+| Jeudi 10, après-midi | M2.1 → M3.2 | On conduit dans la ville, on charge et on livre des colis |
+| Vendredi 11, matin | M3.3 → M4.3 | Partie complète avec trafic, HUD, mini-carte et guidage |
+| Vendredi 11, après-midi | M5.1 → M5.4 | Écrans, installation sur téléphone, tests, rendu |
+
+**Plan de repli** si le jeudi soir M3.2 n'est pas atteint, dans cet ordre :
+1. Ville réduite à 4 × 4 carrefours (un réglage dans `config.js`).
+2. Pas de flèches de carrefour (F-066) : la flèche au-dessus du scooter suffit.
+3. Mini-carte sans toucher pour choisir : la destination est toujours l'adresse la plus proche.
+4. Pas d'installation sur l'écran d'accueil (F-103) : on joue par le lien.
+
+---
+
+## M0 — Fondations
+**Objectif** : un projet qui affiche de la 3D sur un téléphone, avec tous les modèles chargés et prêts pour la ville.
+
+### M0.1 — Structure du projet et première scène 3D · ✅
+- **Fonctionnalités** : —
+- **Tâches** :
+  - [x] Créer l'arborescence (`index.html`, `css/`, `js/`, `assets/`, `lib/three/`) décrite dans ARCHITECTURE.md
+  - [x] Copier Three.js r180 et ses addons (`GLTFLoader`, `BufferGeometryUtils`) dans `lib/three/`, `importmap` dans `index.html`
+  - [x] `main.js` + `scene.js` : moteur de rendu plein écran, caméra, brouillard bleu nuit, un cube qui tourne, boucle avec `delta` plafonné (+ un premier `config.js`, complété en M0.2)
+  - [x] Lancer un serveur local et ouvrir la page depuis le téléphone sur le même Wi-Fi
+- **Critère de fin** : le cube tourne sans erreur dans la console, sur ordinateur et sur un téléphone.
+- **Terminée le** : 2026-12-09
+
+### M0.2 — Réglages et chargement des modèles · ✅
+- **Fonctionnalités** : —
+- **Tâches** :
+  - [x] `config.js` (réglages rangés par thème, unités en commentaire) et `textes.js`
+  - [x] Copier les 19 modèles dans `assets/modeles/` avec les noms sans espace
+  - [x] `chargement.js` : chargement avec progression, mise à l'échelle, couleurs recopiées dans les sommets, fusion en un objet, pièces lumineuses gardées à part
+  - [x] Scène « vitrine » : les 19 modèles alignés côte à côte, nombre de dessins par image affiché à l'écran
+- **Critère de fin** : les 19 modèles s'affichent à la bonne taille, tournés dans le même sens, fenêtres et phares allumés ; chaque modèle coûte au plus 2 à 3 dessins.
+- **Terminée le** : 2026-12-09 (vérifié sur ordinateur : 39 dessins pour 19 modèles + sol, 86 334 triangles ; pièces lumineuses repérées à l'écran une par une ; vitrine provisoire dans `js/vitrine.js`, un modèle seul avec `?modele=nom`)
+
+### M0.3 — Mise en ligne · 🚧
+- **Fonctionnalités** : F-100
+- **Tâches** :
+  - [ ] Créer le dépôt Git (fait le 9 déc. : branche `main`, `.gitignore`, `README.md`) et le dépôt GitHub public `midnight-delivery`, envoyer le code
+  - [ ] Activer GitHub Pages
+  - [ ] Ouvrir le lien https sur un Android et sur un iPhone
+- **Critère de fin** : la vitrine des modèles s'ouvre par le lien GitHub Pages sur les deux téléphones.
+- **Terminée le** : —
+
+**Critères de fin de la milestone**
+- [ ] La vitrine tourne par un lien https sur Android et iPhone.
+- [ ] Aucune erreur dans la console.
+
+🔍 **Audit de code en fin de milestone** (skill `code-audit`), rapide : il fixe les bonnes habitudes avant que le code grossisse.
+
+**Terminée le** : —
+
+---
+
+## M1 — La ville de nuit
+**Objectif** : une ville européenne de 8 × 8 carrefours, de nuit, fluide sur téléphone.
+**Dépend de** : M0
+**Fonctionnalités** : F-020, F-021, F-022, F-024, F-025, F-101
+
+### M1.1 — Graphe des rues et routes · 📝
+- **Fonctionnalités** : F-020, F-021
+- **Tâches** :
+  - [ ] `ville.js` : grille de carrefours (taille dans `config.js`), graphe carrefours/rues
+  - [ ] Routes à 3 voies, marquages, trottoirs, lignes de verrou 10 m avant chaque carrefour
+  - [ ] Caméra de débogage vue de dessus
+- **Critère de fin** : la vue de dessus montre toute la grille, les 3 voies et les lignes de verrou.
+- **Terminée le** : —
+
+### M1.2 — Bâtiments et repères · 📝
+- **Fonctionnalités** : F-020, F-024, F-025
+- **Tâches** :
+  - [ ] Remplir les pâtés avec les 6 immeubles, tirés au hasard avec une graine fixe, dessinés en `InstancedMesh`
+  - [ ] Campanile au centre, cafés d'angle aux coins
+  - [ ] Masquer le morceau de canal du palais vénitien si besoin
+- **Critère de fin** : la ville est entière, identique à chaque rechargement, campanile visible depuis le bord.
+- **Terminée le** : —
+
+### M1.3 — Ambiance de nuit et performance · 📝
+- **Fonctionnalités** : F-022, F-101
+- **Tâches** :
+  - [ ] Lumières de nuit, réverbères (lumière simulée, pas de vraies lampes), fenêtres allumées
+  - [ ] Brouillard bleu nuit réglé avec la distance de vue
+  - [ ] Compteur d'images/s et de dessins ; densité de pixels plafonnée
+- **Critère de fin** : sur le téléphone, en survolant la ville au niveau de la rue : au moins 30 images/s, moins de ~150 dessins par image.
+- **Terminée le** : —
+
+**Critères de fin de la milestone**
+- [ ] Ville 8 × 8 de nuit, fluide sur un téléphone réel (sinon : réduire la taille et le noter dans KNOWLEDGES.md).
+
+**Risques**
+- Performance sur iPhone ancien ou Android d'entrée de gamme → repli : ville 6 × 6 ou 4 × 4, brouillard plus proche.
+
+**Terminée le** : —
+
+---
+
+## M2 — Conduite sur rails
+**Objectif** : conduire le scooter dans la ville au doigt et au clavier. C'est le **prototype de ressenti** : on valide ici que la conduite est agréable avant de construire le reste.
+**Dépend de** : M1
+**Fonctionnalités** : F-010 à F-017, F-023, F-102
+
+### M2.1 — Scooter sur rails et caméra · 📝
+- **Fonctionnalités** : F-010, F-016, F-023
+- **Tâches** :
+  - [ ] `joueur.js` : position sur le graphe (rue, distance, voie), avance automatique
+  - [ ] Caméra 3e personne basse derrière le scooter, amortie
+  - [ ] `livreur.js` : livreur en blocs sur le scooter
+- **Critère de fin** : le scooter roule tout droit dans une rue et la caméra le suit sans à-coups.
+- **Terminée le** : —
+
+### M2.2 — Changer de voie · 📝
+- **Fonctionnalités** : F-011, F-012, F-102
+- **Tâches** :
+  - [ ] `commandes.js` : glissement sur la moitié gauche, flèches et Q/D au clavier → intentions
+  - [ ] Passage en douceur d'une voie à l'autre (0,18 s)
+  - [ ] Bloquer défilement et zoom de la page
+- **Critère de fin** : sur téléphone, un glissement = une voie, sans rater ni doubler ; même chose au clavier.
+- **Terminée le** : —
+
+### M2.3 — Verrou de virage et carrefours · 📝
+- **Fonctionnalités** : F-013, F-014, F-015
+- **Tâches** :
+  - [ ] Enregistrer la direction au passage de la ligne de verrou, l'appliquer au carrefour
+  - [ ] Virage en arc de cercle, tout droit, cas des rues absentes
+  - [ ] Demi-tour automatique en bord de ville
+- **Critère de fin** : on peut rejoindre n'importe quel carrefour choisi ; esquiver après la ligne ne change pas la route.
+- **Terminée le** : —
+
+### M2.4 — Frein et réglage du ressenti · 📝
+- **Fonctionnalités** : F-017
+- **Tâches** :
+  - [ ] Frein au clavier (flèche bas / S) et zone tactile provisoire
+  - [ ] Régler vitesse, rayon des virages et caméra dans `config.js` en jouant sur téléphone
+- **Critère de fin** : 2 minutes de conduite sur téléphone sans frustration (avis du développeur et d'un testeur).
+- **Terminée le** : —
+
+**Critères de fin de la milestone**
+- [ ] On se promène dans toute la ville au doigt, en paysage, à 30 images/s minimum.
+
+**Risques**
+- Glissement mal reconnu (trop sensible ou pas assez) → seuil en pixels dans `config.js`.
+- Virages ratés à cause de la caméra trop basse → la régler avant M3.
+
+**Terminée le** : —
+
+---
+
+## M3 — Boucle de livraison
+**Objectif** : une vraie partie de 23 h 00 à minuit : charger, livrer, éviter le trafic, marquer des points.
+**Dépend de** : M2
+**Fonctionnalités** : F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065
+
+### M3.1 — Dépôts et sacoche · 📝
+- **Fonctionnalités** : F-030, F-031, F-033
+- **Tâches** :
+  - [ ] `missions.js` : deux dépôts aux bords opposés, camionnette devant
+  - [ ] Remplissage automatique jusqu'à 3 colis, 3 adresses différentes tirées parmi les immeubles
+  - [ ] Colonnes de lumière cyan (dépôts) et jaune / orange / vert-jaune (adresses), avec symbole
+- **Critère de fin** : passer devant un dépôt fait apparaître 3 colonnes de couleur dans la ville.
+- **Terminée le** : —
+
+### M3.2 — Livraison, chrono et score · 📝
+- **Fonctionnalités** : F-001, F-002, F-032, F-034, F-050
+- **Tâches** :
+  - [ ] Livraison automatique devant l'adresse, +100 points, une seule fois par colis
+  - [ ] Chrono de 120 s, heure du jeu de 23:00 à 00:00, arrêt net à minuit
+  - [ ] Affichage provisoire (texte simple) : heure, score, sacoche
+- **Critère de fin** : une partie complète se joue de 23:00 à minuit ; le score compte les livraisons.
+- **Terminée le** : —
+
+### M3.3 — Trafic · 📝
+- **Fonctionnalités** : F-040, F-042, F-043
+- **Tâches** :
+  - [ ] `trafic.js` : voitures sur le graphe, voie de droite dans le sens du joueur, voie de gauche en face, nombre fixe réutilisé
+  - [ ] Plots de chantier sur la voie du milieu par endroits
+  - [ ] Phares et feux arrière allumés
+- **Critère de fin** : la ville est animée, aucune voiture ne se superpose ni ne disparaît sous les yeux du joueur.
+- **Terminée le** : —
+
+### M3.4 — Chocs · 📝
+- **Fonctionnalités** : F-041, F-065
+- **Tâches** :
+  - [ ] Détection par distance sur la même voie
+  - [ ] -5 s, « -5 s » en rose, invincibilité courte avec clignotement
+- **Critère de fin** : un choc coûte exactement 5 s une seule fois, même en restant collé à la voiture.
+- **Terminée le** : —
+
+**Critères de fin de la milestone**
+- [ ] Le jeu est **jouable de bout en bout**, même sans vraie interface.
+- [ ] Un colis ne rapporte qu'une fois ; le chrono et le score sont justes.
+
+**Risques**
+- Trafic qui bloque la voie de droite en permanence → régler la densité dans `config.js`.
+
+**Terminée le** : —
+
+---
+
+## M4 — Interface et guidage
+**Objectif** : savoir à tout moment où aller, combien de temps il reste et ce qu'on transporte.
+**Dépend de** : M3
+**Fonctionnalités** : F-036, F-060 à F-064, F-066, F-067, F-110, F-111
+
+### M4.1 — HUD · 📝
+- **Fonctionnalités** : F-060, F-061, F-062, F-067, F-110, F-111
+- **Tâches** :
+  - [ ] HTML/CSS du HUD selon `Docs/Design/maquette-hud.svg` : heure + barre, score, 3 cases de sacoche avec symboles
+  - [ ] Boutons pause et frein tactiles (48 px minimum)
+  - [ ] Mise à jour seulement quand une valeur change
+- **Critère de fin** : le HUD est lisible sur le téléphone en plein jeu et ne gêne pas la route.
+- **Terminée le** : —
+
+### M4.2 — Guidage · 📝
+- **Fonctionnalités** : F-064, F-066
+- **Tâches** :
+  - [ ] `guidage.js` : plus court chemin vers la destination dans le graphe
+  - [ ] Flèche 3D cyan au-dessus du scooter
+  - [ ] Trois flèches en bas à l'approche d'un carrefour, la conseillée en jaune
+- **Critère de fin** : en suivant seulement les flèches, on atteint chaque adresse.
+- **Terminée le** : —
+
+### M4.3 — Mini-carte · 📝
+- **Fonctionnalités** : F-063, F-036
+- **Tâches** :
+  - [ ] Mini-carte en canvas 2D : rues, dépôts, adresses avec symboles, scooter
+  - [ ] Toucher une adresse la choisit comme destination ; par défaut, l'adresse la plus proche
+- **Critère de fin** : toucher un colis sur la mini-carte change la flèche de guidage.
+- **Terminée le** : —
+
+**Critères de fin de la milestone**
+- [ ] Un nouveau joueur comprend où aller sans explication.
+
+**Terminée le** : —
+
+---
+
+## M5 — Écrans, téléphone et rendu de la formation
+**Objectif** : un jeu complet, installable, présenté et rendu le vendredi 11 décembre.
+**Dépend de** : M4
+**Fonctionnalités** : F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104
+
+### M5.1 — Écrans et états du jeu · 📝
+- **Fonctionnalités** : F-003, F-004, F-005, F-070, F-071, F-072, F-073, F-074, F-075
+- **Tâches** :
+  - [ ] Chargement (barre réelle), accueil (règles en 3 lignes), pause, résultat avec médaille (paliers provisoires)
+  - [ ] Écran « tournez votre téléphone » en portrait
+  - [ ] Pause automatique quand l'appli passe en arrière-plan
+  - [ ] Recommencer remet tout à zéro
+- **Critère de fin** : on enchaîne accueil → partie → pause → reprise → résultat → rejouer sans recharger la page.
+- **Terminée le** : —
+
+### M5.2 — Record, crédits et installation · 📝
+- **Fonctionnalités** : F-051, F-056, F-076, F-103, F-104
+- **Tâches** :
+  - [ ] `sauvegarde.js` : record, « Nouveau record ! »
+  - [ ] Écran Crédits (modèles, police ; source des modèles à retrouver)
+  - [ ] `manifest.webmanifest`, icônes, plein écran paysage, zones sûres (encoche)
+- **Critère de fin** : le jeu s'installe sur l'écran d'accueil d'un Android et d'un iPhone et garde le record après fermeture.
+- **Terminée le** : —
+
+### M5.3 — Tests sur téléphone · 📝
+- **Fonctionnalités** : —
+- **Tâches** :
+  - [ ] Les tests du dossier initial : un colis ne rapporte qu'une fois, le chrono s'arrête en pause, les chocs sont cohérents, la fin à minuit fonctionne, le redémarrage remet tout à zéro
+  - [ ] 3 parties complètes sur Android et sur iPhone, puis test du redémarrage
+  - [ ] Premier équilibrage (vitesse, trafic, paliers des médailles) ; bugs notés dans KNOWLEDGES.md
+- **Critère de fin** : 3 parties de suite sans bug bloquant sur chaque téléphone.
+- **Terminée le** : —
+
+### M5.4 — Rendu de la formation · 📝
+- **Fonctionnalités** : —
+- **Tâches** :
+  - [ ] Livrables : dossier de conception, sources du jeu, ressources avec leurs licences, version ouvrable dans le navigateur (lien GitHub Pages)
+  - [ ] Courte vidéo de démonstration : la règle, une livraison réussie, l'écran de résultat
+  - [ ] Mettre à jour la documentation (`Docs/`) : statuts des fonctionnalités, architecture réelle
+- **Critère de fin** : tous les livrables sont prêts et le jeu se lance depuis le lien.
+- **Terminée le** : —
+
+**Critères de fin de la milestone**
+- [ ] **Couche 1 terminée** : jeu complet, installable, testé sur deux téléphones.
+- [ ] Livrables de la formation remis.
+
+**Risques**
+- Licence des modèles 3D inconnue : à mentionner telle quelle dans les crédits du rendu, et à résoudre avant toute publication publique ou sur les stores.
+
+🔍 **Audit de code en fin de milestone** (skill `code-audit`) : fin du socle, avant d'empiler les couches suivantes.
+
+**Terminée le** : —
+
+---
+
+## M6 — Le sel (couche 2)
+**Objectif** : chaque livraison devient une mini-course et le risque devient rentable.
+**Dépend de** : M5
+**Fonctionnalités** : F-006, F-035, F-044, F-052, F-068
+
+### M6.1 — Pourboire qui baisse · 📝
+- **Fonctionnalités** : F-035
+- **Tâches** :
+  - [ ] Pourboire de 50 à 0 en 20 s pour les 3 colis en même temps, affiché dans chaque case de sacoche
+- **Critère de fin** : le pourboire affiché correspond aux points gagnés à la livraison.
+- **Terminée le** : —
+
+### M6.2 — Frôlé ! et retours de points · 📝
+- **Fonctionnalités** : F-044, F-068
+- **Tâches** :
+  - [ ] Détection d'un passage très près sans choc, +10 points
+  - [ ] Annonces flottantes (+100, Frôlé ! +10)
+- **Critère de fin** : un frôlé est compté une seule fois par véhicule et jamais en même temps qu'un choc.
+- **Terminée le** : —
+
+### M6.3 — Combo · 📝
+- **Fonctionnalités** : F-052
+- **Tâches** :
+  - [ ] x2 puis x3 pour les livraisons enchaînées ; retour à x1 en livrant un colis à pourboire 0
+  - [ ] Affichage du combo à côté du score
+- **Critère de fin** : le combo se lit dans le HUD et suit exactement la règle.
+- **Terminée le** : —
+
+### M6.4 — Pression croissante et équilibrage · 📝
+- **Fonctionnalités** : F-006
+- **Tâches** :
+  - [ ] +1 voiture à 23 h 30, trafic plus rapide à 23 h 50
+  - [ ] Recalculer les paliers des médailles après une dizaine de parties
+- **Critère de fin** : la dernière minute se sent différente ; les paliers sont notés dans `config.js`.
+- **Terminée le** : —
+
+**Terminée le** : —
+
+---
+
+## M7 — La profondeur (couche 3)
+**Objectif** : de nouvelles décisions : turbo, colis spéciaux, raccourcis, véhicules dangereux.
+**Dépend de** : M6
+**Fonctionnalités** : F-018, F-026, F-037, F-038, F-045, F-055
+
+### M7.1 — Turbo · 📝
+- **Fonctionnalités** : F-018, F-055
+- **Tâches** :
+  - [ ] Jauge remplie par les frôlés, bouton turbo avec jauge circulaire, flèche haut / Z
+- **Critère de fin** : le turbo n'est utilisable que jauge remplie et accélère nettement.
+- **Terminée le** : —
+
+### M7.2 — Colis fragiles et express · 📝
+- **Fonctionnalités** : F-037, F-038
+- **Tâches** :
+  - [ ] Fragile : un choc fait perdre tout le pourboire
+  - [ ] Express : double points en 15 s, puis colis normal ; icônes dans la sacoche
+- **Critère de fin** : chaque type est reconnaissable dans la sacoche et appliqué correctement.
+- **Terminée le** : —
+
+### M7.3 — Raccourcis secrets · 📝
+- **Fonctionnalités** : F-026
+- **Tâches** :
+  - [ ] Ruelles et parcs ajoutés au graphe, réservés au scooter, pris en compte par le guidage
+- **Critère de fin** : au moins 3 raccourcis qui font gagner du temps sans casser le guidage.
+- **Terminée le** : —
+
+### M7.4 — Police et pompiers · 📝
+- **Fonctionnalités** : F-045
+- **Tâches** :
+  - [ ] Véhicules plus rapides, gyrophares, marque rose sur la mini-carte (la sirène arrive en M8)
+- **Critère de fin** : on peut les repérer avant qu'ils arrivent sur soi.
+- **Terminée le** : —
+
+**Terminée le** : —
+
+---
+
+## M8 — La signature (couche 4)
+**Objectif** : une fin à minuit mémorable, du son, des effets et une raison de rejouer.
+**Dépend de** : M7
+**Fonctionnalités** : F-053, F-054, F-080 à F-084, F-090 à F-093, F-105, F-112
+
+### M8.1 — Son · 📝
+- **Fonctionnalités** : F-080, F-081, F-082, F-083, F-112
+- **Tâches** :
+  - [ ] `audio.js` : effets (Kenney, Freesound), musique électro, sirènes placées dans l'espace
+  - [ ] Bouton couper le son, mémorisé ; licences ajoutées aux crédits
+- **Critère de fin** : on entend la sirène avant de voir la police ; le son se coupe et reste coupé.
+- **Terminée le** : —
+
+### M8.2 — Minuit · 📝
+- **Fonctionnalités** : F-090, F-091
+- **Tâches** :
+  - [ ] Fenêtres qui s'éteignent rue par rue à 23 h 59, musique qui accélère, 12 coups, résultat
+- **Critère de fin** : la dernière minute et l'arrêt à minuit donnent envie de rejouer (avis de testeurs).
+- **Terminée le** : —
+
+### M8.3 — Effets et vibrations · 📝
+- **Fonctionnalités** : F-084, F-092, F-093
+- **Tâches** :
+  - [ ] `effets.js` : tremblement, traînée de turbo, particules de livraison
+  - [ ] Vibrations sur Android (désactivables) ; l'iPhone attend M9
+- **Critère de fin** : effets visibles sans faire passer le jeu sous 30 images/s.
+- **Terminée le** : —
+
+### M8.4 — Progression · 📝
+- **Fonctionnalités** : F-053, F-054
+- **Tâches** :
+  - [ ] Score cumulé, déblocage de la Vespa puis du vélo cargo (4 colis), choix à l'accueil
+- **Critère de fin** : chaque véhicule se débloque au seuil fixé et change vraiment la façon de jouer.
+- **Terminée le** : —
+
+### M8.5 — Hors ligne et équilibrage final · 📝
+- **Fonctionnalités** : F-105
+- **Tâches** :
+  - [ ] `sw.js` : jeu disponible hors ligne, version de cache à changer à chaque publication
+  - [ ] Équilibrage final de tous les réglages
+- **Critère de fin** : le jeu installé se lance en mode avion.
+- **Terminée le** : —
+
+🔍 **Audit de code en fin de milestone** (skill `code-audit`) : avant de passer aux stores.
+
+**Terminée le** : —
+
+---
+
+## M9 — Applications Android et iPhone
+**Objectif** : le jeu publié sur Google Play et l'App Store.
+**Dépend de** : M8 (ou M5 au minimum)
+**Fonctionnalités** : F-106, F-107, F-108
+
+### M9.1 — Application Android · 📝
+- **Fonctionnalités** : F-106
+- **Tâches** :
+  - [ ] Capacitor, projet Android Studio, `@capacitor/haptics`, icônes et écran de démarrage
+  - [ ] Compte Google Play (25 $), test interne
+- **Critère de fin** : l'application s'installe depuis le test interne de Google Play.
+- **Terminée le** : —
+
+### M9.2 — Application iPhone · 📝
+- **Fonctionnalités** : F-107
+- **Tâches** :
+  - [ ] Mac avec Xcode, compte Apple (99 $/an), TestFlight
+- **Critère de fin** : l'application s'installe par TestFlight.
+- **Terminée le** : —
+
+### M9.3 — Publication · 📝
+- **Fonctionnalités** : F-108
+- **Tâches** :
+  - [ ] Page de confidentialité, fiches des stores, captures d'écran
+  - [ ] Licences de tous les modèles, sons et musique confirmées
+- **Critère de fin** : les deux applications sont acceptées.
+- **Terminée le** : —
+
+🔍 **Audit de code en fin de milestone** (skill `code-audit`) : avant la mise en production.
+
+**Terminée le** : —

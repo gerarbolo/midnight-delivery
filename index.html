@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <!--
+    viewport-fit=cover : le jeu occupe aussi la zone de l'encoche (piège P-07).
+    user-scalable=no   : empêche le zoom au doigt (piège P-04).
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Midnight Delivery</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!--
+    L'importmap dit au navigateur où trouver « three » quand un fichier écrit
+    import * as THREE from 'three';
+    Three.js est copié dans lib/three/ (version r180), rien n'est chargé depuis Internet.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three/three.module.js",
+        "three/addons/": "./lib/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- La scène 3D est dessinée dans ce canvas, qui remplit tout l'écran. -->
+  <canvas id="jeu"></canvas>
+
+  <!-- Petit panneau de contrôle provisoire (M0.1) : version de Three.js et images par seconde. -->
+  <div id="infos">Chargement…</div>
+
+  <!-- Si une erreur arrive, elle s'affiche ici : pratique sur téléphone, où l'on ne voit pas la console. -->
+  <div id="erreurs" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
