@@ -57,3 +57,27 @@ export function creerScene(canvas) {
 
   return { renderer, scene, camera };
 }
+
+/**
+ * Change la façon dont le brouillard recouvre un matériau, en retouchant
+ * le petit programme qui calcule la couleur de chaque pixel (le « shader »).
+ * @param {THREE.Material} materiau
+ * @param {{ maximum?: number, versNoir?: boolean }} options
+ *   maximum  : part de brouillard au plus (0,6 = l'objet garde 40 % de sa couleur, même très loin) ;
+ *   versNoir : pour une lumière qui s'ajoute à l'image (taches des réverbères) : le brouillard
+ *              l'éteint au lieu de la peindre en bleu nuit.
+ */
+export function reglerBrouillard(materiau, { maximum = 1, versNoir = false } = {}) {
+  const ligneOrigine = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';
+  const nouvelleLigne = `gl_FragColor.rgb = mix( gl_FragColor.rgb, ${versNoir ? 'vec3( 0.0 )' : 'fogColor'}, min( fogFactor, ${maximum.toFixed(3)} ) );`;
+  if (!THREE.ShaderChunk.fog_fragment.includes(ligneOrigine)) {
+    console.warn('reglerBrouillard : le calcul du brouillard de Three.js a changé, réglage ignoré');
+    return;
+  }
+  materiau.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>',
+      THREE.ShaderChunk.fog_fragment.replace(ligneOrigine, nouvelleLigne));
+  };
+  // Sans cette clé, Three.js pourrait réutiliser le même programme pour deux réglages différents.
+  materiau.customProgramCacheKey = () => nouvelleLigne;
+}

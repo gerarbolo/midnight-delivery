@@ -12,6 +12,7 @@ import { chargerModeles } from './chargement.js';
 import { creerVitrine } from './vitrine.js';
 import { creerVille } from './ville.js';
 import { creerBatiments } from './batiments.js';
+import { creerReverberes } from './reverberes.js';
 import { creerVuesDebogage } from './debogage.js';
 
 // --- Afficher les erreurs à l'écran (sur téléphone, on ne voit pas la console) ---
@@ -65,6 +66,7 @@ async function demarrer() {
   } else {
     const ville = creerVille(scene);
     const batiments = creerBatiments(scene, ville, modeles);
+    creerReverberes(scene, ville);
     const vues = creerVuesDebogage(scene, camera, ville);
     affichage = {
       animer(delta) {

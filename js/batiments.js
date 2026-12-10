@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { MATERIAUX } from './chargement.js';
 import { DIRECTIONS } from './ville.js';
+import { reglerBrouillard } from './scene.js';
 
 // Angle (autour de l'axe vertical) qui tourne la façade d'un modèle (+z) vers chaque direction.
 const ANGLES = { nord: Math.PI, est: Math.PI / 2, sud: 0, ouest: -Math.PI / 2 };
@@ -30,7 +31,7 @@ const ANGLES = { nord: Math.PI, est: Math.PI / 2, sud: 0, ouest: -Math.PI / 2 };
 export function creerBatiments(scene, ville, modeles) {
   const placements = placerBatiments(ville, modeles);
 
-  // Le campanile est à part : il échappe au brouillard pour rester visible de partout (F-024).
+  // Le campanile est à part : le brouillard ne le cache jamais tout à fait, il reste visible de partout (F-024).
   const campanile = placements.find((p) => p.nom === 'campanile');
   scene.add(creerCampanile(modeles.campanile, campanile));
 
@@ -202,15 +203,15 @@ function matriceDe(p) {
   );
 }
 
-/** Le campanile : un objet seul, avec des matériaux qui ignorent le brouillard. */
+/** Le campanile : un objet seul, avec ses propres matériaux que le brouillard ne recouvre qu'en partie. */
 function creerCampanile(modele, p) {
   const groupe = new THREE.Group();
   groupe.name = 'campanile';
   for (const [geometrie, materiau] of [[modele.geometrieCorps, MATERIAUX.corps], [modele.geometrieLumieres, MATERIAUX.lumieres]]) {
     if (!geometrie) continue;
-    const sansBrouillard = materiau.clone();
-    sansBrouillard.fog = false;
-    groupe.add(new THREE.Mesh(geometrie, sansBrouillard));
+    const materiauCampanile = materiau.clone();
+    reglerBrouillard(materiauCampanile, { maximum: CONFIG.BROUILLARD.maxCampanile });
+    groupe.add(new THREE.Mesh(geometrie, materiauCampanile));
   }
   groupe.applyMatrix4(matriceDe(p));
   return groupe;

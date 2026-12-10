@@ -87,6 +87,12 @@ Problèmes classiques de ce type de projet (Three.js, navigateur mobile, PWA). I
 - **Causes** : un `InstancedMesh` est trié par Three.js **en bloc** : si un seul exemplaire est visible, tous les exemplaires sont dessinés, même ceux cachés derrière la caméra ou dans le brouillard.
 - **Remèdes** : `batiments.js` fait le tri lui-même à chaque image (`trierVisibles`) : il ne recopie que les exemplaires devant la caméra et à moins de `BROUILLARD.fin`, et règle `count`. Les `InstancedMesh` ont `frustumCulled = false`. Seule la vue de dessus (débogage) dessine toute la ville.
 
+### P-13 — Au loin, les taches de lumière des réverbères deviennent des taches bleues
+**Mots-clés** : brouillard, fog, blending additif, AdditiveBlending, onBeforeCompile, customProgramCacheKey
+- **Symptômes** : dans le brouillard, des disques bleu nuit plus clairs que la route apparaissent au loin.
+- **Causes** : le brouillard remplace la couleur d'un objet par la couleur du brouillard. Pour une lumière qui **s'ajoute** à l'image, cela ajoute du bleu nuit au lieu de ne rien ajouter.
+- **Remèdes** : `reglerBrouillard(materiau, { versNoir: true })` (`js/scene.js`) : le brouillard pousse la tache vers le noir, qui n'ajoute rien. Si l'on écrit une autre retouche de ce genre, lui donner une `customProgramCacheKey` différente : sinon Three.js peut réutiliser le même programme pour deux réglages différents.
+
 ---
 
 <!-- Gabarit d'une entrée :

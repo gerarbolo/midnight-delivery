@@ -75,6 +75,16 @@ export const CONFIG = {
     fenetre: '#FFC56B',     // fenêtres allumées, lanternes, réverbères (--lumiere)
     phare: '#FFF1D0',       // phares, blanc chaud
     feuArriere: '#E2384D',  // feux arrière (--feu-arriere)
+    poteau: '#2A3242',      // poteaux des réverbères (à confirmer)
+  },
+
+  // --- Réverbères (F-022) : fabriqués dans le code, leur lumière est une tache peinte au sol ---
+  REVERBERES: {
+    hauteur: 5,             // m
+    ecartBord: 0.6,         // m entre le bord de la route et le poteau (sur le trottoir)
+    longueurBras: 1.4,      // m : le bras tient la lanterne au-dessus de la route
+    rayonLumiere: 6,        // m : rayon de la tache de lumière au sol
+    intensite: 0.45,        // force de la tache (0 = invisible, 1 = couleur pleine au centre)
   },
 
   // --- Caméra ---
@@ -87,8 +97,10 @@ export const CONFIG = {
 
   // --- Brouillard ---
   BROUILLARD: {
-    debut: 10,              // m : le brouillard commence à cette distance
-    fin: 60,                // m : au-delà, tout est caché ; les immeubles plus loin ne sont pas dessinés
+    debut: 20,              // m : le brouillard commence à cette distance
+    fin: 90,                // m : au-delà, tout est caché ; les immeubles plus loin ne sont pas dessinés.
+                            //   90 m : on voit le carrefour suivant (50 m). Repli si le téléphone rame : 75.
+    maxCampanile: 0.6,      // part de brouillard au plus sur le campanile, pour qu'il reste visible de partout (F-024)
   },
 
   // --- Performance ---

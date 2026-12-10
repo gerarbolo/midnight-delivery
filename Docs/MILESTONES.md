@@ -103,14 +103,15 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : la ville est entière, identique à chaque rechargement, campanile visible depuis le bord.
 - **Terminée le** : 2026-12-09 (vérifié sur ordinateur : 462 bâtiments, aucun sur une route, aucune façade traversée, même ville à chaque tirage ; au niveau de la rue 17 à 19 dessins et 70 000 à 95 000 triangles ; rues passées de 40 à 50 m, choix du développeur, car les immeubles ne tenaient pas dans les pâtés)
 
-### M1.3 — Ambiance de nuit et performance · 📝
+### M1.3 — Ambiance de nuit et performance · 🚧
 - **Fonctionnalités** : F-022, F-101
 - **Tâches** :
-  - [ ] Lumières de nuit, réverbères (lumière simulée, pas de vraies lampes), fenêtres allumées
-  - [ ] Brouillard bleu nuit réglé avec la distance de vue
-  - [ ] Compteur d'images/s et de dessins ; densité de pixels plafonnée
+  - [x] Lumières de nuit, réverbères (lumière simulée, pas de vraies lampes), fenêtres allumées (`js/reverberes.js` : 224 réverbères, 3 dessins)
+  - [x] Brouillard bleu nuit réglé avec la distance de vue (de 20 à 90 m : on voit le carrefour suivant ; campanile recouvert à 60 % au plus)
+  - [x] Compteur d'images/s et de dessins ; densité de pixels plafonnée (depuis M0)
+  - [ ] Mesurer sur Android et sur iPhone, dans la vue « rue »
 - **Critère de fin** : sur le téléphone, en survolant la ville au niveau de la rue : au moins 30 images/s, moins de ~150 dessins par image.
-- **Terminée le** : —
+- **Terminée le** : — (sur ordinateur, 9 déc. : 22 dessins et 157 000 à 172 000 triangles au niveau de la rue ; reste la mesure sur téléphone)
 
 **Critères de fin de la milestone**
 - [ ] Ville 8 × 8 de nuit, fluide sur un téléphone réel (sinon : réduire la taille et le noter dans KNOWLEDGES.md).

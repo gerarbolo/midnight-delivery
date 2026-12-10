@@ -30,15 +30,34 @@ export const DIRECTIONS = {
  * @returns {{ graphe: Object, dimensions: Object }}
  */
 export function creerVille(scene) {
-  const graphe = creerGraphe();
-  const dimensions = calculerDimensions();
+  const ville = { graphe: creerGraphe(), dimensions: calculerDimensions() };
 
   // 3 dessins pour toutes les rues de la ville : sol, trottoirs, marquages.
-  scene.add(creerSol(dimensions));
-  scene.add(creerTrottoirs(graphe, dimensions));
-  scene.add(creerMarquages(graphe, dimensions));
+  scene.add(creerSol(ville.dimensions));
+  scene.add(creerTrottoirs(ville.graphe, ville.dimensions));
+  scene.add(creerMarquages(ville));
 
-  return { graphe, dimensions };
+  return ville;
+}
+
+/**
+ * Le repère d'une rue, pour placer des choses le long d'elle sans se soucier de son orientation :
+ *   u = position le long de la rue (en m, mêmes valeurs que x pour une rue est-ouest, que z pour une rue nord-sud) ;
+ *   v = écart en travers depuis le milieu de la rue (en m ; négatif = côté nord ou ouest).
+ * @returns {{ debut: number, fin: number, versXZ: (u: number, v: number) => { x: number, z: number } }}
+ *   debut et fin : valeurs de u au bord des deux carrefours
+ */
+export function repereDeRue(ville, rue) {
+  const a = ville.graphe.noeuds[rue.a];
+  const b = ville.graphe.noeuds[rue.b];
+  const demiRoute = ville.dimensions.largeurRoute / 2;
+  const leLongDeX = rue.direction === 'est';
+  const milieu = leLongDeX ? a.z : a.x;
+  return {
+    debut: (leLongDeX ? a.x : a.z) + demiRoute,
+    fin: (leLongDeX ? b.x : b.z) - demiRoute,
+    versXZ: (u, v) => (leLongDeX ? { x: u, z: milieu + v } : { x: milieu + v, z: u }),
+  };
 }
 
 // ---------------------------------------------------------
@@ -178,28 +197,21 @@ function creerDalle(xMin, xMax, zMin, zMax) {
  *     le bord de chaque carrefour (une à chaque bout, pour les deux sens).
  * Ils sont posés juste au-dessus de l'asphalte et ignorent l'éclairage, pour rester lisibles la nuit.
  */
-function creerMarquages(graphe, dimensions) {
+function creerMarquages(ville) {
   const V = CONFIG.VILLE;
-  const demiRoute = dimensions.largeurRoute / 2;
+  const demiRoute = ville.dimensions.largeurRoute / 2;
   const couleurTiret = new THREE.Color(CONFIG.COULEURS.marquage);
   const couleurVerrou = new THREE.Color(CONFIG.COULEURS.verrou);
   const positions = [];
   const couleurs = [];
 
-  for (const rue of graphe.rues) {
-    const a = graphe.noeuds[rue.a];
-    const b = graphe.noeuds[rue.b];
+  for (const rue of ville.graphe.rues) {
     // On travaille « le long de la rue » (u) et « en travers » (v), puis on convertit en x et z.
-    const leLongDeX = rue.direction === 'est';
-    const uA = leLongDeX ? a.x : a.z;
-    const uB = leLongDeX ? b.x : b.z;
-    const vCentre = leLongDeX ? a.z : a.x;
-    const debut = uA + demiRoute; // bord du carrefour a
-    const fin = uB - demiRoute;   // bord du carrefour b
-
+    const { debut, fin, versXZ } = repereDeRue(ville, rue);
     const ajouter = (u0, u1, v0, v1, couleur) => {
-      if (leLongDeX) ajouterRectangle(positions, couleurs, u0, u1, vCentre + v0, vCentre + v1, couleur);
-      else ajouterRectangle(positions, couleurs, vCentre + v0, vCentre + v1, u0, u1, couleur);
+      const p = versXZ(u0, v0);
+      const q = versXZ(u1, v1);
+      ajouterRectangle(positions, couleurs, Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(p.z, q.z), Math.max(p.z, q.z), couleur);
     };
 
     // Tirets : une ligne entre chaque paire de voies voisines.

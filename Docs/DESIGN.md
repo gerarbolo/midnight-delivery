@@ -47,6 +47,7 @@ Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été *
 | `--marquage` | `#8A97AB` | Tirets entre les voies |
 | `--verrou` | `#D5DEEA` | Ligne de verrou, plus claire que les tirets (choisie en M1.1, à confirmer) |
 | `--trottoir` | `#3B475C` | Trottoirs et pâtés de maisons, un peu plus clairs que l'asphalte (choisie en M1.1, à confirmer) |
+| `--poteau` | `#2A3242` | Poteaux des réverbères (choisie en M1.3, à confirmer) |
 | `--lumiere` | `#FFC56B` | Réverbères, fenêtres allumées, phares |
 | `--feu-arriere` | `#E2384D` | Feux arrière des voitures (assez sombre pour ne pas se confondre avec le rose danger) |
 | `--texte` | `#E8EEF6` | Texte principal |
@@ -170,6 +171,8 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 | `Building 3.glb` | — | Campanile de 42 m | Repère central | 7,6 × 42,4 × 8,5 |
 
 *Tailles mesurées avec Three.js en M0.2 (9 déc.), pièces à leur place finale, avant mise à l'échelle par le code. Tous les modèles regardent vers +z.* Le briefing parle de « 7 immeubles » : il y en a 6 de pâtés, plus le café d'angle et le campanile.
+
+**Réverbères** (fabriqués dans le code, pas de modèle) : poteau de 5 m en `--poteau`, bras de 1,4 m au-dessus de la route, lanterne en `--lumiere`. Leur lumière est une **tache chaude peinte au sol** (6 m de rayon) qui s'ajoute à la couleur de la route et du trottoir. Deux par rue, un de chaque côté, en quinconce.
 
 **Pièces lumineuses** : listées par leur **nom exact**, modèle par modèle, dans `CONFIG.MODELES` (`js/config.js`), et repérées à l'écran une par une le 9 déc. 2026.
 - **Bâtiments** : la vitre est presque toujours la pièce `…soot_black…` (noire), le cadre `…warm_white` autour. Sont aussi allumés : vitrines des boutiques et du pub, lanternes (`lanterns_warm_white`), enseignes du café, cadran de l'horloge et meurtrières du campanile. Couleur : `--lumiere`.
