@@ -11,6 +11,17 @@
   <title>Midnight Delivery</title>
   <link rel="stylesheet" href="css/style.css">
 
+  <!-- Installation sur l'écran d'accueil (F-103) : nom, icônes, plein écran en paysage. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icones/icone-192.png">
+  <!-- iPhone : Safari ne lit pas les icônes du manifest, il lui faut celle-ci (180 × 180). -->
+  <link rel="apple-touch-icon" href="assets/icones/icone-180.png">
+  <!-- iPhone : lancé depuis l'écran d'accueil, le jeu s'ouvre sans la barre de Safari. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Midnight">
+
   <!--
     L'importmap dit au navigateur où trouver « three » quand un fichier écrit
     import * as THREE from 'three';
@@ -89,7 +100,18 @@
     <h1 class="titre-jeu"><span></span> <span></span></h1>
     <p id="accueil-accroche"></p>
     <ul id="accueil-regles"><li></li><li></li><li></li></ul>
-    <button id="bouton-jouer" class="bouton-principal" type="button"></button>
+    <p id="accueil-record" class="record"></p>
+    <div class="rangee-boutons">
+      <button id="bouton-jouer" class="bouton-principal" type="button"></button>
+      <button id="bouton-credits" class="bouton-secondaire" type="button"></button>
+    </div>
+  </div>
+
+  <!-- Crédits (F-076) : qui a fait quoi, et sous quelle licence. -->
+  <div id="ecran-credits" class="ecran" hidden>
+    <h2 id="credits-titre" class="titre-ecran"></h2>
+    <dl id="credits-liste"></dl>
+    <button id="bouton-retour" class="bouton-principal" type="button"></button>
   </div>
 
   <div id="ecran-pause" class="ecran" hidden>
@@ -111,6 +133,7 @@
       </div>
     </div>
     <p id="resultat-palier"></p>
+    <p><span id="resultat-record" class="record"></span> <span id="nouveau-record" hidden></span></p>
     <div class="rangee-boutons">
       <button id="bouton-rejouer" class="bouton-principal" type="button"></button>
       <button id="bouton-accueil" class="bouton-secondaire" type="button"></button>

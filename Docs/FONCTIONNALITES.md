@@ -18,14 +18,14 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Ville | 7 | 4 | 2 | 1 | 0 | 6 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 6 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 4 |
-| Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
+| Score et progression | 7 | 2 | 1 | 4 | 0 | 3 |
 | Interface en partie | 9 | 6 | 2 | 1 | 0 | 8 |
-| Écrans | 7 | 5 | 2 | 0 | 0 | 4 |
+| Écrans | 7 | 5 | 2 | 0 | 0 | 7 |
 | Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
-| Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 2 |
+| Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 3 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 2 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **45** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **50** |
 
 ---
 
@@ -99,12 +99,12 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
 | F-050 | Chaque colis livré rapporte 100 points | 🔴 | ✅ | M3 | Fait en M3.2 |
-| F-051 | Le meilleur score est gardé sur le téléphone | 🔴 | 📝 | M5 | |
+| F-051 | Le meilleur score est gardé sur le téléphone | 🔴 | ✅ | M5 | Fait en M5.2 (`localStorage`) ; en navigation privée, le jeu l'oublie à la fermeture |
 | F-052 | Les livraisons enchaînées donnent un combo x2, puis x3 ; livrer un colis dont le pourboire est tombé à 0 remet le combo à x1 | 🟠 | 📝 | M6 | Décidé le 9 déc. |
 | F-053 | Le score de toutes les parties s'additionne en un score cumulé | 🟡 | 📝 | M8 | |
 | F-054 | La Vespa (plus rapide) puis le vélo cargo (4 colis, plus lent) se débloquent au score cumulé, et se choisissent à l'accueil | 🟡 | 📝 | M8 | Seuils à équilibrer |
 | F-055 | Chaque « Frôlé ! » remplit la jauge de turbo | 🟡 | 📝 | M7 | |
-| F-056 | Un message « Nouveau record ! » s'affiche quand le record est battu | 🟡 | 📝 | M5 | |
+| F-056 | Un message « Nouveau record ! » s'affiche quand le record est battu | 🟡 | ✅ | M5 | Fait en M5.2 : étiquette dorée qui bat, à côté du record |
 
 ## Interface en partie
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
@@ -123,12 +123,12 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
 | F-070 | Écran de chargement avec une barre de progression | 🔴 | ✅ | M5 | Fait en M5.1 : la barre suit les 19 modèles chargés |
-| F-071 | Accueil : titre, règles en 3 lignes, record, bouton Jouer | 🔴 | 🚧 | M5 | Fait en M5.1 sauf le record (M5.2) |
+| F-071 | Accueil : titre, règles en 3 lignes, record, bouton Jouer | 🔴 | ✅ | M5 | Fait en M5.1 ; record en M5.2 ; plus un bouton Crédits |
 | F-072 | Pause : Reprendre, Recommencer | 🔴 | ✅ | M5 | Fait en M5.1 |
-| F-073 | Résultat : score, médaille, colis livrés, record, bouton Rejouer | 🔴 | 🚧 | M5 | Fait en M5.1 sauf le record (M5.2) ; plus un bouton Accueil |
+| F-073 | Résultat : score, médaille, colis livrés, record, bouton Rejouer | 🔴 | ✅ | M5 | Fait en M5.1 ; record en M5.2 ; plus un bouton Accueil |
 | F-074 | Si le téléphone est tenu en portrait, un écran demande de le tourner | 🔴 | ✅ | M5 | Fait en M5.1 : par le CSS seul ; la partie se met en pause |
 | F-075 | La partie se met en pause toute seule si le joueur quitte l'application (appel, autre appli) | 🟠 | ✅ | M5 | Ajouté le 9 déc. Fait en M5.1 (`visibilitychange`) |
-| F-076 | Un écran Crédits liste les auteurs et licences des modèles, sons et musique | 🟠 | 📝 | M5 | Exigé pour le rendu de la formation |
+| F-076 | Un écran Crédits liste les auteurs et licences des modèles, sons et musique | 🟠 | ✅ | M5 | Exigé pour le rendu de la formation. Fait en M5.2 depuis l'accueil ; la source des modèles reste « à confirmer » |
 
 ## Son et vibrations
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
@@ -153,8 +153,8 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | ✅ | M0 | https://gerarbolo.github.io/midnight-delivery/ (vérifié le 9 déc.) |
 | F-101 | Le jeu reste fluide sur un téléphone de milieu de gamme (viser 60 images/s, jamais sous 30) | 🔴 | 🚧 | M1 | Vérifié à chaque milestone. Fin de M1 : Android 60, iPhone 30 images/s (ville seule) |
 | F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | ✅ | M2 | Changer de voie (M2.2), frein (M2.4), pause Échap ou P (M4.1) |
-| F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 📝 | M5 | |
-| F-104 | L'interface évite l'encoche et les bords arrondis de l'écran | 🟠 | 📝 | M5 | |
+| F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 🚧 | M5 | M5.2 : manifest et icônes faits, installable selon Chrome ; à essayer sur Android et iPhone |
+| F-104 | L'interface évite l'encoche et les bords arrondis de l'écran | 🟠 | ✅ | M5 | `viewport-fit=cover` et marges `env(safe-area-inset-…)` sur le HUD, la mini-carte et les écrans |
 | F-105 | Une fois installé, le jeu fonctionne sans connexion | 🟡 | 📝 | M8 | |
 | F-106 | Le jeu est publié en application Android (Google Play) via Capacitor | ⚪ | 📝 | M9 | 25 $ une fois |
 | F-107 | Le jeu est publié en application iPhone (App Store) via Capacitor | ⚪ | 📝 | M9 | Mac + Xcode + 99 $/an |

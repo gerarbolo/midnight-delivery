@@ -53,6 +53,28 @@ export const TEXTES = {
     pause: 'Pause', // lu par les lecteurs d'écran : le bouton ne montre que deux barres
   },
 
+  // Le record (F-051, F-056), sur l'accueil et le résultat
+  record: {
+    valeur: (points) => `Record : ${points.toLocaleString('fr-FR')}`,
+    nouveau: 'Nouveau record !',
+  },
+
+  // Les crédits (F-076) : [intitulé, texte] pour chaque ligne
+  credits: {
+    bouton: 'Crédits',
+    titre: 'Crédits',
+    lignes: [
+      ['Conception et développement', 'gerarbolo'],
+      ['Code', 'Écrit avec l\'aide de Claude (Anthropic)'],
+      ['Modèles 3D', '19 modèles low-poly : source et licence à confirmer'],
+      ['Livreur, réverbères, plots', 'Dessinés dans le code du jeu'],
+      ['Moteur 3D', 'Three.js r180, licence MIT'],
+      ['Police', 'Lato, de Łukasz Dziedzic, licence SIL Open Font 1.1'],
+      ['Sons et musique', 'Aucun pour l\'instant'],
+    ],
+    retour: 'Retour',
+  },
+
   // La pause (F-072)
   pause: {
     titre: 'Pause',

@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M4 terminée, M5.1 faite (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/trafic.js`, `js/plots.js`, `js/chocs.js`, `js/hasard.js`, `js/guidage.js`, `js/minicarte.js`, `js/symboles.js`, `js/partie.js`, `js/ecrans.js`, `js/interface.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M4 terminée, M5.1 faite, M5.2 à essayer sur téléphone (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/trafic.js`, `js/plots.js`, `js/chocs.js`, `js/hasard.js`, `js/guidage.js`, `js/minicarte.js`, `js/symboles.js`, `js/partie.js`, `js/ecrans.js`, `js/sauvegarde.js`, `js/interface.js`, `manifest.webmanifest`, les icônes (`assets/icones/`), Lato (`assets/polices/`), `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -40,7 +40,7 @@ Three.js est **copié dans `lib/three/`** plutôt que chargé depuis Internet : 
 ```
 Jeux/
 ├── index.html              # page unique : canvas 3D + tous les écrans en HTML
-├── manifest.webmanifest    # PWA : nom, icônes, orientation paysage (M5)
+├── manifest.webmanifest    # PWA : nom, icônes, plein écran paysage (M5.2)
 ├── sw.js                   # service worker : jeu hors ligne (M8)
 ├── css/
 │   └── style.css           # HUD, écrans, boutons, couleurs de l'interface
@@ -80,8 +80,8 @@ Jeux/
 ├── assets/
 │   ├── modeles/            # les 19 .glb, renommés sans espaces ni accents
 │   ├── sons/               # effets et musique (M8)
-│   ├── polices/            # Lato en .woff2 (hors ligne)
-│   └── icones/             # icônes de l'application (PWA, stores)
+│   ├── polices/            # Lato en .woff2 (400, 700, 900) et sa licence OFL
+│   └── icones/             # icône.svg (la source) et ses PNG 180, 192, 512
 ├── lib/
 │   └── three/              # copie locale de Three.js r180 (licence MIT dans LICENSE)
 │       ├── three.module.js #   point d'entrée, importe three.core.js
@@ -318,12 +318,14 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 
 ### ecrans.js — les écrans
 - **Rôle** : chargement (F-070), accueil (F-071), pause (F-072), résultat avec médaille (F-073, F-005) ; l'écran portrait (F-074) ne dépend que du CSS (`@media (orientation: portrait)`).
-- **Fonctions** : `creerEcrans({ jouer, reprendre, recommencer, accueil })` (ce que font les boutons ; Rejouer = recommencer) renvoie `montrer(nom)` (un écran, ou `null` en partie ; règle `body.dataset.ecran`, dont le CSS se sert pour cacher le HUD à l'accueil et le panneau de mesures hors partie ; donne la main du clavier au bouton principal), `progression(part)` (la barre de chargement, de 0 à 1) et `montrerResultat(livres, score)` (médaille, score qui monte en `ECRANS.dureeCompteur`, médaille suivante, Rejouer actif après `PARTIE.delaiRejouer`). `medailleDe(score)` est exportée : `{ medaille, suivante }` d'après `CONFIG.MEDAILLES`.
-- **Dépend de** : `config.js` (`MEDAILLES`, `ECRANS`, `PARTIE`), `textes.js`
+- **Crédits** (M5.2, F-076) : ouverts depuis l'accueil, Retour y ramène (la partie attend derrière) ; la liste vient de `TEXTES.credits.lignes`. Le record est écrit sur l'accueil (`lireRecord`) et sur le résultat, avec « Nouveau record ! ».
+- **Fonctions** : `creerEcrans({ jouer, reprendre, recommencer, accueil })` (ce que font les boutons ; Rejouer = recommencer) renvoie `montrer(nom)` (un écran, ou `null` en partie ; règle `body.dataset.ecran`, dont le CSS se sert pour cacher le HUD à l'accueil et le panneau de mesures hors partie ; donne la main du clavier au bouton principal), `progression(part)` (la barre de chargement, de 0 à 1) et `montrerResultat(livres, score, { record, nouveau })` (médaille, score qui monte en `ECRANS.dureeCompteur`, médaille suivante, Rejouer actif après `PARTIE.delaiRejouer`). `medailleDe(score)` est exportée : `{ medaille, suivante }` d'après `CONFIG.MEDAILLES`.
+- **Dépend de** : `config.js` (`MEDAILLES`, `ECRANS`, `PARTIE`), `textes.js`, `sauvegarde.js` (`lireRecord`)
 
 ### sauvegarde.js — mémoire du téléphone
-- **Rôle** : lire et écrire dans `localStorage` sous des clés préfixées : `md.record`, `md.cumul`, `md.vehicules`, `md.reglages`.
-- **Points d'attention** : toujours prévoir une valeur par défaut si la lecture échoue (navigation privée).
+- **Rôle** : le record (F-051), dans `localStorage` sous la clé `midnight-delivery.record` (un texte, relu avec `Number()`). À venir : score cumulé, véhicules, réglages (couches 2 à 4).
+- **Fonctions** : `lireRecord()` (0 s'il n'y en a pas, si la valeur est abîmée ou si la mémoire est refusée) ; `enregistrerScore(score)` → `{ record, nouveau }` (égaler le record ne le bat pas ; 0 point n'est jamais un record). Appelée par `main.js` à minuit ; `ecrans.js` lit le record pour l'accueil.
+- **Points d'attention** : chaque accès est dans un `try` : en navigation privée, certains navigateurs refusent d'écrire ; le jeu continue et oublie seulement le record.
 
 ### audio.js et effets.js (couche 4)
 - **audio.js** : musique, effets, sirènes placées dans l'espace (Web Audio). Le son ne démarre qu'après un premier toucher (règle des navigateurs).
@@ -448,6 +450,8 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | Écrans en HTML par-dessus la 3D, sans flou ; portrait par le CSS seul | La ville de nuit reste visible derrière ; un flou de toute la 3D coûterait cher au téléphone ; le CSS suit l'orientation sans code | Écrans dessinés dans Three.js ; flou d'arrière-plan (`backdrop-filter`) |
 | 2026-12-10 | Le jeu se met en pause tout seul (page cachée, portrait) mais ne reprend jamais tout seul | En revenant dans l'appli, le joueur reprend quand il est prêt, au bouton Reprendre | Reprise automatique (la partie repartirait avant que le joueur ne regarde) |
 | 2026-12-10 | Médailles provisoires : bronze 200, argent 400, or 600 points | Le robot qui suit le guidage livre ~4 colis en 2 minutes : l'argent est à sa portée, l'or demande mieux ; à recalculer en M6 avec les pourboires | Paliers en nombre de colis (le score changera de sens avec les pourboires de M6) |
+| 2026-12-10 | Installation sans service worker (M5.2) | Chrome juge le jeu installable avec le seul manifest ; un service worker garderait les fichiers en cache et rendrait les mises à jour encore plus lentes à arriver (piège P-09) | Service worker avec cache hors ligne (à envisager pour les stores, M9) |
+| 2026-12-10 | Lato copiée telle quelle, convertie en woff2, sans en retirer de caractères | Sa licence (OFL) réserve le nom « Lato » : une version réduite devrait changer de nom ; le woff2 ne fait que compresser (635 Ko pour 3 graisses, contre 6,7 Mo de modèles) | Réduire la police aux caractères utiles (~4 fois plus légère, mais à renommer) ; police du téléphone (aspect différent entre Android et iPhone) |
 | 2026-12-10 | Plots fabriqués dans le code, au milieu des rues | Aucun des 19 modèles n'est un plot ; au milieu de la rue, ils ne gênent jamais le choix de voie à la ligne de verrou | Chantiers près des carrefours (ils forceraient la sortie) |
 
 ## À préciser
@@ -455,6 +459,5 @@ Une image de jeu (environ 1/60 s) :
 - Le scooter du joueur mesure 0,74 × 1,45 × 2,20 m (mesuré en M0.2, fanion compris) et regarde vers +z comme les autres. Le fanion peut être gardé (repère visuel) ou masqué (`masquer` dans `config.js`).
 - `Building 2` (palais vénitien) contient un morceau de canal et des poteaux d'amarrage (`canal`, `mooring_poles`) : à masquer ou à placer en bord d'eau.
 - Budget visé sur téléphone : moins de ~150 dessins et ~300 000 triangles par image (à confirmer par mesure en M1).
-- Copie de Lato en local (`assets/polices/`) ou police système en repli.
 - **Pub très fréquent** : le pub (`immeuble5`, le plus étroit) sert souvent à combler la fin des rangées : 112 pubs sur 462 bâtiments. À équilibrer si la ville paraît répétitive (poids par immeuble dans `config.js`).
 - **iPhone à 30 images/s** (Android à 60) au niveau de la rue, mesuré le 10 déc. (avant le scooter) : pile au seuil. Android toujours à **60 images/s** avec le scooter, le trafic et les chocs (mesuré le 10 déc. après M3.4) ; iPhone à remesurer. Vérifier d'abord que le mode « Économie d'énergie » de l'iPhone est coupé (il bloque Safari à 30 images/s). Si le scooter et le trafic le font passer sous 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.

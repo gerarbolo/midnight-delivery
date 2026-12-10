@@ -1,7 +1,7 @@
 // =========================================================
-// ecrans.js — les écrans du jeu (F-070 à F-074) et la médaille (F-005).
+// ecrans.js — les écrans du jeu (F-070 à F-074, F-076), la médaille (F-005) et le record (F-051, F-056).
 //
-// Chargement → Accueil → (partie) → Pause ↔ (partie) → Résultat → Rejouer ou Accueil.
+// Chargement → Accueil (⇄ Crédits) → (partie) → Pause ↔ (partie) → Résultat → Rejouer ou Accueil.
 // Chaque écran est un bloc HTML de index.html (classe « ecran »), par-dessus la 3D : la ville
 // de nuit reste visible derrière un voile sombre. Un seul écran à la fois (ou aucun en partie).
 // L'écran « Tournez votre téléphone » ne dépend que du CSS : il couvre tout en portrait.
@@ -10,23 +10,20 @@
 
 import { CONFIG } from './config.js';
 import { TEXTES } from './textes.js';
+import { lireRecord } from './sauvegarde.js';
 
-const NOMS = ['chargement', 'accueil', 'pause', 'resultat'];
+const NOMS = ['chargement', 'accueil', 'credits', 'pause', 'resultat'];
 
 /**
  * @param {{ jouer: Function, reprendre: Function, recommencer: Function, accueil: Function }} actions
  *   ce que font les boutons Jouer, Reprendre, Recommencer (et Rejouer), Accueil
  * @returns {{ montrer: (nom: string|null) => void, progression: (part: number) => void,
- *             montrerResultat: (livres: number, score: number) => void }}
+ *             montrerResultat: (livres: number, score: number, record: { record: number, nouveau: boolean }) => void }}
  */
 export function creerEcrans(actions) {
   const el = (id) => document.getElementById(id);
   ecrireTextesFixes(el);
-  el('bouton-jouer').addEventListener('click', actions.jouer);
-  el('bouton-reprendre').addEventListener('click', actions.reprendre);
-  el('bouton-recommencer').addEventListener('click', actions.recommencer);
-  el('bouton-rejouer').addEventListener('click', actions.recommencer);
-  el('bouton-accueil').addEventListener('click', actions.accueil);
+  ecouterBoutons(el, actions, (nom) => ecrans.montrer(nom));
 
   const ecrans = {
     /**
@@ -34,6 +31,7 @@ export function creerEcrans(actions) {
      * de l'écran prend la main du clavier : Entrée ou Espace l'actionnent, sur ordinateur.
      */
     montrer(nom) {
+      if (nom === 'accueil') ecrireRecord(el('accueil-record'), lireRecord());
       for (const autre of NOMS) el(`ecran-${autre}`).hidden = autre !== nom;
       document.body.dataset.ecran = nom ?? 'partie'; // le CSS cache le HUD à l'accueil
       document.querySelector(`#ecran-${nom} .bouton-principal`)?.focus();
@@ -43,8 +41,11 @@ export function creerEcrans(actions) {
       el('chargement-reste').style.transform = `scaleX(${part})`;
       el('chargement-pourcentage').textContent = TEXTES.chargement.pourcentage(Math.round(part * 100));
     },
-    /** Le résultat à minuit : médaille, score qui monte, colis livrés, médaille suivante. */
-    montrerResultat(livres, score) {
+    /**
+     * Le résultat à minuit : médaille, score qui monte, colis livrés, médaille suivante, record.
+     * @param {{ record: number, nouveau: boolean }} record  ce que renvoie enregistrerScore()
+     */
+    montrerResultat(livres, score, { record, nouveau }) {
       const { medaille, suivante } = medailleDe(score);
       el('medaille').className = medaille ?? 'aucune'; // la classe donne la couleur du disque
       el('medaille-nom').textContent = TEXTES.resultat.medailles[medaille ?? 'aucune'];
@@ -52,6 +53,8 @@ export function creerEcrans(actions) {
       el('resultat-palier').textContent = suivante
         ? TEXTES.resultat.palier(suivante.points - score, TEXTES.resultat.medailles[suivante.nom]) : '';
       compterJusqua(el('resultat-score'), score);
+      ecrireRecord(el('resultat-record'), record);
+      el('nouveau-record').hidden = !nouveau; // « Nouveau record ! » (F-056)
       // Rejouer n'est actif qu'après PARTIE.delaiRejouer : un pouce encore posé pour freiner
       // à minuit ne doit pas relancer une partie sans le vouloir.
       const rejouer = el('bouton-rejouer');
@@ -66,6 +69,18 @@ export function creerEcrans(actions) {
   return ecrans;
 }
 
+/** Les boutons des écrans : ceux qui changent la partie appellent main.js (actions). */
+function ecouterBoutons(el, actions, montrer) {
+  el('bouton-jouer').addEventListener('click', actions.jouer);
+  el('bouton-reprendre').addEventListener('click', actions.reprendre);
+  el('bouton-recommencer').addEventListener('click', actions.recommencer);
+  el('bouton-rejouer').addEventListener('click', actions.recommencer);
+  el('bouton-accueil').addEventListener('click', actions.accueil);
+  // Crédits et retour : on passe seulement d'un écran à l'autre, la partie attend derrière.
+  el('bouton-credits').addEventListener('click', () => montrer('credits'));
+  el('bouton-retour').addEventListener('click', () => montrer('accueil'));
+}
+
 /**
  * La médaille d'un score (F-005), et la suivante à viser.
  * @returns {{ medaille: string|null, suivante: { nom: string, points: number }|null }}
@@ -77,6 +92,11 @@ export function medailleDe(score) {
   for (const [nom, points] of paliers) if (score >= points) medaille = nom;
   const prochain = paliers.find(([, points]) => score < points);
   return { medaille, suivante: prochain ? { nom: prochain[0], points: prochain[1] } : null };
+}
+
+/** « Record : 1 240 », ou rien tant qu'aucune partie n'a rapporté de point. */
+function ecrireRecord(element, record) {
+  element.textContent = record > 0 ? TEXTES.record.valeur(record) : '';
 }
 
 /** Le score affiché monte de 0 à sa valeur en ECRANS.dureeCompteur, vite puis doucement. */
@@ -102,6 +122,18 @@ function ecrireTextesFixes(el) {
   el('accueil-accroche').textContent = T.accueil.accroche;
   [...el('accueil-regles').children].forEach((ligne, k) => { ligne.textContent = T.accueil.regles[k]; });
   el('bouton-jouer').textContent = T.accueil.jouer;
+  el('bouton-credits').textContent = T.credits.bouton;
+  el('credits-titre').textContent = T.credits.titre;
+  // La liste des crédits : un intitulé (<dt>) puis son texte (<dd>), pour chaque ligne.
+  el('credits-liste').replaceChildren(...T.credits.lignes.flatMap(([intitule, texte]) => {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = intitule;
+    dd.textContent = texte;
+    return [dt, dd];
+  }));
+  el('bouton-retour').textContent = T.credits.retour;
+  el('nouveau-record').textContent = T.record.nouveau;
   el('pause-titre').textContent = T.pause.titre;
   el('bouton-reprendre').textContent = T.pause.reprendre;
   el('bouton-recommencer').textContent = T.pause.recommencer;

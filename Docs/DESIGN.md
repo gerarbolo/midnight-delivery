@@ -67,7 +67,10 @@ Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été *
 Palette visuelle : `Design/palette.svg`.
 
 ## Typographie
-La police du dossier initial est **Lato** (libre, licence OFL), copiée en local dans `assets/polices/` pour fonctionner hors ligne. Repli : `system-ui, sans-serif`.
+La police du dossier initial est **Lato** (libre, licence OFL, de Łukasz Dziedzic), copiée en local dans `assets/polices/` depuis M5.2 (Regular 400, Bold 700, Black 900, en woff2, avec `OFL-Lato.txt`) pour fonctionner hors ligne. Repli : `system-ui, sans-serif` (« swap » : le texte s'affiche tout de suite, puis passe en Lato). Les symboles absents de Lato (◆ ● ▲ ■) viennent de la police du téléphone.
+
+### Icône de l'application (M5.2)
+`assets/icones/icone.svg` : fond `--nuit`, losange cyan du dépôt (`--joueur`, cerclé de `--brouillard`) et croissant de lune `--colis-1`, le tout dans le cercle central de 80 % (Android peut découper l'icône en rond). PNG 180 (iPhone), 192 et 512 (Android, le 512 aussi « maskable »), rendus par Chrome depuis le SVG.
 
 | Rôle | Police | Taille | Graisse | Interligne |
 |---|---|---|---|---|
@@ -160,13 +163,14 @@ Disposition de la maquette (`Design/maquette-hud.svg`), vérifiée en capture à
 | Écran | Contenu |
 |---|---|
 | Chargement | Titre, barre de progression cyan (240 × 8 px), pourcentage |
-| Accueil | « MIDNIGHT » en blanc, « DELIVERY » en cyan (comme le dossier), accroche en italique `--texte-2`, règles en 3 lignes (16 px), bouton Jouer ; à venir : record, Crédits (M5.2), son (M8), choix du véhicule (couche 4) |
+| Accueil | « MIDNIGHT » en blanc, « DELIVERY » en cyan (comme le dossier), accroche en italique `--texte-2`, règles en 3 lignes (16 px), record, boutons Jouer et Crédits ; à venir : son (M8), choix du véhicule (couche 4) |
 | Pause | Voile sombre, « PAUSE » en cyan, Reprendre (principal) et Recommencer (secondaire) côte à côte ; son on/off en M8 |
-| Résultat | « MINUIT ! », la médaille (disque de 64 px de sa couleur, son nom dessous : jamais la couleur seule) à côté du score (48 px, compteur qui monte en 1,2 s) et des colis livrés ; « Encore N points pour : … » ; Rejouer (désactivé 1,5 s) et Accueil ; record et « Nouveau record ! » en M5.2 |
+| Résultat | « MINUIT ! », la médaille (disque de 64 px de sa couleur, son nom dessous : jamais la couleur seule) à côté du score (48 px, compteur qui monte en 1,2 s) et des colis livrés ; « Encore N points pour : … » ; le record et « Nouveau record ! » ; Rejouer (désactivé 1,5 s) et Accueil |
 | Portrait | Contour de téléphone cyan qui se couche d'un quart de tour, « Tournez votre téléphone » ; couvre tout |
 
 Réalisation (M5.1) : les écrans sont des blocs HTML par-dessus la 3D, sur un voile `--nuit` à 78 % (85 % pour le chargement et l'accueil, plus chargés en texte) : la ville de nuit reste visible derrière. Pas de flou : un `backdrop-filter` sur toute la 3D coûterait cher au téléphone. Le titre du jeu va de 40 à 64 px selon la largeur de l'écran. Sur ordinateur, le bouton principal de chaque écran prend la main du clavier (Entrée ou Espace) ; contour blanc au clavier seulement (`:focus-visible`).
-| Crédits | Modèles, sons, musique, police : auteur et licence |
+| Crédits | « CRÉDITS » en cyan, puis une ligne par sujet : l'intitulé à droite en `--texte-2`, le texte à gauche (15 px) ; bouton Retour. Ouvert depuis l'accueil (bouton secondaire à côté de Jouer) |
+| Record | « Record : 640 » en `--joueur` (16 px, gras) sous les règles de l'accueil et sur le résultat ; « Nouveau record ! » : étiquette `--or`, texte `--nuit`, qui bat (×1,08, 0,8 s) |
 
 ## Iconographie et images
 

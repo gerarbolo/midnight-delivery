@@ -282,13 +282,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : on enchaîne accueil → partie → pause → reprise → résultat → rejouer sans recharger la page.
 - **Terminée le** : 2026-12-10. Parcours complet joué dans Chrome sans fenêtre, en temps réel (partie raccourcie à 8 s par `?PARTIE.duree=8`) : accueil → Jouer → Échap (pause, chrono figé 2 s) → Reprendre → minuit (Rejouer d'abord désactivé, médaille, colis) → Rejouer (23:00, 0 point) → bouton pause → Recommencer → minuit → Accueil, sans recharger la page ni la moindre erreur. Pause automatique vérifiée : page cachée (appli quittée) et passage en portrait (l'écran « Tournez votre téléphone » couvre tout, disparaît en paysage, la partie reste en pause). Recommencer (test Node) : après 60 s de jeu, une partie neuve est **identique** à la première (position, cap, heure, score, sacoche, vitesse, sortie, conseil) ; la scène revient exactement au décor + 1 groupe, même après 10 parties. Médailles provisoires : bronze 200, argent 400, or 600 points. Captures à 844 × 390 des 5 écrans. Chocs 18, commandes 28, missions 9, chrono 8, robot de guidage : tout passe. Record (F-071, F-073) : en M5.2.
 
-### M5.2 — Record, crédits et installation · 📝
+### M5.2 — Record, crédits et installation · 🚧
 - **Fonctionnalités** : F-051, F-056, F-076, F-103, F-104
 - **Tâches** :
-  - [ ] `sauvegarde.js` : record, « Nouveau record ! »
-  - [ ] Écran Crédits (modèles, police ; source des modèles à retrouver)
-  - [ ] `manifest.webmanifest`, icônes, plein écran paysage, zones sûres (encoche)
+  - [x] `sauvegarde.js` : record, « Nouveau record ! »
+  - [x] Écran Crédits (modèles, police ; source des modèles à retrouver)
+  - [x] `manifest.webmanifest`, icônes, plein écran paysage, zones sûres (encoche)
 - **Critère de fin** : le jeu s'installe sur l'écran d'accueil d'un Android et d'un iPhone et garde le record après fermeture.
+- **Avancement (2026-12-10)** : tout est fait et vérifié sur ordinateur ; reste l'essai d'installation sur les deux téléphones (développeur). Record : 10 cas vérifiés (`sauvegarde.js` : égaler n'est pas battre, valeur abîmée ou négative = 0, mémoire refusée en navigation privée : le jeu continue) ; un record écrit par une page est relu par le jeu après rechargement (« Record : 640 » sur l'accueil). Résultat : « Record : 720 » et « Nouveau record ! » qui bat. Crédits (choix du développeur) : auteur gerarbolo, code écrit avec l'aide de Claude, modèles « source et licence à confirmer », Three.js (MIT), Lato (OFL). Lato copiée dans le jeu (3 graisses, 635 Ko), chargée sans erreur. Manifest : 0 erreur, Chrome le juge **installable** (0 erreur d'installation), plein écran paysage ; icône 192, 512 (aussi « maskable ») et 180 (iPhone). Parcours complet accueil → Crédits → Retour → partie → … → Accueil : sans erreur. Chocs 18, commandes 28, missions 9, chrono 8, partie 12 : tout passe.
 - **Terminée le** : —
 
 ### M5.3 — Tests sur téléphone · 📝

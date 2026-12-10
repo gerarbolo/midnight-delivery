@@ -15,6 +15,7 @@ import { creerCommandes } from './commandes.js';
 import { creerInterface } from './interface.js';
 import { creerMiniCarte } from './minicarte.js';
 import { creerEcrans } from './ecrans.js';
+import { enregistrerScore } from './sauvegarde.js';
 import { creerVueDessus, essayerReglages } from './debogage.js';
 
 // --- Afficher les erreurs à l'écran (sur téléphone, on ne voit pas la console) ---
@@ -90,12 +91,12 @@ function mettreEnPause(jeu, enPause) {
   jeu.ecrans.montrer(enPause ? 'pause' : null);
 }
 
-/** Minuit (F-002) : le résultat, avec la médaille. */
+/** Minuit (F-002) : le score est comparé au record (F-051), puis le résultat s'affiche. */
 function finirPartie(jeu) {
   const { chocs, missions } = jeu.partie;
   chocs.finir(); // le scooter ne doit pas rester caché par le clignotement
   jeu.etat = 'resultat';
-  jeu.ecrans.montrerResultat(missions.livres(), missions.score());
+  jeu.ecrans.montrerResultat(missions.livres(), missions.score(), enregistrerScore(missions.score()));
 }
 
 /**

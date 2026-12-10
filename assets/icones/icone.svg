@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icône de Midnight Delivery : la nuit (--nuit), une lune (--colis-1) et le losange cyan du dépôt (--joueur).
+       Tout tient dans le cercle central de 80 % : Android peut découper l'icône en rond ou en goutte. -->
+  <rect width="512" height="512" fill="#111827"/>
+  <path d="M352 112 a70 70 0 1 0 54 112 a56 56 0 1 1 -54 -112 z" fill="#FCD27B"/>
+  <path d="M232 152 L352 272 L232 392 L112 272 Z" fill="#4DE3DC" stroke="#0D1730" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M232 214 L290 272 L232 330 L174 272 Z" fill="#111827" opacity="0.25"/>
+</svg>
