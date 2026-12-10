@@ -127,7 +127,12 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - Flèche cyan au-dessus et devant le scooter, orientée vers la prochaine rue à prendre.
 
 ### Colonnes de lumière (3D)
-- Cylindre vertical semi-transparent, additif, de la couleur du colis (ou cyan pour un dépôt), haut de ~60 m pour dépasser les toits et rester visible à travers le brouillard. Symbole du colis en haut.
+- Cylindre vertical semi-transparent, additif, de la couleur du colis (ou cyan pour un dépôt), haut de 60 m pour dépasser les toits et rester visible à travers le brouillard (qui ne l'éteint qu'à moitié). Rayon 1,2 m, plus vif en bas qu'en haut.
+- Symbole du colis (● ▲ ■, ◆ pour un dépôt), cerclé de bleu nuit, à **24 m** de haut, juste au-dessus des toits (M3.1 : tout en haut, la caméra basse ne le voyait qu'à plus de 150 m). Il garde la même taille à l'écran de près comme de loin (7 % de la hauteur de l'écran).
+- Posée au milieu du trottoir devant la porte de l'adresse.
+
+### Dépôts
+- Un bâtiment du cadre, au milieu du bord ouest et du bord est de la ville. La camionnette (`Van.glb`) est garée sur le trottoir devant la porte, dans le sens de la rue, sous la colonne cyan ◆.
 
 ### Boutons tactiles
 - Turbo : rond, 72 px, avec jauge circulaire cyan autour ; grisé tant que la jauge est vide.

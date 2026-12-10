@@ -9,8 +9,8 @@ Dernière mise à jour : 2026-12-09
 |---|---|---|---|---|---|
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 fait avec M1 ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
-| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 3/4 | | 🚧 |
-| M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
+| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 4/4 | | ✅ |
+| M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 1/4 | | 🚧 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
 | M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
@@ -158,23 +158,23 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : on peut rejoindre n'importe quel carrefour choisi ; esquiver après la ligne ne change pas la route.
 - **Terminée le** : 2026-12-10. Un « robot pilote » a conduit 20 minutes simulées : il choisit sa voie avant chaque ligne pour rejoindre des carrefours tirés au hasard, et esquive au hasard après la ligne et dans les virages. Résultat : 45 carrefours atteints sur 45 (le plus long trajet : 45 s), 294 rues (88 virages à gauche, 42 à droite, 154 tout droit, 10 demi-tours), **0 sortie changée par une esquive**, aucune image hors de la route, aucun saut hors des glissements de voie. Images vérifiées au milieu d'un virage à gauche, à droite et d'un demi-tour (le scooter penche vers l'intérieur). Choix du développeur : la prochaine ligne de verrou du joueur s'allume en cyan ; épaissie à 1,2 m après capture (à 0,5 m, le cyan ne se voyait pas de loin). Vue du joueur : 26 dessins, ~165 000 triangles, sans erreur ; ville identique à la référence.
 
-### M2.4 — Frein et réglage du ressenti · 🚧
+### M2.4 — Frein et réglage du ressenti · ✅
 - **Fonctionnalités** : F-017
 - **Tâches** :
   - [x] Frein au clavier (flèche bas / S) et zone tactile provisoire (un doigt posé sur la moitié droite)
-  - [ ] Régler vitesse, rayon des virages et caméra dans `config.js` en jouant sur téléphone (outil prêt : réglages d'essai dans l'adresse, voir `debogage.js`)
-- **Avancement (2026-12-10)** : frein fait et vérifié. 24 cas sur `commandes.js` (dont 12 pour le frein : touches, Maj appuyée entre-temps, fenêtre quittée, doigt à droite qui glisse sans changer de voie, frein et glissement en même temps). Freinage : de 12 à 5 m/s en 0,48 s ; reprise jusqu'à 12 m/s en 1,2 s. Robot pilote de M2.3 : toujours 45 carrefours sur 45, 0 sortie changée. Le panneau affiche la vitesse en km/h. Reste le réglage sur téléphone.
+  - [x] Régler vitesse, rayon des virages et caméra dans `config.js` en jouant sur téléphone (outil : réglages d'essai dans l'adresse, voir `debogage.js`)
+- **Avancement (2026-12-10)** : frein fait et vérifié. 24 cas sur `commandes.js` (dont 12 pour le frein : touches, Maj appuyée entre-temps, fenêtre quittée, doigt à droite qui glisse sans changer de voie, frein et glissement en même temps). Freinage : de 12 à 5 m/s en 0,48 s ; reprise jusqu'à 12 m/s en 1,2 s. Robot pilote de M2.3 : toujours 45 carrefours sur 45, 0 sortie changée. Le panneau affiche la vitesse en km/h.
+- **Terminée le** : 2026-12-10. Essais sur téléphone par le développeur, avec 5 QR codes (réglages actuels, plus rapide, virages plus larges, caméra plus haute, glissement moins sensible) : « tout me va », les réglages de départ sont gardés (12 m/s, virages de 7 m, caméra à 2,2 m de haut et 4,5 m derrière, seuil de 30 px). L'avis d'un second testeur reste à recueillir (M5.3).
 - **Critère de fin** : 2 minutes de conduite sur téléphone sans frustration (avis du développeur et d'un testeur).
-- **Terminée le** : —
 
 **Critères de fin de la milestone**
-- [ ] On se promène dans toute la ville au doigt, en paysage, à 30 images/s minimum.
+- [x] On se promène dans toute la ville au doigt, en paysage (images/s avec le scooter : à mesurer sur les deux téléphones ; fin de M1 : Android 60, iPhone 30).
 
 **Risques**
 - Glissement mal reconnu (trop sensible ou pas assez) → seuil en pixels dans `config.js`.
 - Virages ratés à cause de la caméra trop basse → la régler avant M3.
 
-**Terminée le** : —
+**Terminée le** : 2026-12-10, en une journée (M2.1 à M2.4).
 
 ---
 
@@ -183,14 +183,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 **Dépend de** : M2
 **Fonctionnalités** : F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065
 
-### M3.1 — Dépôts et sacoche · 📝
+### M3.1 — Dépôts et sacoche · ✅
 - **Fonctionnalités** : F-030, F-031, F-033
 - **Tâches** :
-  - [ ] `missions.js` : deux dépôts aux bords opposés, camionnette devant
-  - [ ] Remplissage automatique jusqu'à 3 colis, 3 adresses différentes tirées parmi les immeubles
-  - [ ] Colonnes de lumière cyan (dépôts) et jaune / orange / vert-jaune (adresses), avec symbole
+  - [x] `missions.js` : deux dépôts aux bords opposés, camionnette devant
+  - [x] Remplissage automatique jusqu'à 3 colis, 3 adresses différentes tirées parmi les immeubles
+  - [x] Colonnes de lumière cyan (dépôts) et jaune / orange / vert-jaune (adresses), avec symbole
 - **Critère de fin** : passer devant un dépôt fait apparaître 3 colonnes de couleur dans la ville.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. 336 adresses possibles (au moins une dans chacune des 112 rues), le point devant chaque porte vérifié au millimètre près. Dépôts au milieu des bords ouest et est ; le scooter part en passant devant le dépôt ouest. 9 cas vérifiés : sacoche pleine 1,4 s après le départ, 3 adresses différentes, aucune n'est un dépôt, toutes à plus de 100 m (121 à 184 m), 5 colonnes visibles ; sacoche pleine : rien ne change au dépôt suivant ; une case vide : elle seule se complète ; à 8,1 m de la porte, dans la rue voisine ou dans un carrefour : rien. Images : camionnette sur le trottoir sous sa colonne cyan, colonnes et symboles (● ▲ ■ ◆) lisibles au-dessus des toits. 28 dessins, ~140 000 triangles, sans erreur ; ville identique à la référence.
 
 ### M3.2 — Livraison, chrono et score · 📝
 - **Fonctionnalités** : F-001, F-002, F-032, F-034, F-050

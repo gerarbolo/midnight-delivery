@@ -14,9 +14,9 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
 |---|---|---|---|---|---|---|
 | Partie et règles | 6 | 4 | 2 | 0 | 0 | 0 |
-| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 6 |
+| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 5 |
-| Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 0 |
+| Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 3 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 0 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 0 |
 | Interface en partie | 9 | 6 | 2 | 1 | 0 | 0 |
@@ -25,7 +25,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **12** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **16** |
 
 ---
 
@@ -48,7 +48,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-013 | La voie occupée en passant la ligne de verrou, 10 m avant le carrefour, fixe la direction : gauche, droite, ou tout droit au milieu | 🔴 | ✅ | M2 | M2.3 : la prochaine ligne du joueur s'allume en cyan ; la voie visée compte, même en plein glissement |
 | F-014 | Après la ligne de verrou, le joueur peut encore esquiver sans changer la route choisie | 🔴 | ✅ | M2 | M2.3 : esquive possible jusque dans le virage (pas pendant un demi-tour) |
 | F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | ✅ | M2 | M2.3 : demi-cercle au centre du carrefour, quand ni la rue choisie ni la rue tout droit n'existent |
-| F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | 🚧 | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg`. `camera.js` (M2.1) : basse, angle amorti en 0,4 s ; virages en arc depuis M2.3. À régler sur téléphone (M2.4) |
+| F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | ✅ | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg`. `camera.js` (M2.1) : basse, angle amorti en 0,4 s ; virages en arc depuis M2.3. Réglages validés sur téléphone (M2.4) |
 | F-017 | Le joueur freine en maintenant le bouton de droite (flèche bas ou S) | 🟠 | 🚧 | M2 | M2.4 : clavier fait ; sur téléphone, zone provisoire (un doigt posé sur la moitié droite) en attendant le bouton tactile de M4 |
 | F-018 | Le joueur déclenche le turbo (bouton à droite, flèche haut ou Z) qui accélère le scooter | 🟡 | 📝 | M7 | Jauge : F-055 |
 
@@ -75,10 +75,10 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Livraisons et colis
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-030 | Deux dépôts, aux bords opposés de la ville, ont chacun une camionnette garée devant | 🔴 | 📝 | M3 | `Van.glb` |
-| F-031 | En passant devant un dépôt, la sacoche se remplit automatiquement jusqu'à 3 colis, pour 3 adresses différentes | 🔴 | 📝 | M3 | Une sacoche à moitié pleine se complète (décidé le 9 déc.) |
+| F-030 | Deux dépôts, aux bords opposés de la ville, ont chacun une camionnette garée devant | 🔴 | ✅ | M3 | `Van.glb`. M3.1 : au milieu des bords ouest et est, camionnette sur le trottoir |
+| F-031 | En passant devant un dépôt, la sacoche se remplit automatiquement jusqu'à 3 colis, pour 3 adresses différentes | 🔴 | ✅ | M3 | Une sacoche à moitié pleine se complète (décidé le 9 déc.). M3.1 : adresses à plus de 100 m, tirées au hasard à chaque partie |
 | F-032 | En passant devant l'adresse d'un colis, il est livré automatiquement | 🔴 | 📝 | M3 | Un colis ne rapporte qu'une fois |
-| F-033 | Chaque adresse est marquée par une colonne de lumière de la couleur de son colis (jaune, orange, vert-jaune), visible de loin ; les dépôts en cyan | 🔴 | 📝 | M3 | |
+| F-033 | Chaque adresse est marquée par une colonne de lumière de la couleur de son colis (jaune, orange, vert-jaune), visible de loin ; les dépôts en cyan | 🔴 | ✅ | M3 | M3.1 : `colonnes.js`, symbole ● ▲ ■ ◆ au-dessus des toits |
 | F-034 | Il n'y a pas de plafond de colis : on livre jusqu'à minuit | 🔴 | 📝 | M3 | Remplace la victoire à 5 colis du dossier initial |
 | F-035 | Chaque colis vaut 100 points plus un pourboire qui descend de 50 à 0 en 20 s, pour les 3 colis en même temps | 🟠 | 📝 | M6 | |
 | F-036 | Le joueur choisit sa destination en touchant un colis sur la mini-carte | 🟠 | 📝 | M4 | Par défaut : l'adresse la plus proche (décidé le 9 déc.) |

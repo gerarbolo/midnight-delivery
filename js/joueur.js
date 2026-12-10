@@ -28,7 +28,8 @@ const VOIE_BORD = (CONFIG.VILLE.voies - 1) / 2;
  * @param {{ graphe: Object, dimensions: Object }} ville  ce que renvoie creerVille()
  * @param {Object} modeles  ce que renvoie chargerModeles()
  * @returns {{ objet: THREE.Group, avancer: (delta: number, freine: boolean) => void,
- *             changerVoie: (sens: number) => void, sortie: () => string|null, vitesse: () => number }}
+ *             changerVoie: (sens: number) => void, sortie: () => string|null, vitesse: () => number,
+ *             situation: () => ({ rue: number, position: number }|null) }}
  */
 export function creerJoueur(scene, ville, modeles) {
   const etat = etatDeDepart(ville);
@@ -47,14 +48,7 @@ export function creerJoueur(scene, ville, modeles) {
   return {
     objet,
     /** @param {number} sens  -1 pour la voie de gauche, +1 pour celle de droite */
-    changerVoie(sens) {
-      if (etat.virage?.quartsDeTour === 2) return; // pendant un demi-tour, la trajectoire est fixée
-      const nouvelle = Math.max(-VOIE_BORD, Math.min(VOIE_BORD, etat.voie + sens));
-      if (nouvelle === etat.voie) return; // déjà sur la voie du bord
-      etat.departGlissement = etat.ecartVoies; // peut-être au milieu d'un glissement : on repart d'où l'on est
-      etat.voie = nouvelle;
-      etat.avancement = 0;
-    },
+    changerVoie: (sens) => commencerGlissement(etat, sens),
     /**
      * @param {number} delta  durée de l'image en s
      * @param {boolean} freine  vrai si le joueur tient le frein
@@ -76,7 +70,30 @@ export function creerJoueur(scene, ville, modeles) {
     sortie: () => etat.sortie?.sorte ?? null,
     /** La vitesse du moment, en m/s. */
     vitesse: () => etat.vitesse,
+    /**
+     * La rue où roule le scooter (son numéro) et sa position dans cette rue, en m depuis
+     * son carrefour de départ (rue.a), quel que soit le sens. null dans un carrefour (virage).
+     */
+    situation: () => situationDansLaRue(etat, ville),
   };
+}
+
+/** Lance le glissement vers la voie voisine (sens -1 : gauche, +1 : droite). */
+function commencerGlissement(etat, sens) {
+  if (etat.virage?.quartsDeTour === 2) return; // pendant un demi-tour, la trajectoire est fixée
+  const nouvelle = Math.max(-VOIE_BORD, Math.min(VOIE_BORD, etat.voie + sens));
+  if (nouvelle === etat.voie) return; // déjà sur la voie du bord
+  etat.departGlissement = etat.ecartVoies; // peut-être au milieu d'un glissement : on repart d'où l'on est
+  etat.voie = nouvelle;
+  etat.avancement = 0;
+}
+
+/** Voir situation() dans creerJoueur. */
+function situationDansLaRue(etat, ville) {
+  if (etat.virage) return null;
+  const rue = ville.graphe.rues[etat.noeud.rues[etat.direction]];
+  const position = etat.noeud.id === rue.a ? etat.distance : rue.longueur - etat.distance;
+  return { rue: rue.id, position };
 }
 
 /** L'état du scooter au carrefour de départ (CONFIG.JOUEUR.depart), sur la voie du milieu. */

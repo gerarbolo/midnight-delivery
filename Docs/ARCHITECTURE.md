@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M2.3 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M3.1 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -62,6 +62,8 @@ Jeux/
 │   ├── commandes.js        # glissement du pouce, boutons tactiles, clavier
 │   ├── trafic.js           # voitures, police, pompiers, plots, chocs, Frôlé !
 │   ├── missions.js         # dépôts, sacoche, adresses, pourboires, score, combo, chrono
+│   ├── adresses.js         # le point de la rue devant chaque bâtiment, choix des dépôts
+│   ├── colonnes.js         # colonnes de lumière et symboles au-dessus des dépôts et adresses
 │   ├── guidage.js          # chemin le plus court, flèche, flèches de carrefour
 │   ├── interface.js        # HUD, mini-carte, écrans (accueil, pause, résultat…)
 │   ├── audio.js            # musique, effets, sirènes (M8)
@@ -189,7 +191,7 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Changement de voie** : `voie` est la voie visée (entier), `ecartVoies` la position de côté réelle, comptée en voies (nombre à virgule). Le glissement dure `JOUEUR.dureeChangementVoie` (0,18 s) sur une courbe « ease-out » (`ralentirEnFin`) : rapide au début, doux à l'arrivée. Un 2e changement pendant un glissement repart de la position du moment, sans saut. Vers l'extérieur de la voie du bord : rien ne se passe.
 - **Position** : en ligne droite, le carrefour qu'on vient de quitter, la direction prise (`nord`, `est`, `sud`, `ouest`), la distance parcourue depuis ce carrefour (m) et la voie (-1 gauche, 0 milieu, +1 droite). Le scooter est placé au milieu de la route, décalé de `ecartVoies × largeurVoie` vers sa droite, et tourné vers sa direction (le modèle regarde vers +z). Dans un carrefour, `etat.virage` décrit l'arc en cours (voir `virages.js`).
 - **Étapes** : `avancer(delta)` répète `avancerEnLigneDroite` ou `avancerDansVirage` ; chacune avance jusqu'au bout de son étape et rend les mètres qui restent. En ligne droite : la ligne de verrou (34,75 m) fixe `etat.sortie` ; le virage commence à `rayonVirage` m avant le centre du carrefour (tout droit et demi-tour : au centre). À la fin d'un virage, on entre dans la rue de sortie à `rayonVirage` m du carrefour (0 après un demi-tour) et sa ligne de verrou s'allume (`entrerDansLaRue`).
-- **Fonction** : `creerJoueur(scene, ville, modeles)` renvoie `objet` (le scooter, avec le livreur en enfant), `changerVoie(sens)` (-1 à gauche, +1 à droite ; sans effet pendant un demi-tour), `avancer(delta, freine)`, `vitesse()` (m/s, affichée en km/h dans le panneau) et `sortie()` (la sortie fixée, ou `null` avant la ligne ; affichée dans le panneau de contrôle).
+- **Fonction** : `creerJoueur(scene, ville, modeles)` renvoie `objet` (le scooter, avec le livreur en enfant), `changerVoie(sens)` (-1 à gauche, +1 à droite ; sans effet pendant un demi-tour), `avancer(delta, freine)`, `vitesse()` (m/s, affichée en km/h dans le panneau), `situation()` (la rue et la position dans la rue, ou `null` dans un carrefour : pour « passer devant ») et `sortie()` (la sortie fixée, ou `null` avant la ligne ; affichée dans le panneau de contrôle).
 - **Dépend de** : `ville.js` (`DIRECTIONS`, `noeudEn`), `virages.js`, `verrou.js`, `chargement.js` (`creerObjet`), `livreur.js`, `config.js` (`JOUEUR`, `VILLE`). Ne lit pas `commandes.js` : c'est `main.js` qui lui transmet les intentions.
 - **Points d'attention** : la sortie est fixée au passage de la ligne de verrou avec la voie **visée** (même si le glissement n'est pas fini), puis appliquée au carrefour, quelle que soit la voie à ce moment-là (F-014). La distance qui dépasse d'une étape est reportée sur la suivante : une image très lente peut enjamber plusieurs étapes. L'angle du scooter peut dépasser ±180° après un demi-tour ; seule son orientation compte (la caméra prend toujours le plus court chemin).
 
@@ -229,7 +231,21 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : collisions par simple distance sur la même voie (pas de physique). Un nombre fixe de voitures est créé au départ puis réutilisé, jamais recréé.
 
 ### missions.js — livraisons et score
-- **Rôle** : dépôts, sacoche (3 cases), tirage des adresses, pourboires, colis fragiles/express, chrono et heure du jeu, score, combo, médaille.
+- **Rôle** : dépôts, sacoche (3 cases), tirage des adresses (M3.1) ; à venir : livraison, chrono et heure du jeu, score (M3.2), pourboires, combo (M6), colis fragiles/express (M7), médaille (M5).
+- **Fonction** : `creerMissions(scene, ville, placements, modeles, hasard = Math.random)` renvoie `mettreAJour(situation, x, z)` (à chaque image, après le scooter) et `sacoche()` (3 cases : `{ adresse }` ou `null`). `passeDevant(situation, adresse)` est exportée (servira à la livraison).
+- **Dépôts** : une camionnette sur le trottoir devant chacun (le long de la rue, sur la dalle du trottoir) et une colonne cyan ◆.
+- **Sacoche** : en passant devant un dépôt, chaque case vide reçoit une adresse tirée au hasard (`tirerAdresse`) : pas un dépôt, pas déjà dans la sacoche, à plus de `MISSIONS.distanceMinAdresse` (100 m) du scooter. La case k a la couleur `COULEURS.colis[k]` et le symbole `SYMBOLES.colis[k]` ; sa colonne se déplace sur l'adresse. `hasard` peut être remplacé par un tirage à graine pour les tests.
+- **Dépend de** : `adresses.js`, `colonnes.js`, `chargement.js` (`creerObjet`), `virages.js` (`angleDe`), `config.js` (`MISSIONS`, `SYMBOLES`, `COULEURS`)
+
+### adresses.js — devant quel bâtiment passe-t-on ?
+- **Rôle** : une adresse = un bâtiment + le point de la rue devant sa façade, repéré par **la rue** (son numéro dans le graphe) et **la position** dans cette rue (m depuis `rue.a`). On « passe devant » quand le scooter roule dans la même rue à moins de `MISSIONS.rayonPassage` (8 m) de ce point, dans un sens ou dans l'autre, sur n'importe quelle voie.
+- **Fonctions** : `listerAdresses(ville, placements)` (336 adresses : bâtiments dont le point est à plus de `margeCarrefour`, 12 m, du centre des carrefours ; le campanile n'en est pas une) ; `choisirDepots(ville, adresses)` (bâtiments du cadre ouest et est, les plus près du milieu de leur bord) ; `devantLaPorte(ville, adresse)` (le milieu du trottoir devant la façade : colonne et camionnette).
+- **Dépend de** : `ville.js` (`DIRECTIONS`, `noeudEn`), `config.js`
+
+### colonnes.js — colonnes de lumière
+- **Rôle** : `creerColonne(couleur, symbole)` renvoie un groupe caché : un tube additif (comme les taches des réverbères, piège P-13) de `COLONNES.hauteur` (60 m), plus vif en bas (dégradé dessiné dans un petit canvas), que le brouillard n'éteint qu'à moitié (`maxBrouillard`) ; et un symbole (`Sprite`) dessiné dans un canvas, à `hauteurSymbole` (24 m), de taille constante à l'écran (`sizeAttenuation: false`) et sans brouillard. Le tube et son dégradé sont partagés par toutes les colonnes.
+- **Coût** : 2 dessins par colonne, 5 colonnes (2 dépôts + 3 adresses).
+- **Dépend de** : `scene.js` (`reglerBrouillard`), `config.js` (`COLONNES`, `COULEURS`)
 - **Utilisé par** : `interface.js`, `guidage.js`, `main.js` (fin de partie)
 
 ### guidage.js — trouver son chemin
@@ -286,7 +302,7 @@ Une image de jeu (environ 1/60 s) :
 1. `commandes.js` a noté les intentions du doigt ou du clavier ; `main.js` les prend et les transmet à `joueur.js` (`changerVoie`).
 2. `joueur.js` avance le scooter sur sa rue ou dans son virage, applique le changement de voie, fixe la sortie au passage de la ligne de verrou, tourne au carrefour (`virages.js`).
 3. `trafic.js` avance les véhicules, teste chocs et frôlés avec la position du joueur → événements.
-4. `missions.js` fait baisser chrono et pourboires, traite les événements (−5 s, +10), détecte dépôt et adresses → chargement, livraison, score.
+4. `missions.js` reçoit la situation du scooter (rue, position) : devant un dépôt, la sacoche se complète ; plus tard, devant une adresse → livraison, score ; il fera aussi baisser chrono et pourboires et traitera les événements (−5 s, +10).
 5. `guidage.js` recalcule le chemin si la destination ou le segment a changé.
 6. `interface.js` met à jour le HUD et la mini-carte ; `scene.js` place la caméra et dessine.
 7. À minuit, `main.js` passe à l'état Résultat ; `sauvegarde.js` enregistre record et score cumulé.
@@ -315,6 +331,9 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-09 | Tri des immeubles visibles fait par le jeu, à chaque image | Un `InstancedMesh` est dessiné en entier dès qu'un exemplaire est visible (2 millions de triangles) | Découper la ville en quartiers fusionnés (beaucoup plus de mémoire) |
 | 2026-12-10 | Caméra : l'angle est amorti, la position suit le scooter sans retard dans le sens de la marche | En ligne droite, la caméra reste exactement à la même place derrière le scooter (pas de flottement) ; dans un virage, elle tourne en ~0,4 s | Amortir aussi la position vers l'avant (le scooter s'éloigne puis se rapproche à chaque freinage) ; caméra rigide (virages brutaux, mal de mer) |
 | 2026-12-10 | Caméra : léger retard sur les côtés (0,08 s) | Avec une caméra collée au scooter, c'est la ville qui glisse et le changement de voie se lit mal ; avec ce retard, on voit le scooter s'écarter puis la caméra le recentrer | 0,15 s (le scooter frôlait le bord de l'écran) ; aucun retard |
+| 2026-12-10 | « Passer devant » = même rue et à moins de 8 m du point devant la porte | Exact et sans fausse détection : un scooter qui tourne au carrefour ne « passe » pas devant une adresse de la rue d'à côté | Distance à vol d'oiseau (déclenche depuis la rue voisine ou dans un virage) |
+| 2026-12-10 | Le symbole des colonnes à 24 m de haut, de taille constante à l'écran | Avec la caméra basse, un symbole tout en haut (60 m) n'entre dans l'image qu'à plus de 150 m ; à 24 m, il dépasse les toits et se voit dès ~60 m | Symbole en haut de la colonne (DESIGN.md d'origine) ; symbole qui rapetisse avec la distance (illisible de loin) |
+| 2026-12-10 | Départ devant le dépôt ouest, adresses tirées à plus de 100 m | La partie commence tout de suite par une livraison à faire, et jamais trop facile | Départ au centre (il faut d'abord trouver un dépôt) |
 | 2026-12-10 | Frein : vitesse qui change en ligne droite (15 m/s² au frein, 6 m/s² à la reprise) | Arrêt du danger presque immédiat (0,5 s), reprise plus douce qui ne surprend pas | Changement instantané (saut de vitesse) ; amorti exponentiel (n'arrive jamais tout à fait) |
 | 2026-12-10 | Réglages d'essai dans l'adresse (`debogage.js`) | Régler le ressenti sur téléphone sans modifier ni republier le code à chaque essai | Modifier `config.js` et republier à chaque essai (1 à 2 min d'attente, cache de 10 min) ; curseurs à l'écran (beaucoup plus de code) |
 | 2026-12-10 | La prochaine ligne de verrou du joueur s'allume en cyan (choix du développeur) | Chaque rue a deux lignes (une par sens) et on croise d'abord celle de l'autre sens : il faut savoir laquelle compte | Dents de requin tournées vers le conducteur (plus de géométrie, moins visibles de loin) ; allonger les rues |
@@ -324,7 +343,6 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | Livreur fusionné en un seul objet, enfant du scooter | Un seul dessin de plus ; il suit le scooter sans calcul | Un objet par membre (14 dessins), modèle 3D externe (aucun dans les ressources) |
 
 ## À préciser
-- Vitesse du scooter (12 m/s), rayon des virages (7 m) et réglages de la caméra : à régler en jouant sur téléphone en M2.4.
 - Vespa : 14 696 triangles, trois fois plus que le scooter ; à alléger si le téléphone ralentit avec elle.
 - Le scooter du joueur mesure 0,74 × 1,45 × 2,20 m (mesuré en M0.2, fanion compris) et regarde vers +z comme les autres. Le fanion peut être gardé (repère visuel) ou masqué (`masquer` dans `config.js`).
 - `Building 2` (palais vénitien) contient un morceau de canal et des poteaux d'amarrage (`canal`, `mooring_poles`) : à masquer ou à placer en bord d'eau.

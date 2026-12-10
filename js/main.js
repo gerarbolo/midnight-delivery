@@ -2,6 +2,7 @@
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
 // M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt ;
 // le joueur change de voie au doigt ou au clavier, et choisit ainsi où tourner.
+// M3 : dépôts, sacoche et adresses.
 // =========================================================
 
 import * as THREE from 'three';
@@ -14,6 +15,7 @@ import { creerBatiments } from './batiments.js';
 import { creerReverberes } from './reverberes.js';
 import { creerJoueur } from './joueur.js';
 import { creerCommandes } from './commandes.js';
+import { creerMissions } from './missions.js';
 import { creerCameraJoueur } from './camera.js';
 import { creerVueDessus, essayerReglages } from './debogage.js';
 
@@ -51,6 +53,20 @@ function mettreAJourInfos(renderer, maintenant, legende) {
   }
 }
 
+/** Les lignes du panneau sous les mesures : vitesse, prochain carrefour, sacoche, vue, réglages d'essai. */
+function legende(joueur, missions, vueDessus, reglagesEssayes) {
+  const kmh = Math.round(joueur.vitesse() * 3.6); // 1 m/s = 3,6 km/h
+  const symboles = missions.sacoche().map((colis, k) => (colis ? TEXTES.symboles[CONFIG.SYMBOLES.colis[k]] : null));
+  const lignes = [
+    TEXTES.infos.vitesse(kmh),
+    TEXTES.infos.sortie(joueur.sortie()),
+    TEXTES.infos.sacoche(symboles),
+    TEXTES.infos.vue(vueDessus.active()),
+  ];
+  if (reglagesEssayes.length > 0) lignes.push(TEXTES.infos.essais(reglagesEssayes));
+  return lignes.join('\n');
+}
+
 // --- Démarrage ---
 async function demarrer() {
   const reglagesEssayes = essayerReglages(); // avant tout le reste : ils changent CONFIG
@@ -66,6 +82,7 @@ async function demarrer() {
   const ville = creerVille(scene);
   const batiments = creerBatiments(scene, ville, modeles);
   creerReverberes(scene, ville);
+  const missions = creerMissions(scene, ville, batiments.placements, modeles);
   const joueur = creerJoueur(scene, ville, modeles);
   const cameraJoueur = creerCameraJoueur(camera, joueur);
   const commandes = creerCommandes(canvas);
@@ -86,14 +103,12 @@ async function demarrer() {
       if (intention === 'voieDroite') joueur.changerVoie(+1);
     }
     joueur.avancer(delta, commandes.freine());
+    missions.mettreAJour(joueur.situation(), joueur.objet.position.x, joueur.objet.position.z);
     cameraJoueur.suivre(delta); // après le scooter : la caméra le suit là où il vient d'arriver
     const cameraActive = vueDessus.active() ? vueDessus.camera : camera;
     batiments.mettreAJour(cameraActive); // une fois la caméra placée : on garde les immeubles qu'elle voit
     renderer.render(scene, cameraActive);
-    const kmh = Math.round(joueur.vitesse() * 3.6); // 1 m/s = 3,6 km/h
-    const lignes = [TEXTES.infos.vitesse(kmh), TEXTES.infos.sortie(joueur.sortie()), TEXTES.infos.vue(vueDessus.active())];
-    if (reglagesEssayes.length > 0) lignes.push(TEXTES.infos.essais(reglagesEssayes));
-    mettreAJourInfos(renderer, maintenant, lignes.join('\n'));
+    mettreAJourInfos(renderer, maintenant, legende(joueur, missions, vueDessus, reglagesEssayes));
 
     requestAnimationFrame(boucle);
   }

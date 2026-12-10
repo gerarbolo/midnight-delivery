@@ -42,7 +42,8 @@ export const CONFIG = {
   // --- Joueur (F-010 à F-018) ---
   JOUEUR: {
     vitesse: 12,            // m/s (≈ 43 km/h, provisoire)
-    depart: { i: 0, j: 4, direction: 'est' }, // carrefour de départ (colonne, ligne) et direction (provisoire : dépôts en M3)
+    depart: { i: 0, j: 4, direction: 'nord' }, // carrefour de départ (colonne, ligne) et direction :
+                            //   on démarre en passant devant le dépôt ouest, la sacoche se remplit tout de suite
     dureeChangementVoie: 0.18, // s (DESIGN.md › Animations)
     rayonVirage: 7,         // m : rayon des virages, mesuré au milieu de la route. La voie intérieure
                             //   tourne sur 3,5 m de moins, l'extérieure sur 3,5 m de plus (provisoire)
@@ -72,6 +73,28 @@ export const CONFIG = {
     dureePourboire: 20,     // s pour que le pourboire tombe à 0 (couche 2)
     frole: 10,              // points pour un « Frôlé ! » (couche 2)
     colisMax: 3,            // places dans la sacoche
+  },
+
+  // --- Dépôts et adresses (F-030 à F-033) ---
+  MISSIONS: {
+    rayonPassage: 8,        // m le long de la rue, de part et d'autre du point devant la porte : « passer devant »
+    margeCarrefour: 12,     // m : une adresse est à au moins cette distance du centre des carrefours
+    distanceMinAdresse: 100, // m à vol d'oiseau entre le scooter et une adresse tirée (pas de livraison trop facile)
+  },
+
+  // --- Colonnes de lumière au-dessus des dépôts et des adresses (F-033, DESIGN.md › Colonnes) ---
+  COLONNES: {
+    rayon: 1.2,             // m
+    hauteur: 60,            // m : dépasse les toits (17 m au plus) et le campanile (42 m)
+    hauteurSymbole: 24,     // m : le symbole flotte juste au-dessus des toits, visible dès ~60 m de distance
+    tailleSymbole: 0.07,    // part de la hauteur de l'écran : le symbole garde la même taille de loin comme de près
+    eclat: 0.55,            // de 0 à 1 : force de la lumière ajoutée à l'image
+    maxBrouillard: 0.5,     // de 0 à 1 : au loin, le brouillard n'en éteint que la moitié
+  },
+  // Symbole de chaque couleur de jeu, pour les daltoniens (DESIGN.md › Couleurs de jeu)
+  SYMBOLES: {
+    depot: 'losange',                       // ◆ cyan
+    colis: ['rond', 'triangle', 'carre'],   // ● jaune, ▲ orange, ■ vert-jaune
   },
 
   // --- Couleurs (voir Docs/DESIGN.md) ---
