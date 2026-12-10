@@ -13,19 +13,19 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Résumé
 | Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
 |---|---|---|---|---|---|---|
-| Partie et règles | 6 | 4 | 2 | 0 | 0 | 2 |
+| Partie et règles | 6 | 4 | 2 | 0 | 0 | 3 |
 | Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 6 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 5 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 4 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
-| Interface en partie | 9 | 6 | 2 | 1 | 0 | 1 |
+| Interface en partie | 9 | 6 | 2 | 1 | 0 | 5 |
 | Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
 | Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
-| Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
-| Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **27** |
+| Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 2 |
+| Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 1 |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **34** |
 
 ---
 
@@ -34,7 +34,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|
 | F-001 | La partie va de 23 h 00 à minuit en 120 secondes réelles ; le chrono tourne pendant tous les déplacements | 🔴 | ✅ | M3 | Durée dans `config.js` (`PARTIE.duree`) ; fait en M3.2 |
 | F-002 | À minuit pile, la partie s'arrête net et aucun colis n'est livré après | 🔴 | ✅ | M3 | Fait en M3.2 : message « Minuit ! » provisoire, toucher l'écran pour rejouer ; 12 coups et ville qui s'éteint en M8 (F-090, F-091) |
-| F-003 | Le joueur peut mettre en pause (bouton en haut à gauche ou Échap) ; le chrono s'arrête | 🔴 | 📝 | M5 | |
+| F-003 | Le joueur peut mettre en pause (bouton en haut à gauche ou Échap) ; le chrono s'arrête | 🔴 | ✅ | M5 | Fait en M4.1, en avance : bouton pause, Échap ou P, toucher l'écran pour reprendre ; l'écran de pause complet (F-072) reste en M5.1 |
 | F-004 | Le joueur peut recommencer depuis la pause ou le résultat ; tout est remis à zéro (positions, sacoche, chrono, score, pénalités) | 🔴 | 📝 | M5 | Test exigé par le dossier initial |
 | F-005 | Le score final donne une médaille bronze, argent ou or | 🟠 | 📝 | M5 | Paliers provisoires en M5, recalculés en M6 |
 | F-006 | La pression monte : +1 voiture à 23 h 30, trafic plus rapide à 23 h 50 | 🟠 | 📝 | M6 | |
@@ -109,14 +109,14 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Interface en partie
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-060 | En haut à gauche : l'heure (ex. 23:42) et une barre de temps restant | 🔴 | 📝 | M4 | |
-| F-061 | En haut au centre : le score et le combo | 🔴 | 📝 | M4 | Combo affiché dès M6 |
-| F-062 | Sous l'heure : les 3 cases de la sacoche, avec la couleur, le symbole et le pourboire de chaque colis | 🔴 | 📝 | M4 | Pourboire affiché dès M6 |
+| F-060 | En haut à gauche : l'heure (ex. 23:42) et une barre de temps restant | 🔴 | ✅ | M4 | Fait en M4.1 : barre cyan, jaune à 23:50, rose clignotante à 23:59 |
+| F-061 | En haut au centre : le score et le combo | 🔴 | ✅ | M4 | Score fait en M4.1 ; combo affiché dès M6 |
+| F-062 | Sous l'heure : les 3 cases de la sacoche, avec la couleur, le symbole et le pourboire de chaque colis | 🔴 | ✅ | M4 | Cases faites en M4.1 ; pourboire affiché dès M6 |
 | F-063 | En haut à droite : une mini-carte (rues, dépôts, adresses, scooter) | 🔴 | 📝 | M4 | |
 | F-064 | Une flèche au-dessus du scooter indique la direction à prendre | 🔴 | 📝 | M4 | Chemin le plus court dans le graphe des rues |
 | F-065 | Un choc affiche « -5 s » en rose | 🔴 | ✅ | M3 | Fait en M3.4, sous l'heure |
 | F-066 | À l'approche d'un carrefour, trois flèches en bas au centre montrent où mène chaque voie ; celle conseillée est en jaune | 🟠 | 📝 | M4 | |
-| F-067 | En bas à droite : bouton frein, puis bouton turbo avec sa jauge | 🟠 | 📝 | M4 | Turbo ajouté en M7 |
+| F-067 | En bas à droite : bouton frein, puis bouton turbo avec sa jauge | 🟠 | ✅ | M4 | Frein fait en M4.1 (64 px) ; turbo ajouté en M7 |
 | F-068 | Les points gagnés apparaissent brièvement à l'écran (+100, Frôlé ! +10, x2) | 🟡 | 📝 | M6 | |
 
 ## Écrans
@@ -152,7 +152,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|
 | F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | ✅ | M0 | https://gerarbolo.github.io/midnight-delivery/ (vérifié le 9 déc.) |
 | F-101 | Le jeu reste fluide sur un téléphone de milieu de gamme (viser 60 images/s, jamais sous 30) | 🔴 | 🚧 | M1 | Vérifié à chaque milestone. Fin de M1 : Android 60, iPhone 30 images/s (ville seule) |
-| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | 🚧 | M2 | Changer de voie (M2.2) et frein (M2.4) : faits. Pause : M5 |
+| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | ✅ | M2 | Changer de voie (M2.2), frein (M2.4), pause Échap ou P (M4.1) |
 | F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 📝 | M5 | |
 | F-104 | L'interface évite l'encoche et les bords arrondis de l'écran | 🟠 | 📝 | M5 | |
 | F-105 | Une fois installé, le jeu fonctionne sans connexion | 🟡 | 📝 | M8 | |
@@ -163,8 +163,8 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Accessibilité et réglages
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-110 | Chaque colis a un symbole (● ▲ ■) en plus de sa couleur, sur la sacoche, la mini-carte et les colonnes de lumière | 🟠 | 📝 | M4 | Aide aux daltoniens, décidée le 9 déc. |
-| F-111 | Les boutons tactiles font au moins 48 px et les textes restent lisibles en plein jeu | 🟠 | 📝 | M4 | |
+| F-110 | Chaque colis a un symbole (● ▲ ■) en plus de sa couleur, sur la sacoche, la mini-carte et les colonnes de lumière | 🟠 | 🚧 | M4 | Aide aux daltoniens, décidée le 9 déc. Colonnes (M3.1) et sacoche (M4.1) : faites ; mini-carte : M4.3 |
+| F-111 | Les boutons tactiles font au moins 48 px et les textes restent lisibles en plein jeu | 🟠 | ✅ | M4 | Fait en M4.1 : pause 48 px, frein 64 px ; textes du HUD de 13 px au moins, avec une ombre |
 | F-112 | Les réglages (son, vibrations) sont mémorisés sur le téléphone | 🟡 | 📝 | M8 | |
 | F-113 | Des bulles d'aide guident la toute première partie (glisser, verrou, sacoche) | ⚪ | 📝 | — | Non retenu le 9 déc. ; les règles en 3 lignes suffisent pour l'instant |
 

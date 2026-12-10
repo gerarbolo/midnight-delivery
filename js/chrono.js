@@ -12,7 +12,7 @@ import { CONFIG } from './config.js';
 /**
  * Crée le chrono, plein au départ.
  * @returns {{ avancer: (delta: number) => void, retirer: (secondes: number) => void,
- *             finie: () => boolean, heure: () => number }}
+ *             finie: () => boolean, partRestante: () => number, heure: () => number }}
  */
 export function creerChrono() {
   const P = CONFIG.PARTIE;
@@ -28,6 +28,8 @@ export function creerChrono() {
       reste = Math.max(0, reste - secondes);
     },
     finie: () => reste === 0,
+    /** La part du temps qui reste, de 1 (23:00) à 0 (minuit) : la longueur de la barre de temps. */
+    partRestante: () => reste / P.duree,
     /** L'heure du jeu en minutes depuis 0:00, sans les secondes (23 h 42 → 1422). */
     heure() {
       const ecoule = 1 - reste / P.duree; // de 0 (23:00) à 1 (minuit)

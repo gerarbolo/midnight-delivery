@@ -12,6 +12,9 @@
   --colis-1: #FCD27B;  /* jaune ● */
   --colis-2: #FFA552;  /* orange ▲ */
   --colis-3: #C6E95B;  /* vert-jaune ■ */
+  --asphalte: #263449; /* panneaux et bouton frein */
+  --feu-arriere: #E2384D; /* bouton frein tenu */
+  --panneau: rgba(17, 24, 39, 0.75); /* fond des cases et boutons : la nuit, un peu transparente */
 }
 
 /* La page ne doit jamais défiler ni rebondir : le jeu occupe tout l'écran. */
@@ -41,58 +44,154 @@ body {
   height: 100dvh;
 }
 
-/* Panneau provisoire en haut à gauche : version, images par seconde, vue affichée. */
+/* Panneau provisoire en haut à droite, en petit (la place de la future mini-carte, M4.3) :
+   version, images par seconde, vue affichée. En bas, il cachait le scooter sur un téléphone. */
 #infos {
   position: fixed;
   top: calc(8px + env(safe-area-inset-top));
-  left: calc(8px + env(safe-area-inset-left));
+  right: calc(8px + env(safe-area-inset-right));
   padding: 4px 8px;
   border-radius: 6px;
   background: rgba(17, 24, 39, 0.7);
   color: var(--texte-2);
-  font-size: 13px;
+  font-size: 11px;
+  text-align: right;
+  max-width: 32vw; /* les longues lignes passent à la ligne au lieu d'atteindre le score */
   font-variant-numeric: tabular-nums;
   white-space: pre-line; /* le panneau a deux lignes, séparées par \n */
   pointer-events: none;
 }
 
-/* Affichage provisoire en haut à droite (M3.2) : heure, score, sacoche. */
+/* =========================================================
+   HUD (M4.1) — disposition de Docs/Design/maquette-hud.svg (paysage 844 × 390).
+   Marges : 12 px plus les zones sûres de l'écran (encoche, bords arrondis).
+   ========================================================= */
 #hud {
   position: fixed;
-  top: calc(8px + env(safe-area-inset-top));
-  right: calc(12px + env(safe-area-inset-right));
-  display: flex;
-  gap: 16px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: rgba(17, 24, 39, 0.7);
-  font-size: 22px;
+  inset: 0;
   font-weight: 900;
-  font-variant-numeric: tabular-nums; /* les chiffres ne tremblent pas en changeant */
-  pointer-events: none;               /* le doigt passe au travers, vers le jeu */
+  font-variant-numeric: tabular-nums;     /* les chiffres ne tremblent pas en changeant */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); /* lisible même devant une vitrine allumée */
+  pointer-events: none;                   /* le doigt passe au travers, vers le jeu… */
 }
-#hud-heure { color: var(--joueur); }
+#hud button {
+  pointer-events: auto;                   /* …sauf sur les boutons */
+  border: none;
+  color: var(--texte);
+  font: inherit;
+  -webkit-tap-highlight-color: transparent; /* pas de rectangle gris au toucher (Android) */
+}
 
-/* « -5 s » : invisible au repos ; interface.js le fait apparaître, monter et s'effacer. */
-#annonce-choc {
-  position: fixed;
-  top: calc(52px + env(safe-area-inset-top));
+/* --- En haut à gauche : pause, heure, barre de temps, sacoche --- */
+#hud-gauche {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#hud-temps { display: flex; align-items: center; gap: 12px; }
+
+/* Bouton pause : deux barres dessinées en CSS (::before et ::after), 48 px (F-111). */
+#bouton-pause {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--panneau);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#bouton-pause::before,
+#bouton-pause::after {
+  content: '';
+  width: 6px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--texte);
+}
+
+#hud-heure { font-size: 32px; line-height: 1; color: var(--joueur); }
+#barre-temps {
+  width: 140px;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--asphalte);
+  overflow: hidden;
+}
+/* Sa longueur est réglée par interface.js (transform: scaleX), à partir de la gauche. */
+#barre-temps-reste { height: 100%; background: var(--joueur); transform-origin: left; }
+#barre-temps.bientot #barre-temps-reste { background: var(--colis-1); }      /* jaune après 23:50 */
+#barre-temps.derniere #barre-temps-reste {                                   /* rose à 23:59 */
+  background: var(--danger);
+  animation: clignoter 0.5s steps(2) infinite;
+}
+@keyframes clignoter { to { opacity: 0.2; } }
+
+/* Sacoche : 3 cases de 48 px. Vide : contour pointillé gris, symbole invisible.
+   Chargée (classe « chargee ») : contour et symbole de la couleur du colis. */
+#hud-sacoche { display: flex; gap: 8px; }
+.case {
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  border: 2px dashed var(--texte-2);
+  background: var(--panneau);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  color: transparent;
+  text-shadow: none;
+}
+.case.chargee { border: 3px solid var(--couleur); color: var(--couleur); }
+
+/* --- En haut au centre : le score --- */
+#hud-score {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#hud-score-titre { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--texte-2); }
+#hud-score-valeur { font-size: 28px; line-height: 1.1; color: var(--texte); }
+
+/* --- En bas à droite : le frein, 64 px, rouge quand il est tenu --- */
+#bouton-frein {
+  position: absolute;
   right: calc(24px + env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(38, 52, 73, 0.9);
+  font-size: 13px;
+  touch-action: none; /* le doigt peut rester posé sans que le navigateur s'en serve */
+}
+#bouton-frein.tenu { background: var(--feu-arriere); transform: scale(0.95); }
+
+/* « -5 s » : invisible au repos ; interface.js le fait apparaître, monter et s'effacer.
+   À droite du scooter, là où regarde le joueur (maquette), sans cacher la route. */
+#annonce-choc {
+  position: absolute;
+  left: 64%;
+  top: 66%;
   margin: 0;
   font-size: 28px;
-  font-weight: 900;
   font-style: italic;
   color: var(--danger);
   opacity: 0;
-  pointer-events: none;
 }
-#hud-sacoche { display: flex; gap: 6px; }
-.colis-1 { color: var(--colis-1); }
-.colis-2 { color: var(--colis-2); }
-.colis-3 { color: var(--colis-3); }
 
-/* Message de fin, à minuit : par-dessus tout l'écran. */
-#fin {
+/* Voiles par-dessus tout l'écran : pause et message de fin, à minuit. */
+.voile {
   position: fixed;
   inset: 0;
   display: flex;
@@ -102,10 +201,12 @@ body {
   background: rgba(17, 24, 39, 0.8);
   text-align: center;
 }
-#fin[hidden] { display: none; } /* sinon « display: flex » l'emporterait sur l'attribut hidden */
+.voile[hidden] { display: none; } /* sinon « display: flex » l'emporterait sur l'attribut hidden */
+#pause-titre,
 #fin-titre { margin: 0; font-size: 48px; font-weight: 900; color: var(--joueur); }
 #fin-bilan { margin: 12px 0; font-size: 24px; font-variant-numeric: tabular-nums; }
-#fin-rejouer { margin: 0; font-size: 16px; color: var(--texte-2); }
+#pause-reprendre,
+#fin-rejouer { margin: 12px 0 0; font-size: 16px; color: var(--texte-2); }
 
 /* Zone d'erreurs : visible seulement s'il y a une erreur. */
 #erreurs {

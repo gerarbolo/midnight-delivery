@@ -137,13 +137,18 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 ### Boutons tactiles
 - Turbo : rond, 72 px, avec jauge circulaire cyan autour ; grisé tant que la jauge est vide.
 - Frein : rond, 64 px, `--asphalte` ; s'éclaire en `--feu-arriere` quand il est maintenu.
-- Pause : 44 × 44 px, en haut à gauche.
+- Pause : 48 × 48 px, en haut à gauche (48 px au moins, F-111).
 - Boutons d'écran (Jouer, Reprendre, Rejouer) : pilule pleine cyan, texte `--nuit` en Lato Heavy, 56 px de haut minimum.
 - États : normal, appuyé (plus sombre et réduit à 95 %), désactivé (opacité 40 %).
 
-### HUD et message de fin provisoires (M3.2)
-- En attendant M4.1 : en haut à droite, sur une bande bleu nuit translucide (70 %), l'heure en cyan `--joueur`, le score en blanc (« 1 200 pts ») et les 3 cases de la sacoche (● ▲ ■ dans `--colis-1` à `--colis-3`, « – » si vide), 22 px, chiffres à chasse fixe.
-- À minuit : voile sombre sur tout l'écran, « Minuit ! » en cyan 48 px, le bilan (« 4 colis livrés · 400 points ») et « Toucher l'écran pour rejouer » en gris. Remplacé par l'écran de résultat en M5.1.
+### HUD (M4.1)
+Disposition de la maquette (`Design/maquette-hud.svg`), vérifiée en capture à 844 × 390 ; textes en Lato Heavy (police système en repli) avec une ombre portée sombre pour rester lisibles devant les vitrines.
+- **Haut gauche** : bouton pause (48 × 48 px, deux barres `--texte` sur fond nuit à 75 %), heure en `--joueur` 32 px, barre de temps de 140 × 6 px sur `--asphalte` (cyan, `--colis-1` jaune à 23:50, `--danger` rose clignotant à 23:59) ; dessous, les 3 cases de la sacoche.
+- **Cases** : 48 × 48 px, coins de 8 px, fond nuit à 75 %. Vide : contour pointillé `--texte-2`. Chargée : contour plein de 3 px et symbole (● ▲ ■, 22 px) de la couleur du colis.
+- **Haut centre** : « SCORE » (13 px, `--texte-2`, espacement 0,08 em) au-dessus du nombre (28 px, `--texte`), sans « pts ».
+- **Bas droite** : bouton FREIN rond de 64 px, `--asphalte` ; `--feu-arriere` et réduit à 95 % quand il est tenu.
+- **Haut droite** : réservé à la mini-carte (M4.3). En attendant, le panneau de mesures provisoire, en 11 px.
+- **Pause** (provisoire) : voile sombre, « Pause » en cyan 48 px, « Toucher l'écran pour reprendre ». **Minuit** (provisoire) : même voile, « Minuit ! », le bilan, « Toucher l'écran pour rejouer ». Vrais écrans en M5.1.
 
 ### Écrans
 | Écran | Contenu |
@@ -196,7 +201,7 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - Elles ne penchent pas dans les virages. Elles freinent derrière une voiture, derrière le scooter ou devant un carrefour occupé, et repartent en douceur.
 
 ### Chocs (provisoire, M3.4)
-- « -5 s » en Lato Heavy italique 28 px, `--danger` (rose), juste sous l'heure en haut à droite : il apparaît, monte de 24 px et s'efface en 0,8 s.
+- « -5 s » en Lato Heavy italique 28 px, `--danger` (rose), à droite du scooter (comme sur la maquette, depuis M4.1) : il apparaît, monte de 24 px et s'efface en 0,8 s.
 - Le scooter clignote 1,5 s à 8 Hz (visible, caché…) : on voit qu'un nouveau choc ne compterait pas. Il passe au travers de l'obstacle, sans rebond.
 
 ### Plots de chantier

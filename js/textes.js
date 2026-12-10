@@ -17,7 +17,7 @@ export const TEXTES = {
     ligne: (revision, ips, dessins, triangles) =>
       `Three.js r${revision} · ${ips} images/s · ${dessins} dessins · ${triangles} triangles`,
     vue: (dessus) => `Vue : ${dessus ? 'dessus' : 'joueur'} (touche V pour changer)`,
-    vitesse: (kmh) => `${kmh} km/h · frein : flèche bas, S, ou un doigt sur la moitié droite`,
+    vitesse: (kmh) => `${kmh} km/h · frein : flèche bas, S, ou le bouton FREIN · pause : Échap ou P`,
     essais: (liste) => `Réglages d'essai : ${liste.join(', ')}`,
     // La sortie fixée à la ligne de verrou (null : la ligne cyan n'est pas encore passée)
     sortie: (sorte) => `Prochain carrefour : ${{
@@ -28,7 +28,7 @@ export const TEXTES = {
     }[sorte] ?? 'choisir sa voie avant la ligne cyan'}`,
   },
 
-  // Affichage provisoire en haut à droite (M3.2, remplacé par le vrai HUD en M4.1)
+  // Le HUD, par-dessus la 3D (M4.1)
   hud: {
     // minutes depuis 0:00 → « 23:42 » ; minuit (24 h) s'écrit « 00:00 »
     heure: (minutes) => {
@@ -36,9 +36,17 @@ export const TEXTES = {
       const m = minutes % 60;
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     },
-    score: (points) => `${points.toLocaleString('fr-FR')} pts`,
-    caseVide: '–',
+    titreScore: 'SCORE',
+    score: (points) => points.toLocaleString('fr-FR'), // 1240 → « 1 240 »
     choc: (secondes) => `-${secondes} s`, // après un choc (F-065)
+    frein: 'FREIN',
+    pause: 'Pause', // lu par les lecteurs d'écran : le bouton ne montre que deux barres
+  },
+
+  // La pause (provisoire : le vrai écran de pause, avec Recommencer, arrive en M5.1)
+  pause: {
+    titre: 'Pause',
+    reprendre: 'Toucher l\'écran pour reprendre',
   },
 
   // Message de fin, à minuit (provisoire : écran de résultat en M5.1)

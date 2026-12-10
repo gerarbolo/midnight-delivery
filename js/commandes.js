@@ -2,13 +2,13 @@
 // commandes.js — traduit le doigt et le clavier en « intentions » (F-011, F-012).
 //
 // Le reste du jeu ne sait pas si le joueur a glissé le pouce ou appuyé sur
-// une touche : il reçoit seulement des intentions ('voieGauche', 'voieDroite'),
+// une touche : il reçoit seulement des intentions ('voieGauche', 'voieDroite', 'pause'),
 // et sait si le frein est tenu.
 //   - Téléphone : glisser le pouce vers la gauche ou la droite sur la MOITIÉ GAUCHE
 //     de l'écran. Un glissement = une voie : il faut lever le doigt pour changer encore.
-//     PROVISOIRE (jusqu'au bouton de M4) : un doigt posé sur la MOITIÉ DROITE freine.
+//     Bouton FREIN (en bas à droite) tenu : frein. Bouton pause, ou toucher le voile de pause.
 //   - Ordinateur : flèches gauche / droite, ou Q / D. Garder la touche enfoncée
-//     ne change qu'une fois de voie. Flèche bas ou S, tenue : frein.
+//     ne change qu'une fois de voie. Flèche bas ou S, tenue : frein. Échap ou P : pause.
 // =========================================================
 
 import { CONFIG } from './config.js';
@@ -24,22 +24,26 @@ const TOUCHES = {
 // En minuscules : on compare e.key.toLowerCase(), pour que « s » enfoncé puis « S » relâché
 // (Maj appuyée entre-temps) soient bien la même touche.
 const TOUCHES_FREIN = ['arrowdown', 's'];
+const TOUCHES_PAUSE = ['escape', 'p'];
 
 /**
  * Commence à écouter le doigt et le clavier.
  * @param {HTMLElement} zone  l'élément qu'on touche pour jouer (le canvas)
+ * @param {{ frein: HTMLElement, pause: HTMLElement, voilePause: HTMLElement }} boutons
+ *   le bouton frein, le bouton pause, et le voile de pause (le toucher fait reprendre)
  * @returns {{ prendre: () => string[], freine: () => boolean }}  prendre() rend les intentions
  *   arrivées depuis l'image précédente, dans l'ordre, puis vide la liste ; freine() dit si
  *   le frein est tenu en ce moment.
  */
-export function creerCommandes(zone) {
+export function creerCommandes(zone, boutons) {
   // Ce que notent les écouteurs, et que le jeu vient lire à chaque image.
   const notes = {
     intentions: [],         // 'voieGauche' ou 'voieDroite', dans l'ordre d'arrivée
-    doigtsFrein: new Set(), // pointerId des doigts posés sur la moitié droite
+    doigtsFrein: new Set(), // pointerId des doigts posés sur le bouton frein
     touchesFrein: new Set(), // touches de frein enfoncées
   };
   ecouterDoigts(zone, notes);
+  ecouterBoutons(boutons, notes);
   ecouterClavier(notes);
   bloquerGestesDeLaPage();
 
@@ -54,17 +58,14 @@ export function creerCommandes(zone) {
 }
 
 /**
- * Le doigt : glissement sur la moitié gauche, frein sur la moitié droite.
+ * Le doigt sur le jeu : glissement sur la moitié gauche (la moitié droite ne fait rien).
  * Chaque doigt a son numéro (pointerId) : on peut freiner d'une main et changer de voie de l'autre.
  */
 function ecouterDoigts(zone, notes) {
   const doigts = new Map(); // doigts posés sur la moitié gauche : pointerId → { x, y, aServi }
 
   zone.addEventListener('pointerdown', (e) => {
-    if (e.clientX > window.innerWidth / 2) {
-      notes.doigtsFrein.add(e.pointerId); // moitié droite : frein, tant que le doigt reste posé
-      return;
-    }
+    if (e.clientX > window.innerWidth / 2) return;
     doigts.set(e.pointerId, { x: e.clientX, y: e.clientY, aServi: false });
   });
 
@@ -88,13 +89,28 @@ function ecouterDoigts(zone, notes) {
   window.addEventListener('pointercancel', leverDoigt);
 }
 
-/** Le clavier : flèches et Q / D pour changer de voie, flèche bas ou S tenue pour freiner. */
+/**
+ * Les boutons du HUD. Le frein agit dès que le doigt se pose (pointerdown) et tant qu'il reste
+ * posé, même s'il glisse hors du bouton : on le lâche en levant le doigt (écouté dans ecouterDoigts).
+ */
+function ecouterBoutons({ frein, pause, voilePause }, notes) {
+  frein.addEventListener('pointerdown', (e) => notes.doigtsFrein.add(e.pointerId));
+  // « click » : au doigt comme à la souris, et seulement si le doigt est levé sur le bouton.
+  pause.addEventListener('click', () => notes.intentions.push('pause'));
+  voilePause.addEventListener('click', () => notes.intentions.push('pause'));
+}
+
+/** Le clavier : flèches et Q / D pour changer de voie, flèche bas ou S tenue pour freiner, Échap ou P : pause. */
 function ecouterClavier(notes) {
   window.addEventListener('keydown', (e) => {
     const nom = e.key.toLowerCase();
     if (TOUCHES_FREIN.includes(nom)) {
       e.preventDefault();
       notes.touchesFrein.add(nom);
+      return;
+    }
+    if (TOUCHES_PAUSE.includes(nom)) {
+      if (!e.repeat) notes.intentions.push('pause');
       return;
     }
     const intention = TOUCHES[e.key];

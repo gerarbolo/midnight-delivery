@@ -29,20 +29,50 @@
   <!-- La scène 3D est dessinée dans ce canvas, qui remplit tout l'écran. -->
   <canvas id="jeu"></canvas>
 
-  <!-- Panneau de contrôle provisoire : version, images/s, dessins, triangles, vue affichée (à masquer pour le rendu, M5). -->
+  <!-- Panneau de contrôle provisoire, en haut à droite : version, images/s, dessins, triangles, vue (à masquer pour le rendu, M5). -->
   <div id="infos">Chargement…</div>
 
-  <!-- Affichage provisoire (M3.2) : heure, score, sacoche. Remplacé par le vrai HUD en M4.1. -->
+  <!--
+    Le HUD (F-060 à F-062, F-067), par-dessus la 3D, selon Docs/Design/maquette-hud.svg.
+    Il laisse passer le doigt vers le jeu, sauf sur ses deux boutons.
+    Les textes sont écrits par js/interface.js (tous les textes sont dans js/textes.js).
+  -->
   <div id="hud">
-    <span id="hud-heure"></span>
-    <span id="hud-score"></span>
-    <span id="hud-sacoche"><span class="colis-1"></span><span class="colis-2"></span><span class="colis-3"></span></span>
+    <!-- En haut à gauche : pause, heure et barre de temps, puis la sacoche. -->
+    <div id="hud-gauche">
+      <div id="hud-temps">
+        <button id="bouton-pause" type="button"></button>
+        <div>
+          <div id="hud-heure"></div>
+          <div id="barre-temps"><div id="barre-temps-reste"></div></div>
+        </div>
+      </div>
+      <!-- Les 3 cases ; --couleur : la couleur du colis de cette case. -->
+      <div id="hud-sacoche">
+        <div class="case" style="--couleur: var(--colis-1)"></div>
+        <div class="case" style="--couleur: var(--colis-2)"></div>
+        <div class="case" style="--couleur: var(--colis-3)"></div>
+      </div>
+    </div>
+    <!-- En haut au centre : le score (le combo s'ajoutera en M6). -->
+    <div id="hud-score">
+      <span id="hud-score-titre"></span>
+      <span id="hud-score-valeur"></span>
+    </div>
+    <!-- En bas à droite : le frein, à portée du pouce droit (le turbo s'ajoutera en M7). -->
+    <button id="bouton-frein" type="button"></button>
+    <!-- « -5 s » après un choc : il monte et s'efface. -->
+    <p id="annonce-choc"></p>
   </div>
-  <!-- « -5 s » après un choc, sous l'heure : il monte et s'efface. -->
-  <p id="annonce-choc"></p>
+
+  <!-- Pause (provisoire : le vrai écran de pause arrive en M5.1). -->
+  <div id="pause" class="voile" hidden>
+    <p id="pause-titre"></p>
+    <p id="pause-reprendre"></p>
+  </div>
 
   <!-- Message de fin, à minuit (provisoire : écran de résultat en M5.1). -->
-  <div id="fin" hidden>
+  <div id="fin" class="voile" hidden>
     <p id="fin-titre"></p>
     <p id="fin-bilan"></p>
     <p id="fin-rejouer"></p>

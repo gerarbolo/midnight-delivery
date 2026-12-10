@@ -11,7 +11,7 @@ Dernière mise à jour : 2026-12-10
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 4/4 | | ✅ |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 4/4 | | ✅ |
-| M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
+| M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 1/3 | | 🚧 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
 | M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
 | M7 | La profondeur (couche 3) | F-018, F-026, F-037, F-038, F-045, F-055 | 0/4 | | 📝 |
@@ -234,14 +234,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 **Dépend de** : M3
 **Fonctionnalités** : F-036, F-060 à F-064, F-066, F-067, F-110, F-111
 
-### M4.1 — HUD · 📝
+### M4.1 — HUD · ✅
 - **Fonctionnalités** : F-060, F-061, F-062, F-067, F-110, F-111
 - **Tâches** :
-  - [ ] HTML/CSS du HUD selon `Docs/Design/maquette-hud.svg` : heure + barre, score, 3 cases de sacoche avec symboles
-  - [ ] Boutons pause et frein tactiles (48 px minimum)
-  - [ ] Mise à jour seulement quand une valeur change
+  - [x] HTML/CSS du HUD selon `Docs/Design/maquette-hud.svg` : heure + barre, score, 3 cases de sacoche avec symboles
+  - [x] Boutons pause et frein tactiles (48 px minimum)
+  - [x] Mise à jour seulement quand une valeur change
 - **Critère de fin** : le HUD est lisible sur le téléphone en plein jeu et ne gêne pas la route.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. Disposition de la maquette, vérifiée en capture à 844 × 390 : pause (48 px), heure et barre de temps, sacoche (cases de 48 px, vides en pointillés) en haut à gauche ; score au centre ; FREIN (64 px, rouge quand il est tenu, au doigt comme au clavier) en bas à droite ; « -5 s » à droite du scooter. Barre jaune à 23:55, rose (classe vérifiée) à 23:59. Le frein provisoire de la moitié droite est retiré. Pause simple faite en avance (F-003) : bouton, Échap ou P, toucher l'écran pour reprendre ; chrono et trafic figés. Le panneau de mesures passe en haut à droite, en petit (il cachait le scooter). Commandes : 28 cas vérifiés. Page : 40 dessins, sans erreur. Mesure du développeur sur Android avec le trafic (M3.3) : **60 images/s**.
 
 ### M4.2 — Guidage · 📝
 - **Fonctionnalités** : F-064, F-066

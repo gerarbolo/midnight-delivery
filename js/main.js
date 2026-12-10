@@ -3,6 +3,7 @@
 // M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt ;
 // le joueur change de voie au doigt ou au clavier, et choisit ainsi où tourner.
 // M3 : dépôts, sacoche, livraisons, chrono de 23:00 à minuit, score, trafic, chantiers et chocs.
+// M4 : le HUD (heure, barre de temps, sacoche, score, bouton frein) et une pause simple.
 // =========================================================
 
 import * as THREE from 'three';
@@ -71,15 +72,27 @@ function legende(joueur, vueDessus, reglagesEssayes) {
 }
 
 /**
- * Une image de partie : le chrono, puis tout ce qui bouge, puis l'affichage.
+ * Une image de partie : la pause, le chrono, puis tout ce qui bouge, puis l'affichage.
+ * En pause, tout est figé, le chrono aussi (F-003).
  * À minuit pile, plus rien ne bouge et plus rien n'est livré (F-002) : le bilan s'affiche.
  */
 function jouer(delta, jeu) {
-  const { chrono, chocs, missions, hud } = jeu;
+  const { chrono, commandes, chocs, missions, hud } = jeu;
   if (chrono.finie()) return;
+  // Les intentions du joueur d'abord, pour que le scooter y réponde dès cette image.
+  // En pause, les glissements sont oubliés : ils ne doivent pas servir à la reprise.
+  const intentions = commandes.prendre();
+  if (intentions.includes('pause')) {
+    jeu.enPause = !jeu.enPause;
+    hud.montrerPause(jeu.enPause);
+  }
+  if (jeu.enPause) return;
   chrono.avancer(delta);
-  if (!chrono.finie()) bouger(delta, jeu);
-  hud.afficher(chrono.heure(), missions.score(), missions.sacoche());
+  if (!chrono.finie()) bouger(delta, jeu, intentions);
+  hud.afficher({
+    heure: chrono.heure(), partRestante: chrono.partRestante(),
+    score: missions.score(), sacoche: missions.sacoche(), freine: commandes.freine(),
+  });
   if (chrono.finie()) {
     chocs.finir(); // le scooter ne doit pas rester caché par le clignotement
     hud.montrerFin(missions.livres(), missions.score());
@@ -87,9 +100,8 @@ function jouer(delta, jeu) {
 }
 
 /** Les commandes, le scooter, le trafic, les chocs et les livraisons, dans cet ordre. */
-function bouger(delta, { chrono, commandes, joueur, trafic, chocs, missions, hud }) {
-  // Les intentions du joueur d'abord, pour que le scooter y réponde dès cette image.
-  for (const intention of commandes.prendre()) {
+function bouger(delta, { chrono, commandes, joueur, trafic, chocs, missions, hud }, intentions) {
+  for (const intention of intentions) {
     if (intention === 'voieGauche') joueur.changerVoie(-1);
     if (intention === 'voieDroite') joueur.changerVoie(+1);
   }
@@ -125,11 +137,13 @@ async function demarrer() {
   const missions = creerMissions(scene, ville, batiments.placements, modeles);
   const joueur = creerJoueur(scene, ville, modeles);
   const cameraJoueur = creerCameraJoueur(camera, joueur);
-  const commandes = creerCommandes(canvas);
+  const el = (id) => document.getElementById(id);
+  const commandes = creerCommandes(canvas, { frein: el('bouton-frein'), pause: el('bouton-pause'), voilePause: el('pause') });
   const vueDessus = creerVueDessus(scene, ville);
   const jeu = {
     chrono: creerChrono(), commandes, joueur, trafic, missions, hud: creerInterface(),
     chocs: creerChocs(joueur.objet, trafic, plots, modeles),
+    enPause: false,
   };
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---

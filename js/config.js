@@ -16,6 +16,13 @@ export const CONFIG = {
                             //   posé pour freiner ne doit pas effacer le bilan aussitôt)
   },
 
+  // --- HUD (F-060) : la barre de temps change de couleur à l'approche de minuit ---
+  HUD: {
+    alerteJaune: 10,        // minutes de jeu avant minuit : la barre passe au jaune (23:50)
+    alerteRose: 1,          // minutes de jeu avant minuit : rose et clignotante (23:59)
+    pasBarre: 0.005,        // part de la barre : on ne la redessine que tous les 0,5 % (pas à chaque image)
+  },
+
   // --- Ville (F-020, F-021) ---
   VILLE: {
     carrefours: 8,          // nombre de carrefours par côté (8 × 8 ; repli : 6 ou 4)

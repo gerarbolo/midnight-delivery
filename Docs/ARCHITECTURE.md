@@ -112,7 +112,7 @@ Correspondance précise de chaque voiture (familiale, break, 4x4, ancienne, mari
 - **Dépend de** : tous les modules
 - **Utilisé par** : `index.html`
 - **Points d'attention** : la boucle utilise le temps écoulé réel (`delta`) pour que la vitesse soit la même à 30 et à 60 images/s. `delta` est plafonné (ex. 0,1 s) pour éviter un saut après une pause du téléphone.
-- **Une image de partie** (`jouer(delta, jeu)`) : si minuit est passé, rien ne bouge plus ; sinon le chrono avance, puis, s'il reste du temps, `bouger()` : les commandes, le scooter, le trafic, les chocs (un choc retire `CHOCS.penalite` au chrono et affiche « -5 s ») et, si le choc n'a pas fini la partie, les livraisons. Enfin l'interface affiche heure, score et sacoche, et le message de fin si minuit vient de sonner (le scooter est alors rendu visible, `chocs.finir()`). `jeu` regroupe `chrono`, `commandes`, `joueur`, `trafic`, `chocs`, `missions` et `hud`.
+- **Une image de partie** (`jouer(delta, jeu)`) : si minuit est passé, rien ne bouge plus ; les intentions sont lues, et `pause` bascule `jeu.enPause` (en pause, rien d'autre : chrono et trafic figés, glissements oubliés) ; sinon le chrono avance, puis, s'il reste du temps, `bouger()` : les commandes, le scooter, le trafic, les chocs (un choc retire `CHOCS.penalite` au chrono et affiche « -5 s ») et, si le choc n'a pas fini la partie, les livraisons. Enfin l'interface affiche heure, score et sacoche, et le message de fin si minuit vient de sonner (le scooter est alors rendu visible, `chocs.finir()`). `jeu` regroupe `chrono`, `commandes`, `joueur`, `trafic`, `chocs`, `missions` et `hud`.
 - **Aujourd'hui** (M3.2) : seul l'état Partie existe ; à minuit, le message de fin s'affiche et toucher l'écran recharge la page. Les autres états arrivent en M5.
 
 États du jeu :
@@ -225,9 +225,10 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Dépend de** : `config.js` (`CAMERA`)
 
 ### commandes.js — entrées
-- **Rôle** : traduit le toucher et le clavier en **intentions** : `voieGauche`, `voieDroite` (M2.2) ; plus tard `turbo`, `pause`. Le frein n'est pas une intention ponctuelle mais un **état tenu** (M2.4). Le reste du jeu ne lit que cela.
-- **Fonction** : `creerCommandes(zone)` (la zone est le canvas) renvoie `prendre()`, qui rend les intentions arrivées depuis l'image précédente, dans l'ordre, puis vide la liste, et `freine()`, vrai tant qu'une touche de frein ou un doigt de frein est tenu. `main.js` les lit au début de chaque image. Les écouteurs sont rangés en deux fonctions, `ecouterDoigts` et `ecouterClavier`, qui notent dans un même objet `notes`.
-- **Frein** (M2.4) : flèche bas ou S (comparées en minuscules : « s » enfoncé puis « S » relâché avec Maj est la même touche) ; touches oubliées si la fenêtre perd la main (`blur`). PROVISOIRE jusqu'au bouton de M4 : un doigt posé n'importe où sur la **moitié droite** freine tant qu'il reste posé.
+- **Rôle** : traduit le toucher et le clavier en **intentions** : `voieGauche`, `voieDroite` (M2.2), `pause` (M4.1) ; plus tard `turbo`. Le frein n'est pas une intention ponctuelle mais un **état tenu** (M2.4). Le reste du jeu ne lit que cela.
+- **Fonction** : `creerCommandes(zone, { frein, pause, voilePause })` (la zone est le canvas ; puis le bouton FREIN, le bouton pause et le voile de pause) renvoie `prendre()`, qui rend les intentions arrivées depuis l'image précédente, dans l'ordre, puis vide la liste, et `freine()`, vrai tant qu'une touche de frein ou un doigt de frein est tenu. `main.js` les lit au début de chaque image. Les écouteurs sont rangés en trois fonctions, `ecouterDoigts`, `ecouterBoutons` et `ecouterClavier`, qui notent dans un même objet `notes`.
+- **Frein** (M2.4) : flèche bas ou S (comparées en minuscules : « s » enfoncé puis « S » relâché avec Maj est la même touche) ; touches oubliées si la fenêtre perd la main (`blur`). Au doigt (M4.1) : le **bouton FREIN** freine dès que le doigt s'y pose et tant qu'il reste posé, même s'il glisse hors du bouton. La moitié droite du jeu ne fait plus rien.
+- **Pause** (M4.1) : bouton pause, toucher le voile de pause (événement `click`), Échap ou P (une seule fois si la touche reste enfoncée).
 - **Glissement** : un doigt posé sur la **moitié gauche** est suivi (par son `pointerId`, ce qui permet un 2e doigt sur les boutons de droite). Dès qu'il s'est déplacé de `COMMANDES.seuilGlissement` (30 px) sur le côté, et plus de côté que vers le haut ou le bas, l'intention part, sans attendre que le doigt se lève. Ensuite ce doigt ne compte plus : **un glissement = une voie**, il faut le lever pour changer encore. Événements « pointer » : la souris marche aussi, pour tester.
 - **Clavier** : flèches gauche / droite, Q / D (`e.key`, donc la lettre écrite sur la touche, en AZERTY comme en QWERTY). Une touche gardée enfoncée ne compte qu'une fois (`e.repeat` ignoré).
 - **Points d'attention** : `touch-action: none` (CSS) et `user-scalable=no` (viewport) bloquent déjà défilement et zoom ; `commandes.js` ajoute `preventDefault()` sur `touchmove` (écouteur `{ passive: false }`) et sur `gesturestart` (pincement de Safari), piège P-04.
@@ -274,7 +275,7 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Utilisé par** : `interface.js`, `guidage.js`, `main.js` (fin de partie)
 
 ### chrono.js — temps et heure du jeu
-- **Rôle** : `creerChrono()` renvoie `avancer(delta)` (enlève le temps écoulé, jamais sous 0), `retirer(secondes)` (un choc), `finie()` (vrai à 0) et `heure()` (minutes depuis 0:00, de `PARTIE.heureDebut` 23:00 à `heureFin` 24:00, que `TEXTES.hud.heure` écrit « 00:00 »).
+- **Rôle** : `creerChrono()` renvoie `avancer(delta)` (enlève le temps écoulé, jamais sous 0), `retirer(secondes)` (un choc), `finie()`, `partRestante()` (de 1 à 0 : la barre de temps) (vrai à 0) et `heure()` (minutes depuis 0:00, de `PARTIE.heureDebut` 23:00 à `heureFin` 24:00, que `TEXTES.hud.heure` écrit « 00:00 »).
 - **Points d'attention** : le chrono compte le temps **restant** (et non le temps écoulé), pour que les chocs de M3.4 puissent lui retirer 5 s. Petite marge avant l'arrondi de l'heure (K-004).
 - **Dépend de** : `config.js` (`PARTIE`)
 
@@ -283,7 +284,8 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 
 ### interface.js — HUD et écrans
 - **Rôle** : met à jour les éléments HTML (heure, score, sacoche, boutons) et dessine la mini-carte (canvas 2D). Affiche les 5 écrans et l'écran portrait.
-- **Aujourd'hui (provisoire, M3.2)** : `creerInterface()` renvoie `afficher(heure, score, sacoche)` (texte simple en haut à droite), `annoncerChoc()` (« -5 s » en rose sous l'heure, animé avec `element.animate()`, M3.4) et `montrerFin(livres, score)` (« Minuit ! », bilan ; après `PARTIE.delaiRejouer`, 1,5 s, toucher l'écran recharge la page). Le vrai HUD arrive en M4.1, l'écran de résultat en M5.1.
+- **Aujourd'hui (M4.1)** : `creerInterface()` renvoie `afficher({ heure, partRestante, score, sacoche, freine })` (à chaque image), `annoncerChoc()` (« -5 s » en rose à droite du scooter, animé avec `element.animate()`), `montrerPause(enPause)` et `montrerFin(livres, score)` (« Minuit ! », bilan ; après `PARTIE.delaiRejouer`, 1,5 s, toucher l'écran recharge la page). Pause et fin sont provisoires : vrais écrans en M5.1. La mini-carte arrive en M4.3.
+- **HUD** : HTML dans `index.html` (`#hud`, qui laisse passer le doigt sauf sur ses boutons), style dans `css/style.css`. Les textes fixes (titres, FREIN, symboles des cases) sont écrits une seule fois au départ (`ecrireTextesFixes`). À chaque image (`mettreAJourHud`) : l'heure et le score ne sont réécrits que s'ils changent ; la barre de temps (`transform: scaleX`) que tous les `HUD.pasBarre` (0,5 %) ; ses couleurs et l'état des cases et du frein passent par des classes CSS (`bientot`, `derniere`, `chargee`, `tenu`).
 - **Points d'attention** : ne modifier le HTML que si la valeur a changé, pour ne pas ralentir le jeu.
 
 ### sauvegarde.js — mémoire du téléphone
@@ -390,6 +392,9 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | Chocs : rectangles vus de dessus comparés depuis chacun des deux (axes séparateurs) | Exact dans tous les cas, virages et voitures en biais compris, en quelques lignes ; le scooter est réduit de 15 cm pour pardonner les frôlements | Distance entre les centres (faux pour des objets longs) ; même rue et même voie seulement (rate les chocs dans les carrefours) ; moteur physique (beaucoup trop lourd) |
 | 2026-12-10 | Un choc ne compte qu'une fois par contact, puis 1,5 s d'invincibilité | Rester collé à une voiture ne coûte que 5 s ; un obstacle touché pendant l'invincibilité ne compte pas non plus quand elle finit, s'il est toujours touché | Invincibilité seule (rester collé plus de 1,5 s coûterait un 2e choc) |
 | 2026-12-10 | Pas de rebond au choc : le scooter passe au travers | Le joueur garde le contrôle et la vitesse ; la pénalité est le temps perdu | Arrêter ou repousser le scooter (frustrant, et il faudrait gérer le recul sur les rails) |
+| 2026-12-10 | Pause simple dès M4.1 (bouton, Échap ou P ; toucher pour reprendre) | Le plan demandait le bouton pause en M4.1 : un bouton sans effet serait du code mort ; figer la partie ne coûte que quelques lignes dans `main.js` | Bouton inactif jusqu'en M5.1 ; écran de pause complet tout de suite (Recommencer demande la remise à zéro de M5.1) |
+| 2026-12-10 | Frein au bouton FREIN (64 px, bas à droite) au lieu de la moitié droite de l'écran | Disposition de la maquette ; le bouton s'allume quand il est tenu, au doigt comme au clavier | Garder toute la moitié droite (plus facile à toucher, mais rien ne le montre) |
+| 2026-12-10 | Panneau de mesures en haut à droite, petit, jusqu'à la mini-carte (M4.3) | En bas à gauche, il cachait le bas du scooter sur un écran de téléphone | Le cacher (on perd les images/s pendant les essais sur téléphone) |
 | 2026-12-10 | Plots fabriqués dans le code, au milieu des rues | Aucun des 19 modèles n'est un plot ; au milieu de la rue, ils ne gênent jamais le choix de voie à la ligne de verrou | Chantiers près des carrefours (ils forceraient la sortie) |
 
 ## À préciser
@@ -399,4 +404,4 @@ Une image de jeu (environ 1/60 s) :
 - Budget visé sur téléphone : moins de ~150 dessins et ~300 000 triangles par image (à confirmer par mesure en M1).
 - Copie de Lato en local (`assets/polices/`) ou police système en repli.
 - **Pub très fréquent** : le pub (`immeuble5`, le plus étroit) sert souvent à combler la fin des rangées : 112 pubs sur 462 bâtiments. À équilibrer si la ville paraît répétitive (poids par immeuble dans `config.js`).
-- **iPhone à 30 images/s** (Android à 60) au niveau de la rue, mesuré le 10 déc. (avant le scooter) : pile au seuil. Vérifier d'abord que le mode « Économie d'énergie » de l'iPhone est coupé (il bloque Safari à 30 images/s). Si le scooter et le trafic le font passer sous 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.
+- **iPhone à 30 images/s** (Android à 60) au niveau de la rue, mesuré le 10 déc. (avant le scooter) : pile au seuil. Android toujours à **60 images/s** avec le scooter, le trafic et les chocs (mesuré le 10 déc. après M3.4) ; iPhone à remesurer. Vérifier d'abord que le mode « Économie d'énergie » de l'iPhone est coupé (il bloque Safari à 30 images/s). Si le scooter et le trafic le font passer sous 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.
