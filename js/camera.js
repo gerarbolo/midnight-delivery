@@ -58,10 +58,11 @@ export function creerCameraJoueur(camera, joueur) {
 /**
  * Part du retard rattrapée pendant une image, pour un temps de réaction donné.
  * Avec cette formule, la caméra rattrape à la même vitesse à 30 ou à 60 images/s.
+ * Sert aussi à la flèche de guidage (guidage.js).
  * @param {number} delta  durée de l'image en s
  * @param {number} reaction  temps de réaction en s (95 % du retard rattrapé en 3 fois ce temps)
  * @returns {number}  de 0 (rien) à 1 (tout)
  */
-function rattrapage(delta, reaction) {
+export function rattrapage(delta, reaction) {
   return 1 - Math.exp(-delta / reaction);
 }

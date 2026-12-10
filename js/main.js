@@ -3,7 +3,7 @@
 // M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt ;
 // le joueur change de voie au doigt ou au clavier, et choisit ainsi où tourner.
 // M3 : dépôts, sacoche, livraisons, chrono de 23:00 à minuit, score, trafic, chantiers et chocs.
-// M4 : le HUD (heure, barre de temps, sacoche, score, bouton frein) et une pause simple.
+// M4 : le HUD (heure, barre de temps, sacoche, score, bouton frein), une pause simple et le guidage.
 // =========================================================
 
 import * as THREE from 'three';
@@ -18,6 +18,7 @@ import { creerJoueur } from './joueur.js';
 import { creerTrafic } from './trafic.js';
 import { creerPlots } from './plots.js';
 import { creerChocs } from './chocs.js';
+import { creerGuidage } from './guidage.js';
 import { creerCommandes } from './commandes.js';
 import { creerMissions } from './missions.js';
 import { creerChrono } from './chrono.js';
@@ -91,7 +92,7 @@ function jouer(delta, jeu) {
   if (!chrono.finie()) bouger(delta, jeu, intentions);
   hud.afficher({
     heure: chrono.heure(), partRestante: chrono.partRestante(),
-    score: missions.score(), sacoche: missions.sacoche(), freine: commandes.freine(),
+    score: missions.score(), sacoche: missions.sacoche(), freine: commandes.freine(), guidage: jeu.conseil,
   });
   if (chrono.finie()) {
     chocs.finir(); // le scooter ne doit pas rester caché par le clignotement
@@ -100,7 +101,8 @@ function jouer(delta, jeu) {
 }
 
 /** Les commandes, le scooter, le trafic, les chocs et les livraisons, dans cet ordre. */
-function bouger(delta, { chrono, commandes, joueur, trafic, chocs, missions, hud }, intentions) {
+function bouger(delta, jeu, intentions) {
+  const { chrono, commandes, joueur, trafic, chocs, missions, hud } = jeu;
   for (const intention of intentions) {
     if (intention === 'voieGauche') joueur.changerVoie(-1);
     if (intention === 'voieDroite') joueur.changerVoie(+1);
@@ -115,6 +117,7 @@ function bouger(delta, { chrono, commandes, joueur, trafic, chocs, missions, hud
   if (chrono.finie()) return;
   const { x, z } = joueur.objet.position;
   missions.mettreAJour(joueur.situation(), x, z);
+  jeu.conseil = jeu.guidage.mettreAJour(delta); // après les livraisons : la sacoche est à jour
 }
 
 // --- Démarrage ---
@@ -143,7 +146,8 @@ async function demarrer() {
   const jeu = {
     chrono: creerChrono(), commandes, joueur, trafic, missions, hud: creerInterface(),
     chocs: creerChocs(joueur.objet, trafic, plots, modeles),
-    enPause: false,
+    guidage: creerGuidage(scene, ville, joueur, missions),
+    conseil: null, enPause: false, // conseil : le dernier du guidage, pour le HUD
   };
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---

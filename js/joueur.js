@@ -29,7 +29,8 @@ const VOIE_BORD = (CONFIG.VILLE.voies - 1) / 2;
  * @param {Object} modeles  ce que renvoie chargerModeles()
  * @returns {{ objet: THREE.Group, avancer: (delta: number, freine: boolean) => void,
  *             changerVoie: (sens: number) => void, sortie: () => string|null, vitesse: () => number,
- *             situation: () => ({ rue: number, position: number }|null) }}
+ *             situation: () => ({ rue: number, position: number }|null),
+ *             cap: () => ({ noeud: Object, direction: string, distance: number }|null) }}
  */
 export function creerJoueur(scene, ville, modeles) {
   const etat = etatDeDepart(ville);
@@ -75,6 +76,8 @@ export function creerJoueur(scene, ville, modeles) {
      * son carrefour de départ (rue.a), quel que soit le sens. null dans un carrefour (virage).
      */
     situation: () => situationDansLaRue(etat, ville),
+    /** Pour le guidage : le carrefour quitté, la direction prise, les m parcourus depuis ; null dans un virage. */
+    cap: () => (etat.virage ? null : { noeud: etat.noeud, direction: etat.direction, distance: etat.distance }),
   };
 }
 

@@ -19,13 +19,13 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 5 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 4 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
-| Interface en partie | 9 | 6 | 2 | 1 | 0 | 5 |
+| Interface en partie | 9 | 6 | 2 | 1 | 0 | 7 |
 | Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
 | Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 2 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 1 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **34** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **36** |
 
 ---
 
@@ -113,9 +113,9 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-061 | En haut au centre : le score et le combo | 🔴 | ✅ | M4 | Score fait en M4.1 ; combo affiché dès M6 |
 | F-062 | Sous l'heure : les 3 cases de la sacoche, avec la couleur, le symbole et le pourboire de chaque colis | 🔴 | ✅ | M4 | Cases faites en M4.1 ; pourboire affiché dès M6 |
 | F-063 | En haut à droite : une mini-carte (rues, dépôts, adresses, scooter) | 🔴 | 📝 | M4 | |
-| F-064 | Une flèche au-dessus du scooter indique la direction à prendre | 🔴 | 📝 | M4 | Chemin le plus court dans le graphe des rues |
+| F-064 | Une flèche au-dessus du scooter indique la direction à prendre | 🔴 | ✅ | M4 | Fait en M4.2 : vers l'adresse la plus proche en suivant les rues (le dépôt si la sacoche est vide) ; sa case de sacoche est agrandie |
 | F-065 | Un choc affiche « -5 s » en rose | 🔴 | ✅ | M3 | Fait en M3.4, sous l'heure |
-| F-066 | À l'approche d'un carrefour, trois flèches en bas au centre montrent où mène chaque voie ; celle conseillée est en jaune | 🟠 | 📝 | M4 | |
+| F-066 | À l'approche d'un carrefour, trois flèches en bas au centre montrent où mène chaque voie ; celle conseillée est en jaune | 🟠 | ✅ | M4 | Fait en M4.2 : chaque flèche montre la vraie sortie de sa voie (demi-tour au bord de la ville) ; visibles en ligne droite, cachées dans les virages |
 | F-067 | En bas à droite : bouton frein, puis bouton turbo avec sa jauge | 🟠 | ✅ | M4 | Frein fait en M4.1 (64 px) ; turbo ajouté en M7 |
 | F-068 | Les points gagnés apparaissent brièvement à l'écran (+100, Frôlé ! +10, x2) | 🟡 | 📝 | M6 | |
 

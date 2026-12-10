@@ -111,7 +111,7 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - Case de 48 × 48 px minimum, bord de la couleur du colis, symbole au centre, pourboire en petit dessous.
 - Case vide : contour pointillé `--texte-2`.
 - Colis fragile : petite icône de verre ; colis express : contour animé et compte à rebours.
-- États : vide, chargé, destination active (case agrandie, contour épais), livré (flash puis vide).
+- États : vide, chargé, destination active (case agrandie de 10 %, contour de 5 px : celle que vise le guidage), livré (flash puis vide).
 
 ### Mini-carte
 - Coin haut droit, environ 120 × 120 px, fond `--nuit` à 80 % d'opacité, coins arrondis 8 px.
@@ -119,12 +119,15 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - Tourne avec le scooter (le haut = devant le joueur). Toucher une adresse la choisit comme destination.
 
 ### Flèches de carrefour
-- Trois flèches (↰ ↑ ↱) en bas au centre, apparaissent à l'approche d'un carrefour, disparaissent après.
-- Flèche conseillée en jaune `--colis-1` ; les autres en `--texte-2`. Si une direction n'existe pas : flèche absente.
-- Après la ligne de verrou : la flèche choisie reste allumée, les autres s'estompent.
+- Trois flèches en bas au centre (34 px, écart 18 px, trait de 2,6 aux bouts arrondis), une par voie : chacune montre où **mène vraiment** sa voie au prochain carrefour (↰ gauche, ↑ tout droit, ↱ droite, ⤺ demi-tour). Au bord de la ville, une voie dont la direction n'existe pas montre la sortie qu'elle donne à la place (tout droit, ou demi-tour) : aucune flèche n'est jamais absente.
+- Visibles en permanence en ligne droite (avec des rues de 50 m, on approche toujours d'un carrefour), cachées dans les virages.
+- Flèche conseillée en jaune `--colis-1` ; les autres en `--texte-2`. Aucune n'est conseillée quand la destination est devant, dans la rue où l'on roule.
+- Après la ligne de verrou : la flèche de la sortie choisie reste allumée, les autres s'estompent (opacité 25 %).
+- Dessinées en SVG (`TRACES` dans `interface.js`) plutôt qu'en caractères : ↰ ↱ manquent dans certaines polices de téléphone.
 
 ### Flèche de guidage (3D)
-- Flèche cyan au-dessus et devant le scooter, orientée vers la prochaine rue à prendre.
+- Flèche plate cyan (`--joueur`) de 1,1 m, à 2,4 m du sol (au-dessus du casque) et 1,2 m devant le scooter, orientée vers la prochaine rue à prendre (vers l'avant si la destination est devant). Relevée de ~50° vers la caméra : à plat, vue de derrière, elle disparaîtrait.
+- Elle tourne en douceur (0,12 s) et est dessinée par-dessus tout : sans cela, la tête du livreur la coupait.
 
 ### Colonnes de lumière (3D)
 - Cylindre vertical semi-transparent, additif, de la couleur du colis (ou cyan pour un dépôt), haut de 60 m pour dépasser les toits et rester visible à travers le brouillard (qui ne l'éteint qu'à moitié). Rayon 1,2 m, plus vif en bas qu'en haut.

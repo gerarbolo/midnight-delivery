@@ -16,6 +16,16 @@ export const CONFIG = {
                             //   posé pour freiner ne doit pas effacer le bilan aussitôt)
   },
 
+  // --- Guidage (F-064, F-066) : la flèche au-dessus du scooter et les flèches des voies ---
+  GUIDAGE: {
+    hauteurFleche: 2.4,     // m au-dessus du sol (le casque du livreur est vers 1,6 m)
+    avanceFleche: 1.2,      // m devant le centre du scooter
+    longueurFleche: 1.1,    // m de la queue à la pointe
+    inclinaison: 0.9,       // radians (~50°) : la flèche se relève vers la caméra, sinon on la verrait par la tranche
+    amorti: 0.12,           // s : temps de réaction de la flèche quand la direction conseillée change
+    margeDestination: 5,    // m : une autre adresse ne devient la destination que si elle est plus proche d'autant
+  },
+
   // --- HUD (F-060) : la barre de temps change de couleur à l'approche de minuit ---
   HUD: {
     alerteJaune: 10,        // minutes de jeu avant minuit : la barre passe au jaune (23:50)

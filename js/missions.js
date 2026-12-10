@@ -22,7 +22,8 @@ import { creerColonne } from './colonnes.js';
  * @param {Object} modeles  ce que renvoie chargerModeles()
  * @param {() => number} [hasard]  tirage entre 0 et 1 (Math.random par défaut : d'autres adresses à chaque partie)
  * @returns {{ mettreAJour: (situation: Object|null, x: number, z: number) => void,
- *             sacoche: () => (Object|null)[], score: () => number, livres: () => number }}
+ *             sacoche: () => (Object|null)[], score: () => number, livres: () => number,
+ *             depots: () => Object[] }}
  */
 export function creerMissions(scene, ville, placements, modeles, hasard = Math.random) {
   const adresses = listerAdresses(ville, placements);
@@ -53,6 +54,8 @@ export function creerMissions(scene, ville, placements, modeles, hasard = Math.r
     sacoche: () => etat.sacoche,
     score: () => etat.score,
     livres: () => etat.livres,
+    /** Les adresses des deux dépôts (pour le guidage quand la sacoche est vide). */
+    depots: () => depots,
   };
 }
 
