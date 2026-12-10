@@ -6,7 +6,7 @@ Jeu d'arcade 3D pour téléphone, à jouer en paysage dans le navigateur. Il est
 
 ## Jouer
 - **En ligne** : https://gerarbolo.github.io/midnight-delivery/
-- **Commandes** : sur téléphone, glisser le pouce vers la gauche ou la droite sur la moitié gauche de l'écran pour changer de voie, et garder un doigt posé sur la moitié droite pour freiner ; au clavier, flèches gauche / droite ou Q / D, et flèche bas ou S pour freiner. La voie occupée en passant la ligne cyan décide du carrefour suivant : à gauche, tout droit (milieu) ou à droite. Touche V : vue de dessus (ajouter `?vue=dessus` à l'adresse pour commencer vue d'avion).
+- **Commandes** : sur téléphone, toucher une des 3 flèches en bas de l'écran pour choisir où tourner au prochain carrefour (le scooter se range tout seul dans la bonne voie), glisser le pouce vers la gauche ou la droite sur la moitié gauche de l'écran pour esquiver, et garder le doigt sur le bouton FREIN pour freiner ; au clavier, flèches gauche / droite ou Q / D, et flèche bas ou S pour freiner. La voie occupée en passant la ligne cyan décide du carrefour suivant : à gauche, tout droit (milieu) ou à droite. Touche V : vue de dessus (ajouter `?vue=dessus` à l'adresse pour commencer vue d'avion).
 - **Réglages d'essai** (développement) : ajouter à l'adresse un réglage de `js/config.js`, par exemple `?JOUEUR.vitesse=14&JOUEUR.rayonVirage=8`, pour l'essayer sans toucher au code.
 - **Sur son ordinateur** : depuis ce dossier, lancer un petit serveur local puis ouvrir http://localhost:8080 :
   ```

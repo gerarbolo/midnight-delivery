@@ -99,10 +99,11 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 │                          ⬆ (flèche 3D)             └────────┘ │
 │                         🛵                                    │
 │  ← glisser →                                                  │
-│  (moitié gauche)          ↰  ↑  ↱          [TURBO]  [FREIN]  │
+│  (moitié gauche)        [↰][↑][↱]          [TURBO]  [FREIN]  │
 └──────────────────────────────────────────────────────────────┘
 ```
-- **Moitié gauche** : zone de glissement invisible (aucun bouton).
+- **Moitié gauche** : zone de glissement invisible (aucun bouton), pour esquiver.
+- **Bas au centre** : les flèches des voies, des boutons qu'on touche pour choisir où tourner.
 - **Bas à droite** : turbo (au-dessus ou à gauche) et frein, à portée du pouce droit.
 
 ## Composants
@@ -125,10 +126,10 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - Toucher un symbole (à moins de 24 px) le choisit comme destination.
 
 ### Flèches de carrefour
-- Trois flèches en bas au centre (34 px, écart 18 px, trait de 2,6 aux bouts arrondis), une par voie : chacune montre où **mène vraiment** sa voie au prochain carrefour (↰ gauche, ↑ tout droit, ↱ droite, ⤺ demi-tour). Au bord de la ville, une voie dont la direction n'existe pas montre la sortie qu'elle donne à la place (tout droit, ou demi-tour) : aucune flèche n'est jamais absente.
+- Trois flèches en bas au centre, une par voie. Ce sont des **boutons** (F-019) : 64 × 56 px, coins arrondis de 14 px, fond `--panneau`, écart 14 px ; flèche de 34 px, trait de 2,6 aux bouts arrondis. Toucher une flèche envoie le scooter dans sa voie ; le bouton s'enfonce sous le doigt (93 %). Chacune montre où **mène vraiment** sa voie au prochain carrefour (↰ gauche, ↑ tout droit, ↱ droite, ⤺ demi-tour). Au bord de la ville, une voie dont la direction n'existe pas montre la sortie qu'elle donne à la place (tout droit, ou demi-tour) : aucune flèche n'est jamais absente.
 - Visibles en permanence en ligne droite (avec des rues de 50 m, on approche toujours d'un carrefour), cachées dans les virages.
-- Flèche conseillée en jaune `--colis-1` ; les autres en `--texte-2`. Aucune n'est conseillée quand la destination est devant, dans la rue où l'on roule.
-- Après la ligne de verrou : la flèche de la sortie choisie reste allumée, les autres s'estompent (opacité 25 %).
+- Flèche conseillée en jaune `--colis-1`, cerclée de jaune (bord de 2 px) ; les autres en `--texte-2`. La flèche de la voie visée par le scooter a un fond cyan (`--joueur` à 30 %) : on voit tout de suite que le toucher a compté. Aucune n'est conseillée quand la destination est devant, dans la rue où l'on roule.
+- Après la ligne de verrou : la flèche de la sortie choisie reste allumée, les autres s'estompent (opacité 25 %) et ne répondent plus au doigt.
 - Dessinées en SVG (`TRACES` dans `interface.js`) plutôt qu'en caractères : ↰ ↱ manquent dans certaines polices de téléphone.
 
 ### Flèche de guidage (3D)

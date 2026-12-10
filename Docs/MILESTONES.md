@@ -12,7 +12,7 @@ Dernière mise à jour : 2026-12-10
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 4/4 | | ✅ |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 4/4 | | ✅ |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 3/3 | | 🚧 |
-| M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 1/4 | 🔍 | 🚧 |
+| M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-019, F-051, F-056, F-070 à F-076, F-103, F-104 | 1/4 | 🔍 | 🚧 |
 | M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
 | M7 | La profondeur (couche 3) | F-018, F-026, F-037, F-038, F-045, F-055 | 0/4 | | 📝 |
 | M8 | La signature (couche 4) | F-053, F-054, F-080 à F-084, F-090 à F-093, F-105, F-112 | 0/5 | 🔍 | 📝 |
@@ -292,13 +292,15 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Avancement (2026-12-10)** : tout est fait et vérifié sur ordinateur ; reste l'essai d'installation sur les deux téléphones (développeur). Record : 10 cas vérifiés (`sauvegarde.js` : égaler n'est pas battre, valeur abîmée ou négative = 0, mémoire refusée en navigation privée : le jeu continue) ; un record écrit par une page est relu par le jeu après rechargement (« Record : 640 » sur l'accueil). Résultat : « Record : 720 » et « Nouveau record ! » qui bat. Crédits (choix du développeur) : auteur gerarbolo, code écrit avec l'aide de Claude, modèles « source et licence à confirmer », Three.js (MIT), Lato (OFL). Lato copiée dans le jeu (3 graisses, 635 Ko), chargée sans erreur. Manifest : 0 erreur, Chrome le juge **installable** (0 erreur d'installation), plein écran paysage ; icône 192, 512 (aussi « maskable ») et 180 (iPhone). Parcours complet accueil → Crédits → Retour → partie → … → Accueil : sans erreur. Chocs 18, commandes 28, missions 9, chrono 8, partie 12 : tout passe.
 - **Terminée le** : —
 
-### M5.3 — Tests sur téléphone · 📝
-- **Fonctionnalités** : —
+### M5.3 — Tests sur téléphone · 🚧
+- **Fonctionnalités** : F-019
 - **Tâches** :
+  - [x] Retour des premiers essais : le choix de la direction par la voie n'était pas compris → les flèches des voies se touchent (F-019)
   - [ ] Les tests du dossier initial : un colis ne rapporte qu'une fois, le chrono s'arrête en pause, les chocs sont cohérents, la fin à minuit fonctionne, le redémarrage remet tout à zéro
   - [ ] 3 parties complètes sur Android et sur iPhone, puis test du redémarrage
   - [ ] Premier équilibrage (vitesse, trafic, paliers des médailles) ; bugs notés dans KNOWLEDGES.md
 - **Critère de fin** : 3 parties de suite sans bug bloquant sur chaque téléphone.
+- **Avancement (2026-12-10)** : flèches touchables faites et vérifiées sur ordinateur. 31 cas sur `commandes.js` (dont 3 pour les flèches : chaque flèche, ordre de deux touchers, doigt qui glisse depuis une flèche sans changer de voie en plus). Robot qui touche une flèche au hasard dans chaque rue : 116 flèches touchées sur 5 parties de 2 min, la sortie prise est toujours celle de la flèche touchée (0 erreur ; seul le dernier toucher de chaque partie n'arrive pas au carrefour avant minuit), même en sautant deux voies d'un coup (22 fois). Dans Chrome : un vrai clic sur la flèche de gauche allume aussitôt cette flèche, aucune erreur. Anciens tests inchangés (partie 12, chocs 18, missions 9, chrono 8, record 10 ; guidage : 25 colis en 10 min, 0 flèche fausse sur 8 985 images).
 - **Terminée le** : —
 
 ### M5.4 — Rendu de la formation · 📝

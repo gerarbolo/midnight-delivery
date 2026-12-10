@@ -79,6 +79,7 @@ function jouer(delta, jeu) {
   hud.afficher({
     heure: chrono.heure(), partRestante: chrono.partRestante(),
     score: missions.score(), sacoche: missions.sacoche(), freine: commandes.freine(), guidage: partie.conseil,
+    voie: joueur.voie(),
   });
   miniCarte.dessiner(joueur.objet, missions.sacoche(), missions.depots(), partie.conseil.cible);
   if (finie) finirPartie(jeu);
@@ -145,7 +146,8 @@ async function demarrer() {
   jeu.ecrans.montrer('chargement');
   jeu.modeles = await chargerModeles((charges, total) => jeu.ecrans.progression(charges / total));
   jeu.monde = creerMonde(scene, jeu.modeles);
-  jeu.commandes = creerCommandes(canvas, { frein: el('bouton-frein'), pause: el('bouton-pause') });
+  jeu.commandes = creerCommandes(canvas, { frein: el('bouton-frein'), pause: el('bouton-pause'),
+    fleches: [...document.querySelectorAll('#fleches-voies button')] });
   jeu.hud = creerInterface();
   jeu.miniCarte = creerMiniCarte(el('mini-carte'), jeu.monde.ville, (adresse) => jeu.partie.guidage.choisir(adresse));
   pauseAutomatique(jeu);

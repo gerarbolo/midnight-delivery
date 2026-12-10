@@ -28,7 +28,8 @@ const VOIE_BORD = (CONFIG.VILLE.voies - 1) / 2;
  * @param {{ graphe: Object, dimensions: Object }} ville  ce que renvoie creerVille()
  * @param {Object} modeles  ce que renvoie chargerModeles()
  * @returns {{ objet: THREE.Group, avancer: (delta: number, freine: boolean) => void,
- *             changerVoie: (sens: number) => void, sortie: () => string|null, vitesse: () => number,
+ *             changerVoie: (sens: number) => void, allerVoie: (voie: number) => void, sortie: () => string|null, vitesse: () => number,
+ *             voie: () => number,
  *             situation: () => ({ rue: number, position: number }|null),
  *             cap: () => ({ noeud: Object, direction: string, distance: number }|null) }}
  */
@@ -49,7 +50,8 @@ export function creerJoueur(scene, ville, modeles) {
   return {
     objet,
     /** @param {number} sens  -1 pour la voie de gauche, +1 pour celle de droite */
-    changerVoie: (sens) => commencerGlissement(etat, sens),
+    changerVoie: (sens) => commencerGlissement(etat, etat.voie + sens),
+    allerVoie: (voie) => commencerGlissement(etat, voie), // -1, 0 ou +1, même deux voies plus loin
     /**
      * @param {number} delta  durée de l'image en s
      * @param {boolean} freine  vrai si le joueur tient le frein
@@ -71,6 +73,7 @@ export function creerJoueur(scene, ville, modeles) {
     sortie: () => etat.sortie?.sorte ?? null,
     /** La vitesse du moment, en m/s. */
     vitesse: () => etat.vitesse,
+    voie: () => etat.voie, // la voie visée (-1 gauche, 0 milieu, +1 droite), même en plein glissement
     /**
      * La rue où roule le scooter (son numéro) et sa position dans cette rue, en m depuis
      * son carrefour de départ (rue.a), quel que soit le sens. null dans un carrefour (virage).
@@ -81,10 +84,10 @@ export function creerJoueur(scene, ville, modeles) {
   };
 }
 
-/** Lance le glissement vers la voie voisine (sens -1 : gauche, +1 : droite). */
-function commencerGlissement(etat, sens) {
+/** Lance le glissement vers une voie (-1 gauche, 0 milieu, +1 droite ; au-delà, on s'arrête au bord). */
+function commencerGlissement(etat, voulue) {
   if (etat.virage?.quartsDeTour === 2) return; // pendant un demi-tour, la trajectoire est fixée
-  const nouvelle = Math.max(-VOIE_BORD, Math.min(VOIE_BORD, etat.voie + sens));
+  const nouvelle = Math.max(-VOIE_BORD, Math.min(VOIE_BORD, voulue));
   if (nouvelle === etat.voie) return; // déjà sur la voie du bord
   etat.departGlissement = etat.ecartVoies; // peut-être au milieu d'un glissement : on repart d'où l'on est
   etat.voie = nouvelle;

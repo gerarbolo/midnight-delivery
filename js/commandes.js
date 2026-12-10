@@ -2,10 +2,12 @@
 // commandes.js — traduit le doigt et le clavier en « intentions » (F-011, F-012).
 //
 // Le reste du jeu ne sait pas si le joueur a glissé le pouce ou appuyé sur
-// une touche : il reçoit seulement des intentions ('voieGauche', 'voieDroite', 'pause'),
-// et sait si le frein est tenu.
-//   - Téléphone : glisser le pouce vers la gauche ou la droite sur la MOITIÉ GAUCHE
-//     de l'écran. Un glissement = une voie : il faut lever le doigt pour changer encore.
+// une touche : il reçoit seulement des intentions ('voieGauche', 'voieDroite', 'flecheGauche'…,
+// 'pause'), et sait si le frein est tenu.
+//   - Téléphone : toucher une des 3 flèches en bas au centre : le scooter va dans cette voie,
+//     donc il prendra cette direction au carrefour. Glisser le pouce vers la gauche ou la droite
+//     sur la MOITIÉ GAUCHE de l'écran : une voie de côté, pour esquiver. Un glissement = une voie :
+//     il faut lever le doigt pour changer encore.
 //     Bouton FREIN (en bas à droite) tenu : frein. Bouton pause (en haut à gauche).
 //   - Ordinateur : flèches gauche / droite, ou Q / D. Garder la touche enfoncée
 //     ne change qu'une fois de voie. Flèche bas ou S, tenue : frein. Échap ou P : pause.
@@ -26,10 +28,15 @@ const TOUCHES = {
 const TOUCHES_FREIN = ['arrowdown', 's'];
 const TOUCHES_PAUSE = ['escape', 'p'];
 
+// Les 3 flèches des voies, de gauche à droite : l'intention de chacune et la voie où elle mène
+// (-1 gauche, 0 milieu, +1 droite). Lu aussi par partie.js.
+export const VOIES_DES_FLECHES = { flecheGauche: -1, flecheMilieu: 0, flecheDroite: +1 };
+
 /**
  * Commence à écouter le doigt et le clavier.
  * @param {HTMLElement} zone  l'élément qu'on touche pour jouer (le canvas)
- * @param {{ frein: HTMLElement, pause: HTMLElement }} boutons  le bouton frein et le bouton pause du HUD
+ * @param {{ frein: HTMLElement, pause: HTMLElement, fleches: HTMLElement[] }} boutons  le bouton frein,
+ *   le bouton pause et les 3 flèches des voies du HUD (de gauche à droite)
  *   (les boutons des écrans, Reprendre compris, sont écoutés par ecrans.js)
  * @returns {{ prendre: () => string[], freine: () => boolean }}  prendre() rend les intentions
  *   arrivées depuis l'image précédente, dans l'ordre, puis vide la liste ; freine() dit si
@@ -92,9 +99,14 @@ function ecouterDoigts(zone, notes) {
 /**
  * Les boutons du HUD. Le frein agit dès que le doigt se pose (pointerdown) et tant qu'il reste
  * posé, même s'il glisse hors du bouton : on le lâche en levant le doigt (écouté dans ecouterDoigts).
+ * Une flèche agit aussi dès que le doigt se pose : c'est plus rapide qu'un « click », qui attend
+ * le doigt levé.
  */
-function ecouterBoutons({ frein, pause }, notes) {
+function ecouterBoutons({ frein, pause, fleches }, notes) {
   frein.addEventListener('pointerdown', (e) => notes.doigtsFrein.add(e.pointerId));
+  Object.keys(VOIES_DES_FLECHES).forEach((intention, k) => {
+    fleches[k].addEventListener('pointerdown', () => notes.intentions.push(intention));
+  });
   // « click » : au doigt comme à la souris, et seulement si le doigt est levé sur le bouton.
   pause.addEventListener('click', () => notes.intentions.push('pause'));
 }

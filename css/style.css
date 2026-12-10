@@ -165,15 +165,30 @@ body {
 /* --- En bas au centre : les flèches des voies (guidage) --- */
 #fleches-voies {
   position: absolute;
-  bottom: calc(6px + env(safe-area-inset-bottom));
+  bottom: calc(10px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 18px;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); /* lisibles sur la route claire */
+  gap: 14px;
 }
 #fleches-voies[hidden] { display: none; }
-#fleches-voies svg { width: 34px; height: 34px; color: var(--texte-2); }
+/* Chaque flèche est un bouton qu'on touche (64 × 56 px : bien plus grand que le doigt). */
+#fleches-voies button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 56px;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--panneau);
+  border: 2px solid transparent;
+  color: var(--texte-2);
+  touch-action: none;
+}
+#fleches-voies button:active { transform: scale(0.93); } /* il s'enfonce sous le doigt */
+/* La voie où va le scooter : fond cyan (la couleur du joueur), pour voir que le toucher a compté. */
+#fleches-voies .actuelle { background: rgba(77, 227, 220, 0.3); } /* --joueur (cyan) à 30 % */
+#fleches-voies svg { width: 34px; height: 34px; }
 #fleches-voies path {
   fill: none;
   stroke: currentColor; /* la couleur de la flèche, donnée par « color » */
@@ -181,8 +196,11 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#fleches-voies .conseillee { color: var(--colis-1); } /* jaune : la voie qui mène à la destination */
-#fleches-voies .estompee { opacity: 0.25; }           /* après la ligne de verrou : pas la voie choisie */
+/* Jaune, cerclé de jaune : la flèche qui mène à la destination. */
+#fleches-voies .conseillee { color: var(--colis-1); border-color: var(--colis-1); }
+/* Après la ligne de verrou, la sortie est décidée : les autres flèches s'effacent et ne répondent
+   plus au doigt (il passe au travers, vers le jeu). */
+#fleches-voies .estompee { opacity: 0.25; pointer-events: none; }
 
 /* --- En haut à droite : la mini-carte (sa taille est réglée par minicarte.js, CONFIG.MINICARTE) --- */
 #mini-carte {

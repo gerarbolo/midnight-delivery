@@ -15,7 +15,7 @@ export const TEXTES = {
     titre: ['Midnight', 'Delivery'],
     accroche: 'La ville dort. Les colis n\'attendent pas.',
     regles: [
-      'Glisse le pouce (ou ← →) pour changer de voie : ta voie choisit où tu tournes.',
+      'Touche une flèche en bas pour choisir où tourner. Glisse le pouce (ou ← →) pour esquiver.',
       'Passe devant le dépôt ◆ pour charger 3 colis, puis devant leurs adresses ● ▲ ■.',
       'Livre un maximum de colis avant minuit. Chaque choc coûte 5 secondes.',
     ],

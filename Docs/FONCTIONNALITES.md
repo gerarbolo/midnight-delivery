@@ -14,7 +14,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
 |---|---|---|---|---|---|---|
 | Partie et règles | 6 | 4 | 2 | 0 | 0 | 5 |
-| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
+| Conduite et contrôles | 10 | 8 | 1 | 1 | 0 | 8 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 6 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 6 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 4 |
@@ -25,7 +25,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 3 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 2 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **50** |
+| **Total** | **83** | **40** | **20** | **19** | **4** | **51** |
 
 ---
 
@@ -50,6 +50,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | ✅ | M2 | M2.3 : demi-cercle au centre du carrefour, quand ni la rue choisie ni la rue tout droit n'existent |
 | F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | ✅ | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg`. `camera.js` (M2.1) : basse, angle amorti en 0,4 s ; virages en arc depuis M2.3. Réglages validés sur téléphone (M2.4) |
 | F-017 | Le joueur freine en maintenant le bouton de droite (flèche bas ou S) | 🟠 | 🚧 | M2 | M2.4 : clavier fait ; sur téléphone, zone provisoire (un doigt posé sur la moitié droite) en attendant le bouton tactile de M4 |
+| F-019 | Le joueur touche une des 3 flèches en bas de l'écran pour choisir où tourner : le scooter va tout seul dans la voie de cette flèche | 🔴 | ✅ | M5 | Ajoutée le 10 déc. après les premiers essais : « on ne comprend pas trop comment ça marche ». Agit dès que le doigt se pose ; la flèche de la voie visée se remplit de cyan ; après la ligne de verrou, les flèches estompées ne répondent plus. Le glissement (F-011) reste pour esquiver |
 | F-018 | Le joueur déclenche le turbo (bouton à droite, flèche haut ou Z) qui accélère le scooter | 🟡 | 📝 | M7 | Jauge : F-055 |
 
 ### F-013 — Verrou de virage

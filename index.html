@@ -73,11 +73,12 @@
     <!-- En haut à droite : la mini-carte, dessinée par js/minicarte.js. Toucher un colis le choisit. -->
     <canvas id="mini-carte"></canvas>
     <!-- En bas au centre : où mène chaque voie au prochain carrefour (gauche, milieu, droite).
-         interface.js dessine chaque flèche (le tracé <path>) selon ce qu'elle annonce. -->
+         interface.js dessine chaque flèche (le tracé <path>) selon ce qu'elle annonce.
+         Ce sont des boutons : en toucher un envoie le scooter dans cette voie (commandes.js). -->
     <div id="fleches-voies" hidden>
-      <svg viewBox="0 0 24 24"><path></path></svg>
-      <svg viewBox="0 0 24 24"><path></path></svg>
-      <svg viewBox="0 0 24 24"><path></path></svg>
+      <button type="button"><svg viewBox="0 0 24 24"><path></path></svg></button>
+      <button type="button"><svg viewBox="0 0 24 24"><path></path></svg></button>
+      <button type="button"><svg viewBox="0 0 24 24"><path></path></svg></button>
     </div>
     <!-- En bas à droite : le frein, à portée du pouce droit (le turbo s'ajoutera en M7). -->
     <button id="bouton-frein" type="button"></button>

@@ -5,8 +5,8 @@
 // au centre le score ; en bas au centre les flèches des voies (M4.2) ; en bas à droite
 // le bouton frein. Plus « -5 s » après un choc. Les écrans (accueil, pause, résultat)
 // sont dans ecrans.js.
-// Les éléments sont dans index.html, leur style dans css/style.css. Les boutons, eux,
-// sont écoutés par commandes.js : ici, on ne fait qu'afficher.
+// Les éléments sont dans index.html, leur style dans css/style.css. Les boutons (flèches
+// comprises), eux, sont écoutés par commandes.js : ici, on ne fait qu'afficher.
 // =========================================================
 
 import { CONFIG } from './config.js';
@@ -36,7 +36,7 @@ export function creerInterface() {
     cases: [...document.querySelectorAll('#hud-sacoche .case')],
     frein: el('bouton-frein'),
     flechesVoies: el('fleches-voies'),
-    fleches: [...document.querySelectorAll('#fleches-voies svg')],
+    fleches: [...document.querySelectorAll('#fleches-voies button')],
     annonce: el('annonce-choc'),
     partAffichee: null, // la longueur de la barre de temps à l'écran
   };
@@ -46,9 +46,9 @@ export function creerInterface() {
     /**
      * À chaque image. On ne touche à la page que si quelque chose a changé : c'est coûteux.
      * @param {{ heure: number, partRestante: number, score: number,
-     *           sacoche: (Object|null)[], freine: boolean, guidage: Object }} etat
+     *           sacoche: (Object|null)[], freine: boolean, guidage: Object, voie: number }} etat
      *   heure en minutes depuis 0:00, partRestante de 1 (23:00) à 0 (minuit),
-     *   guidage : ce que renvoie guidage.mettreAJour()
+     *   guidage : ce que renvoie guidage.mettreAJour(), voie : la voie visée par le scooter (-1, 0, +1)
      */
     afficher: (etat) => mettreAJourHud(zones, etat),
     /** « -5 s » en rose : apparaît, monte et s'efface. Un nouveau choc relance l'animation du début. */
@@ -63,7 +63,7 @@ export function creerInterface() {
 }
 
 /** Voir afficher() dans creerInterface. */
-function mettreAJourHud(zones, { heure, partRestante, score, sacoche, freine, guidage }) {
+function mettreAJourHud(zones, { heure, partRestante, score, sacoche, freine, guidage, voie }) {
   ecrire(zones.heure, TEXTES.hud.heure(heure));
   // La barre n'est redessinée que tous les HUD.pasBarre (0,5 %), pas à chaque image.
   const part = Math.ceil(partRestante / CONFIG.HUD.pasBarre) * CONFIG.HUD.pasBarre;
@@ -82,24 +82,27 @@ function mettreAJourHud(zones, { heure, partRestante, score, sacoche, freine, gu
     zones.cases[k].classList.toggle('destination', k === guidage.destination);
   });
   zones.frein.classList.toggle('tenu', freine); // au doigt comme au clavier
-  afficherFlechesVoies(zones, guidage);
+  afficherFlechesVoies(zones, guidage, voie);
 }
 
 /**
  * Les trois flèches des voies : ce que donne chaque voie au prochain carrefour, la conseillée
- * en jaune ; après la ligne de verrou, les autres que la sortie choisie s'estompent.
+ * en jaune ; après la ligne de verrou, les autres que la sortie choisie s'estompent (et ne
+ * répondent plus au doigt, voir le CSS). Ce sont des boutons, écoutés par commandes.js.
+ * La flèche de la voie où va le scooter est allumée : on voit tout de suite que le toucher a compté.
  * Cachées dans les virages (guidage.voies vaut null).
  */
-function afficherFlechesVoies(zones, { voies, conseillee, choisie }) {
+function afficherFlechesVoies(zones, { voies, conseillee, choisie }, voie) {
   const cacher = voies === null;
   if (zones.flechesVoies.hidden !== cacher) zones.flechesVoies.hidden = cacher;
   if (cacher) return;
   voies.forEach((sorte, k) => {
     const fleche = zones.fleches[k];
-    const trace = fleche.firstElementChild; // le <path>
+    const trace = fleche.querySelector('path');
     if (trace.getAttribute('d') !== TRACES[sorte]) trace.setAttribute('d', TRACES[sorte]);
     fleche.classList.toggle('conseillee', sorte === conseillee);
     fleche.classList.toggle('estompee', choisie !== null && sorte !== choisie);
+    fleche.classList.toggle('actuelle', k === voie + 1); // flèches 0, 1, 2 ↔ voies -1, 0, +1
   });
 }
 
