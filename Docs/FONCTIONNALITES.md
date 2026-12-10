@@ -36,7 +36,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-002 | À minuit pile, la partie s'arrête net et aucun colis n'est livré après | 🔴 | ✅ | M3 | Fait en M3.2 : message « Minuit ! » provisoire, toucher l'écran pour rejouer ; 12 coups et ville qui s'éteint en M8 (F-090, F-091) |
 | F-003 | Le joueur peut mettre en pause (bouton en haut à gauche ou Échap) ; le chrono s'arrête | 🔴 | ✅ | M5 | Fait en M4.1, en avance : bouton pause, Échap ou P ; depuis M5.1, écran de pause avec Reprendre et Recommencer |
 | F-004 | Le joueur peut recommencer depuis la pause ou le résultat ; tout est remis à zéro (positions, sacoche, chrono, score, pénalités) | 🔴 | ✅ | M5 | Test exigé par le dossier initial. Fait en M5.1 : une partie neuve remplace l'ancienne (`partie.js`), vérifié identique à la première |
-| F-005 | Le score final donne une médaille bronze, argent ou or | 🟠 | ✅ | M5 | Paliers provisoires en M5 (bronze 200, argent 400, or 600), recalculés en M6 |
+| F-005 | Le score final donne une médaille bronze, argent ou or | 🟠 | ✅ | M5 | Paliers en M5.3 (bronze 200, argent 300, or 500 : 2, 3 et 5 colis), choisis par le développeur après les premières mesures ; recalculés en M6 avec les pourboires |
 | F-006 | La pression monte : +1 voiture à 23 h 30, trafic plus rapide à 23 h 50 | 🟠 | 📝 | M6 | |
 
 ## Conduite et contrôles

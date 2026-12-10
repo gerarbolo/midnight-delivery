@@ -87,7 +87,7 @@ function ecouterBoutons(el, actions, montrer) {
  *   medaille : 'bronze', 'argent', 'or', ou null sous le bronze ; suivante : null après l'or
  */
 export function medailleDe(score) {
-  const paliers = Object.entries(CONFIG.MEDAILLES); // [['bronze', 200], ['argent', 400], ['or', 700]]
+  const paliers = Object.entries(CONFIG.MEDAILLES); // [['bronze', 200], ['argent', 300], ['or', 500]]
   let medaille = null;
   for (const [nom, points] of paliers) if (score >= points) medaille = nom;
   const prochain = paliers.find(([, points]) => score < points);

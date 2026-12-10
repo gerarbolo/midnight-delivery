@@ -41,9 +41,9 @@ export const CONFIG = {
   // --- Médailles (F-005) : points à atteindre, du plus petit au plus grand (provisoire :
   //     un robot qui suit le guidage livre ~4 colis par partie ; recalculés en M6) ---
   MEDAILLES: {
-    bronze: 200,            // points (2 colis)
-    argent: 400,            // points (4 colis)
-    or: 600,                // points (6 colis)
+    bronze: 200,            // points (2 colis) : un débutant l'atteint
+    argent: 300,            // points (3 colis) : un bon joueur
+    or: 500,                // points (5 colis) : une très bonne partie (un robot parfait en livre 3 à 5)
   },
 
   // --- Écrans (F-070 à F-074) ---
