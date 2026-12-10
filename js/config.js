@@ -71,7 +71,7 @@ export const CONFIG = {
     joueur: '#4DE3DC',      // cyan : moi et mes dépôts (--joueur)
     colis: ['#FCD27B', '#FFA552', '#C6E95B'], // jaune ●, orange ▲, vert-jaune ■
     danger: '#F472A6',      // rose : chocs (--danger)
-    // Couleurs des pièces lumineuses des modèles (voir LUMIERES plus bas) :
+    // Couleurs des pièces lumineuses des modèles (voir « lumieres » dans MODELES plus bas) :
     fenetre: '#FFC56B',     // fenêtres allumées, lanternes, réverbères (--lumiere)
     phare: '#FFF1D0',       // phares, blanc chaud
     feuArriere: '#E2384D',  // feux arrière (--feu-arriere)

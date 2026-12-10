@@ -8,7 +8,36 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 ## Index
 | ID | Titre | Module | Date |
 |---|---|---|---|
-| — | Aucun bug rencontré pour l'instant (le code n'est pas commencé) | — | — |
+| K-001 | Le compteur d'images/s n'affiche jamais moins de 10 | `main.js` | 2026-12-10 |
+| K-002 | Les modèles chargés arrivent dans un ordre qui change à chaque fois | `chargement.js` | 2026-12-10 |
+
+---
+
+### K-001 — Le compteur d'images/s n'affiche jamais moins de 10
+**Date** : 2026-12-10 · **Module** : `js/main.js` (`mettreAJourInfos`) · **Mots-clés** : images/s, FPS, compteur, delta, deltaMax, téléphone lent
+
+**Symptômes**
+- Sur un appareil très lent, le panneau affiche 10 images/s alors que l'image saccade nettement plus. Trouvé à l'audit n°01 (BUG-02), sans effet sur les mesures de M1.3 (30 et 60).
+
+**Causes**
+- Le compteur additionnait le `delta` du jeu, **plafonné** à `PERF.deltaMax` (0,1 s, piège P-08). Une image de 0,2 s ne comptait que pour 0,1 s : 5 images/s réelles s'affichaient 10.
+
+**Remèdes**
+- Le compteur mesure le **temps réel** à partir de l'heure donnée par `requestAnimationFrame` (`maintenant`). Le `delta` plafonné reste réservé à la logique du jeu. Corrigé le 2026-12-10 : Chrome sans carte graphique affiche maintenant 2 à 3 images/s, ce qui est la vérité.
+- Même correctif : le `delta` est aussi plafonné à 0 par le bas, car l'heure de la toute première image peut être un peu plus ancienne que le moment du démarrage (BUG-01).
+
+### K-002 — Les modèles chargés arrivent dans un ordre qui change à chaque fois
+**Date** : 2026-12-10 · **Module** : `js/chargement.js` (`chargerModeles`) · **Mots-clés** : ordre, Object.keys, Promise.all, graine, hasard, ville différente
+
+**Symptômes**
+- Pendant les vérifications de l'audit n°01, la liste des modèles (`Object.keys(modeles)`) n'était pas dans le même ordre d'un chargement à l'autre. Aucun effet sur le jeu aujourd'hui.
+
+**Causes**
+- Les 19 fichiers sont demandés en même temps (`Promise.all`) et rangés dans `modeles` **à mesure qu'ils arrivent**, ce qui dépend du réseau.
+
+**Remèdes**
+- Ne jamais parcourir `modeles` pour tirer au hasard ni pour décider d'un ordre : partir d'une liste fixe de `config.js` (comme `VILLE.immeubles`). Sinon, la ville tirée avec la graine (ou le trafic) changerait d'une partie à l'autre.
+- Pour tester, comparer des listes de modèles **triées**.
 
 ---
 

@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-09
 ## Vue d'ensemble
 | Milestone | Objectif | Fonctionnalités | Avancement | Audit | Statut |
 |---|---|---|---|---|---|
-| M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 reporté à la fin de M1 | ✅ |
-| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 à lancer (avec M0) | ✅ |
+| M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 fait avec M1 ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
+| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 0/4 | | 📝 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
@@ -76,7 +76,7 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 
 🔍 **Audit de code en fin de milestone** (skill `code-audit`), rapide : il fixe les bonnes habitudes avant que le code grossisse.
 
-**Terminée le** : 2026-12-09 (audit 🔍 reporté le 9 déc. à la fin de M1 : il portera sur M0 et M1 ensemble, une fois `vitrine.js` supprimé)
+**Terminée le** : 2026-12-09 (audit 🔍 reporté puis fait avec celui de M1 le 10 déc. : `Docs/Audit/AUDIT_01.md`)
 
 ---
 
@@ -122,7 +122,7 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 **Risques**
 - Performance sur iPhone ancien ou Android d'entrée de gamme → repli : ville 6 × 6 ou 4 × 4, brouillard plus proche.
 
-**Terminée le** : 2026-12-10 (audit 🔍 de M0 et M1 à lancer)
+**Terminée le** : 2026-12-10. Audit 🔍 de M0 et M1 fait le même jour (`Docs/Audit/AUDIT_01.md`) : 0 critique, 2 importants, 18 mineurs. Plan de nettoyage appliqué en 5 lots, ville vérifiée identique après chaque lot. Restent pour plus tard, comme prévu : MORT-01 et TAI-02 (en M2), FAC-01 (en M3.3), MORT-03 (à l'audit de M5).
 
 ---
 

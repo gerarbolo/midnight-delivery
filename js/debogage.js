@@ -11,6 +11,7 @@
 
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
+import { noeudEn } from './ville.js';
 
 // Réglages propres aux vues de contrôle (provisoires, donc gardés ici plutôt que dans config.js)
 const HAUTEUR_DESSUS = 500;  // m : altitude de la caméra vue de dessus
@@ -52,7 +53,7 @@ export function creerVuesDebogage(scene, camera, ville) {
 
   // --- Vue « rue » : on roule vers l'est, sur la voie du milieu de la rue la plus centrale ---
   const n = CONFIG.VILLE.carrefours;
-  const ligne = ville.graphe.noeuds[Math.floor(n / 2) * n]; // 1er carrefour de la ligne du milieu
+  const ligne = noeudEn(ville, 0, Math.floor(n / 2)); // 1er carrefour de la ligne du milieu
   const departRue = -ville.dimensions.bordRoutes;
   const finRue = ville.dimensions.bordRoutes;
   let xRue = departRue;

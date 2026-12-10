@@ -45,7 +45,9 @@ export async function chargerModeles(surProgression) {
     try {
       gltf = await chargeur.loadAsync(DOSSIER_MODELES + reglage.fichier);
     } catch (erreur) {
-      throw new Error(TEXTES.chargement.erreur(reglage.fichier));
+      // On garde l'erreur d'origine : fichier absent (404, piège P-02) ou fichier abîmé ?
+      console.error(erreur);
+      throw new Error(TEXTES.chargement.erreur(reglage.fichier), { cause: erreur });
     }
     modeles[nom] = preparerModele(nom, gltf.scene, reglage);
     charges++;
@@ -74,17 +76,39 @@ export function creerObjet(modele) {
 // Préparation d'un modèle (étapes 1 à 3 décrites en haut du fichier)
 // ---------------------------------------------------------
 
+/** Prépare un modèle chargé : tri des pièces (étapes 1 et 3), fusion (étape 2), puis mise en place. */
 function preparerModele(nom, racine, reglage) {
+  const { morceauxCorps, morceauxLumieres } = trierPieces(nom, racine, reglage);
+
+  const geometrieCorps = mergeGeometries(morceauxCorps);
+  const geometrieLumieres = morceauxLumieres.length > 0 ? mergeGeometries(morceauxLumieres) : null;
+  // Les morceaux ont été recopiés dans la fusion : on libère leur mémoire.
+  [...morceauxCorps, ...morceauxLumieres].forEach((g) => g.dispose());
+
+  const taille = poserAuSol([geometrieCorps, geometrieLumieres], reglage.echelle);
+  return { nom, geometrieCorps, geometrieLumieres, taille };
+}
+
+/**
+ * Parcourt les pièces du modèle : retire celles à masquer, colore les sommets des autres
+ * et les range en deux tas, corps et lumières. Signale les noms de config.js introuvables.
+ * @returns {{ morceauxCorps: THREE.BufferGeometry[], morceauxLumieres: THREE.BufferGeometry[] }}
+ */
+function trierPieces(nom, racine, reglage) {
   racine.updateMatrixWorld(true); // calcule la position finale de chaque pièce
 
-  const couleursLumieres = lireLumieres(reglage.lumieres);
+  const couleursLumieres = lireLumieres(nom, reglage.lumieres);
   const morceauxCorps = [];
   const morceauxLumieres = [];
   const lumieresTrouvees = new Set();
+  const piecesMasquees = new Set();
 
   racine.traverse((piece) => {
     if (!piece.isMesh) return;
-    if (reglage.masquer.includes(piece.name)) return;
+    if (reglage.masquer.includes(piece.name)) {
+      piecesMasquees.add(piece.name);
+      return;
+    }
 
     const geometrie = preparerGeometrie(piece);
     const estLumiere = couleursLumieres.has(piece.name);
@@ -107,45 +131,49 @@ function preparerModele(nom, racine, reglage) {
       console.warn(`Modèle « ${nom} » : pièce lumineuse « ${nomPiece} » introuvable (voir CONFIG.MODELES)`);
     }
   }
-
-  const geometrieCorps = mergeGeometries(morceauxCorps);
-  const geometrieLumieres = morceauxLumieres.length > 0 ? mergeGeometries(morceauxLumieres) : null;
-  // Les morceaux ont été recopiés dans la fusion : on libère leur mémoire.
-  [...morceauxCorps, ...morceauxLumieres].forEach((g) => g.dispose());
-
-  // Mise en place : posé au sol (y = 0), centré, puis mis à l'échelle.
-  const boite = new THREE.Box3().setFromBufferAttribute(geometrieCorps.attributes.position);
-  if (geometrieLumieres) {
-    boite.union(new THREE.Box3().setFromBufferAttribute(geometrieLumieres.attributes.position));
+  for (const nomPiece of reglage.masquer) {
+    if (!piecesMasquees.has(nomPiece)) {
+      console.warn(`Modèle « ${nom} » : pièce à masquer « ${nomPiece} » introuvable (voir CONFIG.MODELES)`);
+    }
   }
+
+  return { morceauxCorps, morceauxLumieres };
+}
+
+/**
+ * Mise en place : pose le modèle au sol (y = 0), le centre, puis le met à l'échelle.
+ * Corps et lumières bougent ensemble, pour que les phares restent à leur place.
+ * @param {(THREE.BufferGeometry|null)[]} geometries  corps, puis lumières (null s'il n'y en a pas)
+ * @returns {THREE.Vector3} taille finale en m : largeur (x), hauteur (y), longueur (z)
+ */
+function poserAuSol(geometries, echelle) {
+  const presentes = geometries.filter((g) => g !== null);
+  const boite = new THREE.Box3();
+  for (const g of presentes) boite.union(new THREE.Box3().setFromBufferAttribute(g.attributes.position));
+
   const centre = boite.getCenter(new THREE.Vector3());
-  for (const g of [geometrieCorps, geometrieLumieres]) {
-    if (!g) continue;
+  for (const g of presentes) {
     g.translate(-centre.x, -boite.min.y, -centre.z);
-    g.scale(reglage.echelle, reglage.echelle, reglage.echelle);
+    g.scale(echelle, echelle, echelle);
     g.computeBoundingBox();
     g.computeBoundingSphere();
   }
-
-  const triangles = (geometrieCorps.attributes.position.count +
-    (geometrieLumieres ? geometrieLumieres.attributes.position.count : 0)) / 3;
-
-  return {
-    nom,
-    geometrieCorps,
-    geometrieLumieres,
-    taille: boite.getSize(new THREE.Vector3()).multiplyScalar(reglage.echelle), // m : largeur (x), hauteur (y), longueur (z)
-    triangles,
-  };
+  return boite.getSize(new THREE.Vector3()).multiplyScalar(echelle);
 }
 
 /**
  * Transforme { phare: ['headlamps'], gyrophare: [...] } en une table
  * « nom de pièce → couleur » (null pour garder la couleur d'origine).
+ * @param {string} nom  nom du modèle, pour les messages d'avertissement
  */
-function lireLumieres(lumieres) {
+function lireLumieres(nom, lumieres) {
   const table = new Map();
   for (const [sorte, pieces] of Object.entries(lumieres)) {
+    // Une sorte mal écrite (« feuxArriere ») donnerait du blanc sans prévenir : on la signale et on l'ignore.
+    if (sorte !== 'gyrophare' && !(sorte in CONFIG.COULEURS)) {
+      console.warn(`Modèle « ${nom} » : sorte de lumière « ${sorte} » inconnue (voir CONFIG.COULEURS)`);
+      continue;
+    }
     const couleur = sorte === 'gyrophare' ? null : new THREE.Color(CONFIG.COULEURS[sorte]);
     for (const nomPiece of pieces) table.set(nomPiece, couleur);
   }

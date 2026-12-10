@@ -25,22 +25,25 @@ window.addEventListener('unhandledrejection', (e) => afficherErreur(e.reason?.me
 // --- Panneau d'infos : version, images par seconde, dessins et triangles par image ---
 const zoneInfos = document.getElementById('infos');
 let imagesComptees = 0;
-let tempsComptage = 0;
-let premiereImage = true;
+let debutComptage = null; // ms : moment du dernier affichage (null avant la première image)
 
-function mettreAJourInfos(renderer, delta, legende) {
+/**
+ * @param {number} maintenant  heure de l'image en ms (celle que donne requestAnimationFrame)
+ */
+function mettreAJourInfos(renderer, maintenant, legende) {
   imagesComptees++;
-  tempsComptage += delta;
+  // Le temps RÉEL écoulé, et non le delta plafonné du jeu : sinon un téléphone
+  // à 5 images/s (0,2 s par image, plafonnées à 0,1 s) afficherait 10 images/s.
+  const ecoule = debutComptage === null ? 0 : (maintenant - debutComptage) / 1000; // s
   // Une fois par seconde seulement (toucher au HTML coûte cher), plus une fois tout de suite
   // après le chargement, pour ne pas laisser « Chargement… » affiché.
-  if (tempsComptage >= 1 || premiereImage) {
-    const ips = premiereImage ? '…' : Math.round(imagesComptees / tempsComptage);
+  if (debutComptage === null || ecoule >= 1) {
+    const ips = debutComptage === null ? '…' : Math.round(imagesComptees / ecoule);
     const { calls, triangles } = renderer.info.render;
     zoneInfos.textContent = TEXTES.infos.ligne(THREE.REVISION, ips, calls, triangles.toLocaleString('fr-FR'))
       + '\n' + legende;
     imagesComptees = 0;
-    tempsComptage = 0;
-    premiereImage = false;
+    debutComptage = maintenant;
   }
 }
 
@@ -64,13 +67,15 @@ async function demarrer() {
   let tempsPrecedent = performance.now();
   function boucle(maintenant) {
     // delta = temps écoulé depuis l'image précédente, en secondes, plafonné (piège P-08).
-    const delta = Math.min((maintenant - tempsPrecedent) / 1000, CONFIG.PERF.deltaMax);
+    // Jamais négatif : l'heure de la toute première image peut être un peu plus ancienne
+    // que tempsPrecedent, et un delta négatif ferait reculer le chrono.
+    const delta = Math.max(0, Math.min((maintenant - tempsPrecedent) / 1000, CONFIG.PERF.deltaMax));
     tempsPrecedent = maintenant;
 
     vues.animer(delta);
     batiments.mettreAJour(vues.camera()); // une fois la caméra placée : on garde les immeubles qu'elle voit
     renderer.render(scene, vues.camera());
-    mettreAJourInfos(renderer, delta, TEXTES.infos.vue(vues.nomVue()));
+    mettreAJourInfos(renderer, maintenant, TEXTES.infos.vue(vues.nomVue()));
 
     requestAnimationFrame(boucle);
   }

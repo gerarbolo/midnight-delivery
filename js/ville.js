@@ -10,7 +10,7 @@
 // Repère : la ville est centrée sur (0, 0). Le nord est vers -z,
 // c'est-à-dire en haut de l'écran dans la vue de dessus.
 //
-// M1.1 : graphe, routes, trottoirs, marquages. Bâtiments en M1.2.
+// Les bâtiments sont dans batiments.js, les réverbères dans reverberes.js.
 // =========================================================
 
 import * as THREE from 'three';
@@ -34,10 +34,35 @@ export function creerVille(scene) {
 
   // 3 dessins pour toutes les rues de la ville : sol, trottoirs, marquages.
   scene.add(creerSol(ville.dimensions));
-  scene.add(creerTrottoirs(ville.graphe, ville.dimensions));
+  scene.add(creerTrottoirs(ville));
   scene.add(creerMarquages(ville));
 
   return ville;
+}
+
+/** Le carrefour de la colonne i (d'ouest en est) et de la ligne j (du nord au sud). */
+export function noeudEn(ville, i, j) {
+  return ville.graphe.noeuds[j * CONFIG.VILLE.carrefours + i];
+}
+
+/**
+ * Les pâtés de maisons : un entre les carrefours (i, j) et (i + 1, j + 1),
+ * rangés ligne par ligne du nord au sud, et d'ouest en est dans chaque ligne.
+ * @returns {{ i: number, j: number, x0: number, x1: number, z0: number, z1: number }[]}
+ *   bords du pâté au ras des routes (m)
+ */
+export function listerPates(ville) {
+  const n = CONFIG.VILLE.carrefours;
+  const demiRoute = ville.dimensions.largeurRoute / 2;
+  const pates = [];
+  for (let j = 0; j < n - 1; j++) {
+    for (let i = 0; i < n - 1; i++) {
+      const a = noeudEn(ville, i, j);
+      const b = noeudEn(ville, i + 1, j + 1);
+      pates.push({ i, j, x0: a.x + demiRoute, x1: b.x - demiRoute, z0: a.z + demiRoute, z1: b.z - demiRoute });
+    }
+  }
+  return pates;
 }
 
 /**
@@ -152,23 +177,13 @@ function creerSol(dimensions) {
  * Les pâtés de maisons : une dalle un peu surélevée entre quatre carrefours,
  * plus un cadre tout autour de la ville. Tout est fusionné en un seul objet.
  */
-function creerTrottoirs(graphe, dimensions) {
-  const n = CONFIG.VILLE.carrefours;
-  const demiRoute = dimensions.largeurRoute / 2;
-  const dalles = [];
-
-  // Un pâté entre les carrefours (i, j) et (i + 1, j + 1), bord à bord avec les routes.
-  for (let j = 0; j < n - 1; j++) {
-    for (let i = 0; i < n - 1; i++) {
-      const coinA = graphe.noeuds[j * n + i];
-      const coinB = graphe.noeuds[(j + 1) * n + i + 1];
-      dalles.push(creerDalle(coinA.x + demiRoute, coinB.x - demiRoute, coinA.z + demiRoute, coinB.z - demiRoute));
-    }
-  }
+function creerTrottoirs(ville) {
+  // Une dalle par pâté, bord à bord avec les routes.
+  const dalles = listerPates(ville).map((p) => creerDalle(p.x0, p.x1, p.z0, p.z1));
 
   // Le cadre : 4 bandes autour de la ville. Les bandes est et ouest s'arrêtent
   // aux bandes nord et sud, pour que deux dalles ne se superposent pas (scintillement).
-  const { bordRoutes, limite } = dimensions;
+  const { bordRoutes, limite } = ville.dimensions;
   dalles.push(creerDalle(-limite, limite, -limite, -bordRoutes));          // nord
   dalles.push(creerDalle(-limite, limite, bordRoutes, limite));            // sud
   dalles.push(creerDalle(-limite, -bordRoutes, -bordRoutes, bordRoutes)); // ouest
@@ -211,7 +226,8 @@ function creerMarquages(ville) {
     const ajouter = (u0, u1, v0, v1, couleur) => {
       const p = versXZ(u0, v0);
       const q = versXZ(u1, v1);
-      ajouterRectangle(positions, couleurs, Math.min(p.x, q.x), Math.max(p.x, q.x), Math.min(p.z, q.z), Math.max(p.z, q.z), couleur);
+      const bords = { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) };
+      ajouterRectangle(positions, couleurs, bords, couleur);
     };
 
     // Tirets : une ligne entre chaque paire de voies voisines.
@@ -239,10 +255,10 @@ function creerMarquages(ville) {
 }
 
 /**
- * Ajoute un rectangle à plat (2 triangles tournés vers le ciel) de x0 à x1 et de z0 à z1.
+ * Ajoute un rectangle à plat (2 triangles tournés vers le ciel) de x0 à x1 et de z0 à z1 (x0 < x1, z0 < z1).
  * L'ordre des sommets compte : vu d'en haut, il doit tourner dans le sens inverse des aiguilles d'une montre.
  */
-function ajouterRectangle(positions, couleurs, x0, x1, z0, z1, couleur) {
+function ajouterRectangle(positions, couleurs, { x0, x1, z0, z1 }, couleur) {
   positions.push(
     x0, 0, z0, x0, 0, z1, x1, 0, z1, // 1er triangle
     x0, 0, z0, x1, 0, z1, x1, 0, z0, // 2e triangle
