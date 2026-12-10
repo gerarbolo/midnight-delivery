@@ -1,6 +1,6 @@
 # Design — Midnight Delivery
 
-Dernière mise à jour : 2026-12-09
+Dernière mise à jour : 2026-12-10
 
 Les fichiers sources (maquettes, palette, références) sont dans `Docs/Design/`.
 
@@ -97,14 +97,13 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 │                                                    │carte   │ │
 │                          ⬆ (flèche 3D)             └────────┘ │
 │                         🛵                                    │
-│  ← glisser →                                [TURBO] [FREIN]  │
-│ ┌────┐  (moitié gauche)                              ┌────┐  │
+│                                             [TURBO] [FREIN]  │
+│ ┌────┐                                               ┌────┐  │
 │ │ ↰  │                                               │ ↱  │  │
 │ └────┘                                               └────┘  │
 └──────────────────────────────────────────────────────────────┘
 ```
-- **Moitié gauche** : zone de glissement invisible, pour esquiver.
-- **Sous les pouces** : les clignotants ↰ (en bas à gauche) et ↱ (en bas à droite), pour choisir où tourner (M5.3).
+- **Sous les pouces** : ↰ (en bas à gauche) et ↱ (en bas à droite) : un toucher bref change de voie, un appui maintenu choisit où tourner (M5.4). Il n'y a plus de zone invisible de glissement.
 - **À droite, au-dessus de ↱** : frein (et turbo plus tard), à portée du pouce droit.
 
 ## Composants
@@ -114,24 +113,24 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - Barre de temps restant sous l'heure : cyan, puis jaune après 23:50, puis rose et clignotante après 23:59.
 
 ### Sacoche (3 cases)
-- Case de 48 × 48 px minimum, bord de la couleur du colis, symbole au centre, pourboire en petit dessous.
+- Case de 34 × 34 px (48 avant M5.4 : HUD allégé), bord de la couleur du colis, symbole au centre, pourboire en petit dessous.
 - Case vide : contour pointillé `--texte-2`.
 - Colis fragile : petite icône de verre ; colis express : contour animé et compte à rebours.
 - États : vide, chargé, destination active (case agrandie de 10 %, contour de 5 px : celle que vise le guidage), livré (flash puis vide).
 
 ### Mini-carte
-- Coin haut droit, **140 × 140 px** (120 en projet : agrandie pour qu'on touche les symboles au doigt), fond `--nuit` à **90 %** d'opacité (80 % laissait trop voir les vitrines allumées), coins arrondis 8 px, ombre légère.
-- Rues en `--rue-carte` (`#4A5A75`, l'asphalte éclairci), de la largeur de la route ; dépôts en cyan ◆, colis en ● ▲ ■ de leur couleur (symboles de 14 px, cerclés de nuit), scooter en flèche cyan au centre ; à venir : police et pompiers en rose (M8).
+- Coin haut droit, **112 × 112 px** depuis M5.4 (140 en M4.3, 120 en projet), fond `--nuit` à **90 %** d'opacité (80 % laissait trop voir les vitrines allumées), coins arrondis 8 px, ombre légère.
+- Rues en `--rue-carte` (`#4A5A75`, l'asphalte éclairci), de la largeur de la route ; dépôts en cyan ◆, colis en ● ▲ ■ de leur couleur (symboles de 12 px, cerclés de nuit), scooter en flèche cyan au centre ; à venir : police et pompiers en rose (M8).
 - Tourne avec le scooter (le haut = devant le joueur), centrée sur lui, 250 m de ville d'un bord à l'autre (la ville en fait 350). Un symbole plus loin reste collé au bord (à 15 px), dans sa direction : deux colis dans la même direction peuvent s'y chevaucher.
 - La destination du guidage : symbole 1,4 fois plus grand, cerclé de blanc `--texte`, dessiné par-dessus les autres.
 - Toucher un symbole (à moins de 24 px) le choisit comme destination.
 
-### Clignotants ↰ ↱ (F-019, M5.3)
+### Boutons ↰ ↱ (F-011, F-019, M5.3 et M5.4)
 - Deux boutons sous les pouces : ↰ en bas à gauche, ↱ en bas à droite, à 20 px des bords (plus les zones sûres). 84 × 72 px, coins arrondis de 18 px, fond `--panneau`, bord de 3 px ; flèche de 44 px en SVG, trait de 2,6 aux bouts arrondis. Le bouton FREIN est centré au-dessus de ↱, 14 px plus haut.
-- Toucher : le clignotant de ce côté s'allume pour le prochain carrefour ; retoucher le même l'éteint (tout droit). Le bouton s'enfonce sous le doigt (93 %).
+- **Toucher bref** (moins de 0,35 s) : changement de voie de ce côté. **Appui maintenu** : le bouton se remplit de cyan (`--joueur` à 40 %) du bas vers le haut en 0,35 s ; plein, le clignotant de ce côté s'allume pour le prochain carrefour ; le refaire sur le même l'éteint (tout droit). Le bouton s'enfonce sous le doigt (93 %).
 - **Allumé** : il clignote comme un clignotant de scooter, 0,4 s plein cyan (`--joueur`, flèche `--nuit`), 0,4 s fond normal avec flèche cyan, sans fondu.
 - **Conseillé** (le virage qui mène à la destination) : flèche et bord en jaune `--colis-1`. Aucun n'est conseillé quand il faut aller tout droit : la flèche cyan au-dessus du scooter le montre.
-- **Effacé** (opacité 25 %, ne répond plus) : pas de rue de ce côté au prochain carrefour (bord de la ville).
+- **Effacé** (opacité 40 %) : pas de rue de ce côté au prochain carrefour (bord de la ville). Il reste touchable : un toucher bref y change encore de voie.
 - Pendant un virage ou une fois la sortie décidée, ni effacé ni conseillé : le carrefour suivant n'est pas encore connu.
 - Dessinés en SVG dans `index.html` plutôt qu'écrits : ↰ ↱ manquent dans certaines polices de téléphone (et ne sont pas utilisés dans les textes).
 
@@ -150,18 +149,18 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 ### Boutons tactiles
 - Turbo : rond, 72 px, avec jauge circulaire cyan autour ; grisé tant que la jauge est vide.
 - Frein : rond, 64 px, `--asphalte` ; s'éclaire en `--feu-arriere` quand il est maintenu.
-- Pause : 48 × 48 px, en haut à gauche (48 px au moins, F-111).
+- Pause : dessinée en 36 × 36 px, mais touchable sur 48 × 48 (marge transparente de 6 px, F-111), en haut à gauche.
 - Boutons d'écran (Jouer, Reprendre, Rejouer) : pilule pleine cyan, texte `--nuit` en Lato Heavy, 56 px de haut minimum.
 - États : normal, appuyé (plus sombre et réduit à 95 %), désactivé (opacité 40 %).
 
-### HUD (M4.1)
+### HUD (M4.1, allégé en M5.4)
 Disposition de la maquette (`Design/maquette-hud.svg`), vérifiée en capture à 844 × 390 ; textes en Lato Heavy (police système en repli) avec une ombre portée sombre pour rester lisibles devant les vitrines.
-- **Haut gauche** : bouton pause (48 × 48 px, deux barres `--texte` sur fond nuit à 75 %), heure en `--joueur` 32 px, barre de temps de 140 × 6 px sur `--asphalte` (cyan, `--colis-1` jaune à 23:50, `--danger` rose clignotant à 23:59) ; dessous, les 3 cases de la sacoche.
-- **Cases** : 48 × 48 px, coins de 8 px, fond nuit à 75 %. Vide : contour pointillé `--texte-2`. Chargée : contour plein de 3 px et symbole (● ▲ ■, 22 px) de la couleur du colis.
-- **Haut centre** : « SCORE » (13 px, `--texte-2`, espacement 0,08 em) au-dessus du nombre (28 px, `--texte`), sans « pts ».
+- **Haut gauche** : bouton pause (36 px dessinés, 48 touchables, deux barres `--texte` sur fond nuit à 75 %), heure en `--joueur` 22 px, barre de temps de 100 × 5 px sur `--asphalte` (cyan, `--colis-1` jaune à 23:50, `--danger` rose clignotant à 23:59) ; dessous, les 3 cases de la sacoche.
+- **Cases** : 34 × 34 px, espacées de 6 px, coins de 8 px, fond nuit à 75 %. Vide : contour pointillé `--texte-2`. Chargée : contour plein de 2 px (4 px pour la destination) et symbole (● ▲ ■, 16 px) de la couleur du colis.
+- **Haut centre** : « SCORE » (10 px, `--texte-2`, espacement 0,08 em) au-dessus du nombre (20 px, `--texte`), sans « pts ».
 - **Bas droite** : bouton FREIN rond de 64 px, `--asphalte` ; `--feu-arriere` et réduit à 95 % quand il est tenu.
-- **Haut droite** : la mini-carte (140 px, M4.3) ; dessous, le panneau de mesures provisoire, en 11 px.
-- **Pause** et **Minuit** : les écrans de M5.1 (voir « Écrans »). Le HUD est caché au chargement et à l'accueil ; le panneau de mesures, hors partie.
+- **Haut droite** : la mini-carte (112 px depuis M5.4).
+- **Pause** et **Minuit** : les écrans de M5.1 (voir « Écrans »). Le HUD est caché hors partie. Le panneau de mesures (images/s) a été retiré pour le rendu (M5.4).
 
 ### Écrans
 | Écran | Contenu |

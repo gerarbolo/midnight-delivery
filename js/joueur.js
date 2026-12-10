@@ -8,7 +8,8 @@
 //   - sa voie : -1 à gauche, 0 au milieu, +1 à droite.
 // Il avance tout seul. Deux choses indépendantes :
 //   - la voie (changerVoie), pour esquiver : le scooter glisse vers la voie voisine en 0,18 s,
-//     vite au début puis en ralentissant ;
+//     vite au début puis en ralentissant. Il roule au milieu par défaut et y revient tout seul
+//     dans chaque nouvelle rue (après un virage, ou en passant un carrefour tout droit) ;
 //   - le clignotant (tourner), pour choisir où tourner au prochain carrefour : à gauche, à droite,
 //     ou éteint (tout droit). On peut le changer autant de fois qu'on veut jusqu'au « point de
 //     virage », à l'entrée du carrefour ; il s'éteint alors, prêt pour le carrefour suivant.
@@ -73,7 +74,7 @@ export function creerJoueur(scene, ville, modeles) {
     clignotant: () => etat.clignotant,
     /** La sortie décidée au prochain carrefour ('gauche', 'toutDroit'…), ou null avant le point de virage. */
     sortie: () => etat.sortie?.sorte ?? null,
-    /** La vitesse du moment, en m/s. */
+    /** La vitesse du moment, en m/s (le jeu ne l'affiche pas : elle sert à vérifier le frein). */
     vitesse: () => etat.vitesse,
     /**
      * La rue où roule le scooter (son numéro) et sa position dans cette rue, en m depuis
@@ -160,6 +161,7 @@ function avancerEnLigneDroite(etat, ville, reste) {
     etat.noeud = carrefour;
     etat.distance = 0;
     etat.sortie = null;
+    commencerGlissement(etat, -etat.voie); // nouvelle rue : retour à la voie du milieu
   } else {
     etat.virage = commencerVirage(carrefour, etat.direction, sortie, etat.ecartVoies * CONFIG.VILLE.largeurVoie);
   }
@@ -190,6 +192,7 @@ function avancerDansVirage(etat, reste) {
   }
   etat.virage = null;
   etat.sortie = null;
+  commencerGlissement(etat, -etat.voie); // nouvelle rue : retour à la voie du milieu
   return surplus;
 }
 

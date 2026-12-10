@@ -16,6 +16,8 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 | K-006 | Une voiture percute le scooter par derrière à la sortie d'un carrefour | `trafic.js` | 2026-12-10 |
 | K-007 | Un essai en plusieurs étapes reste bloqué dans Chrome sans fenêtre | vérifications | 2026-12-10 |
 | K-008 | Un bouton du HUD ignore sa classe : pas de bord jaune, et il répond au doigt alors qu'il est effacé | `css/style.css` | 2026-12-10 |
+| K-009 | La barre de temps clignote en cyan au lieu de rose à la dernière minute | `css/style.css` | 2026-12-10 |
+| K-010 | Au bord de la ville, ↰ ou ↱ ne change plus de voie | `css/style.css` | 2026-12-10 |
 
 ---
 
@@ -96,6 +98,30 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 - Dans un virage aussi, la voiture règle sa vitesse sur la place jusqu'au scooter (`placeJusquAuScooter`) ; elle peut s'arrêter au milieu du carrefour, puisqu'elle l'a réservé et que le scooter ne s'arrête jamais. Résultat : 0 choc par derrière sur 6 parties de 10 minutes.
 
 ---
+
+### K-010 — Au bord de la ville, ↰ ou ↱ ne change plus de voie
+**Date** : 2026-12-10 · **Module** : `css/style.css` (boutons ↰ ↱) · **Mots-clés** : pointer-events, inutile, effacé, toucher bref, M5.4
+
+**Symptômes**
+- En M5.4, un toucher bref sur ↰ ne faisait rien quand le bouton était effacé (pas de rue à gauche au prochain carrefour) : impossible d'esquiver de ce côté.
+
+**Causes**
+- En M5.3, un bouton ne servait qu'à tourner : un côté sans rue ne servait à rien, et `pointer-events: none` le rendait sourd au doigt. En M5.4, le même bouton change aussi de voie : la règle bloquait une action encore utile. Le test de `commandes.js` ne pouvait pas le voir (il appelle les écouteurs directement, sans CSS).
+
+**Remèdes**
+- Plus de `pointer-events: none` sur `.inutile` : le bouton est seulement effacé (opacité 40 %). Un appui long y allume le clignotant, mais le scooter ira tout droit (`choisirSortie`). Quand un bouton gagne une action, relire les règles qui le désactivent. Vérifier dans Chrome par un vrai toucher (`Input.dispatchTouchEvent`).
+
+### K-009 — La barre de temps clignote en cyan au lieu de rose à la dernière minute
+**Date** : 2026-12-10 · **Module** : `css/style.css` · **Mots-clés** : @keyframes, animation, nom en double, clignoter
+
+**Symptômes**
+- Trouvé à la relecture en M5.4 (avant d'être vu à l'écran) : la barre de temps de 23:59 aurait clignoté aux couleurs du clignotant allumé (cyan et nuit) au lieu du rose.
+
+**Causes**
+- Deux `@keyframes` portaient le même nom, `clignoter` : un pour la barre de temps, un pour le clignotant allumé. En CSS, le **dernier** défini remplace le premier pour toutes les animations de ce nom, sans message d'erreur.
+
+**Remèdes**
+- Renommer celui du bouton en `clignotant-allume`, avec un commentaire. Avant d'ajouter un `@keyframes`, chercher son nom dans `style.css`.
 
 ### K-008 — Un bouton du HUD ignore sa classe : pas de bord jaune, et il répond au doigt alors qu'il est effacé
 **Date** : 2026-12-10 · **Module** : `css/style.css` (clignotants ↰ ↱) · **Mots-clés** : CSS, spécificité, priorité, pointer-events, border, #hud button

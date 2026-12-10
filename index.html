@@ -40,9 +40,6 @@
   <!-- La scène 3D est dessinée dans ce canvas, qui remplit tout l'écran. -->
   <canvas id="jeu"></canvas>
 
-  <!-- Panneau de contrôle provisoire, en haut à droite sous la mini-carte : version, images/s, dessins, triangles, vue (à masquer pour le rendu, M5). -->
-  <div id="infos">Chargement…</div>
-
   <!--
     Le HUD (F-060 à F-062, F-067), par-dessus la 3D, selon Docs/Design/maquette-hud.svg.
     Il laisse passer le doigt vers le jeu, sauf sur ses deux boutons.
@@ -72,8 +69,9 @@
     </div>
     <!-- En haut à droite : la mini-carte, dessinée par js/minicarte.js. Toucher un colis le choisit. -->
     <canvas id="mini-carte"></canvas>
-    <!-- Sous les pouces : les clignotants ↰ (en bas à gauche) et ↱ (en bas à droite), pour tourner
-         au prochain carrefour (commandes.js). Flèches dessinées en SVG dans un carré de 24 × 24
+    <!-- Sous les pouces : les boutons ↰ (en bas à gauche) et ↱ (en bas à droite), écoutés par
+         commandes.js. Toucher bref : changer de voie ; appui maintenu : clignotant pour tourner
+         au prochain carrefour. Flèches dessinées en SVG dans un carré de 24 × 24
          (« M » = aller à, « V »/« H »/« L » = ligne, « Q » = courbe) plutôt qu'écrites :
          les caractères ↰ ↱ manquent dans certaines polices de téléphone. -->
     <button id="bouton-gauche" class="clignotant" type="button">

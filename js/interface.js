@@ -76,7 +76,8 @@ function mettreAJourHud(zones, { heure, partRestante, score, sacoche, freine, gu
 
 /**
  * Les clignotants ↰ et ↱. Celui qui ne donne rien de plus que tout droit au prochain carrefour
- * (pas de rue de ce côté, au bord de la ville) s'efface (classe « inutile ») ; celui qui mène
+ * (pas de rue de ce côté, au bord de la ville) s'efface (classe « inutile »), mais reste
+ * touchable pour changer de voie ; celui qui mène
  * à la destination est cerclé de jaune ; celui qui est allumé clignote. Pendant un virage,
  * ou une fois la sortie décidée, le carrefour suivant n'est pas encore connu : rien d'effacé.
  * @param {number} clignotant  -1 à gauche, +1 à droite, 0 éteint
@@ -99,6 +100,8 @@ function ecrireTextesFixes(zones) {
   zones.frein.textContent = TEXTES.hud.frein;
   el('bouton-pause').setAttribute('aria-label', TEXTES.hud.pause);
   zones.clignotants[0].setAttribute('aria-label', TEXTES.hud.gauche);
+  // La durée du remplissage des clignotants pendant l'appui (CSS) : celle de l'appui long.
+  document.documentElement.style.setProperty('--duree-appui', `${CONFIG.COMMANDES.dureeAppuiLong}s`);
   zones.clignotants[1].setAttribute('aria-label', TEXTES.hud.droite);
   zones.annonce.textContent = TEXTES.hud.choc(CONFIG.CHOCS.penalite);
   zones.cases.forEach((c, k) => { c.textContent = TEXTES.symboles[CONFIG.SYMBOLES.colis[k]]; });

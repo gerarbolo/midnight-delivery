@@ -15,22 +15,11 @@ export const TEXTES = {
     titre: ['Midnight', 'Delivery'],
     accroche: 'La ville dort. Les colis n\'attendent pas.',
     regles: [
-      'Touche une flèche sous ton pouce pour tourner au prochain carrefour. Glisse le pouce pour esquiver.',
+      'Touche une flèche pour changer de voie. Garde-la appuyée pour tourner au prochain carrefour.',
       'Passe devant le dépôt ◆ pour charger 3 colis, puis devant leurs adresses ● ▲ ■.',
       'Livre un maximum de colis avant minuit. Chaque choc coûte 5 secondes.',
     ],
     jouer: 'Jouer',
-  },
-
-  infos: {
-    // Panneau de contrôle en haut à gauche (développement)
-    ligne: (revision, ips, dessins, triangles) =>
-      `Three.js r${revision} · ${ips} images/s · ${dessins} dessins · ${triangles} triangles`,
-    vue: (dessus) => `Vue : ${dessus ? 'dessus' : 'joueur'} (touche V pour changer)`,
-    vitesse: (kmh) => `${kmh} km/h · frein : flèche bas, S, ou le bouton FREIN · pause : Échap ou P`,
-    essais: (liste) => `Réglages d'essai : ${liste.join(', ')}`,
-    // Le clignotant du joueur (-1, 0, +1) : où il tournera au prochain carrefour
-    clignotant: (sens) => `Clignotant : ${['à gauche', 'éteint (tout droit)', 'à droite'][sens + 1]} · tourner : ← →, esquiver : Q D`,
   },
 
   // Le HUD, par-dessus la 3D (M4.1)
@@ -46,8 +35,9 @@ export const TEXTES = {
     choc: (secondes) => `-${secondes} s`, // après un choc (F-065)
     frein: 'FREIN',
     pause: 'Pause', // lu par les lecteurs d'écran : le bouton ne montre que deux barres
-    gauche: 'Tourner à gauche au prochain carrefour', // lus par les lecteurs d'écran : ↰ et ↱ sont dessinés
-    droite: 'Tourner à droite au prochain carrefour',
+    // lus par les lecteurs d'écran : ↰ et ↱ sont dessinés
+    gauche: 'Toucher : voie de gauche. Garder appuyé : tourner à gauche au prochain carrefour',
+    droite: 'Toucher : voie de droite. Garder appuyé : tourner à droite au prochain carrefour',
   },
 
   // Le record (F-051, F-056), sur l'accueil et le résultat
@@ -63,7 +53,7 @@ export const TEXTES = {
     lignes: [
       ['Conception et développement', 'gerarbolo'],
       ['Code', 'Écrit avec l\'aide de Claude (Anthropic)'],
-      ['Modèles 3D', '19 modèles low-poly : source et licence à confirmer'],
+      ['Modèles 3D', '19 modèles low-poly de 1DesignTool (1designtool.com/3d), libres d\'usage'],
       ['Livreur, réverbères, plots', 'Dessinés dans le code du jeu'],
       ['Moteur 3D', 'Three.js r180, licence MIT'],
       ['Police', 'Lato, de Łukasz Dziedzic, licence SIL Open Font 1.1'],

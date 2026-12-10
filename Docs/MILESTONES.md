@@ -306,12 +306,16 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
   - **Équilibrage, premières mesures** : le robot qui suit le conseil sans esquiver livre 3 à 4 colis par partie de 2 min (2 à 6 chocs) ; sans voitures ni plots, 3 à 5 (moyenne 4). Le développeur et ses testeurs livrent 4 colis ou plus. Paliers des médailles changés (choix du développeur) : bronze 2, argent 3, or 5 colis (200, 300, 500 points) au lieu de 2, 4, 6.
 - **Terminée le** : —
 
-### M5.4 — Rendu de la formation · 📝
-- **Fonctionnalités** : —
+### M5.4 — Rendu de la formation · 🚧
+- **Fonctionnalités** : F-011, F-012, F-019 (retours d'essai), F-063, F-111
 - **Tâches** :
-  - [ ] Livrables : dossier de conception, sources du jeu, ressources avec leurs licences, version ouvrable dans le navigateur (lien GitHub Pages)
-  - [ ] Courte vidéo de démonstration : la règle, une livraison réussie, l'écran de résultat
+  - [x] Retours d'essai du développeur : ↰ ↱ touchés brièvement = changer de voie, maintenus 0,35 s = clignotant (glissement du pouce retiré) ; retour à la voie du milieu dans chaque nouvelle rue ; HUD allégé
+  - [x] Retirer les outils de développement visibles : panneau de mesures (images/s, dessins, triangles) et vue de dessus ; les réglages d'essai dans l'adresse restent, invisibles (`essais.js`)
+  - [x] Crédits : vraie source des modèles 3D (1DesignTool, licence « Free to use. Not free to re-sell. »)
+  - [ ] Livrables : dossier de conception (Markdown + PDF), sources du jeu (lien GitHub), ressources avec leurs licences, version ouvrable dans le navigateur (lien GitHub Pages)
+  - [x] ~~Courte vidéo de démonstration~~ : pas de vidéo (choix du développeur)
   - [ ] Mettre à jour la documentation (`Docs/`) : statuts des fonctionnalités, architecture réelle
+- **Avancement (2026-12-10)** : retours d'essai faits et vérifiés. 19 cas sur `commandes.js` (toucher bref = voie au lâcher ; appui de 0,35 s = clignotant sans attendre le lâcher, et rien de plus au lâcher ; deux doigts à la fois ; doigt repris par le système = rien ; touches ← → Q D brèves et maintenues ; fenêtre quittée). 12 cas sur les clignotants, dont le retour au milieu (écart -3,5 m → 0 après un virage, +3,5 m → 0 en traversant tout droit). Dans Chrome, au doigt (`Input.dispatchTouchEvent`) : ↱ se remplit puis clignote ; ↰ effacé change encore de voie (bug K-010 corrigé) ; pause touchée dans sa marge transparente. Tests du dossier : 0 faute ; robot qui suit le conseil, graine 3 avec trafic : 24 colis en 10 min, 0 sortie différente du clignotant sur 147 carrefours.
 - **Critère de fin** : tous les livrables sont prêts et le jeu se lance depuis le lien.
 - **Terminée le** : —
 
@@ -320,7 +324,7 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - [ ] Livrables de la formation remis.
 
 **Risques**
-- Licence des modèles 3D inconnue : à mentionner telle quelle dans les crédits du rendu, et à résoudre avant toute publication publique ou sur les stores.
+- Licence des modèles 3D : trouvée le 10 déc. (1DesignTool, StoicSoft : usage commercial permis, crédit non obligatoire, mais redistribuer les fichiers seuls est interdit). Leur présence en clair dans le dépôt public est à faire confirmer par StoicSoft avant toute publication sur les stores.
 
 🔍 **Audit de code en fin de milestone** (skill `code-audit`) : fin du socle, avant d'empiler les couches suivantes.
 

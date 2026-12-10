@@ -54,27 +54,11 @@ body {
   height: 100dvh;
 }
 
-/* Panneau provisoire en haut à droite, en petit, sous la mini-carte (12 + 140 + 8 px) :
-   version, images par seconde, vue affichée. En bas, il cachait le scooter sur un téléphone. */
-#infos {
-  position: fixed;
-  top: calc(160px + env(safe-area-inset-top));
-  right: calc(8px + env(safe-area-inset-right));
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(17, 24, 39, 0.7);
-  color: var(--texte-2);
-  font-size: 11px;
-  text-align: right;
-  max-width: 32vw; /* les longues lignes passent à la ligne au lieu d'atteindre le score */
-  font-variant-numeric: tabular-nums;
-  white-space: pre-line; /* le panneau a deux lignes, séparées par \n */
-  pointer-events: none;
-}
-
 /* =========================================================
    HUD (M4.1) — disposition de Docs/Design/maquette-hud.svg (paysage 844 × 390).
    Marges : 12 px plus les zones sûres de l'écran (encoche, bords arrondis).
+   M5.4 : tout le haut (pause, heure, sacoche, score, mini-carte) réduit d'environ un tiers,
+   pour laisser voir la rue ; les clignotants et le frein gardent leur taille (on les touche).
    ========================================================= */
 #hud {
   position: fixed;
@@ -99,35 +83,42 @@ body {
   left: calc(12px + env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
-#hud-temps { display: flex; align-items: center; gap: 12px; }
+#hud-temps { display: flex; align-items: center; gap: 10px; }
 
-/* Bouton pause : deux barres dessinées en CSS (::before et ::after), 48 px (F-111). */
+/* Bouton pause : deux barres dessinées en CSS (::before et ::after), 36 px. */
+/* Dessiné en 36 px (discret), mais on peut le toucher sur 48 px (taille conseillée pour un doigt) :
+   6 px de marge intérieure transparente tout autour (le fond s'arrête au contenu), et une marge
+   extérieure de -6 px pour que le reste du HUD reste placé comme si le bouton faisait 36 px. */
 #bouton-pause {
   width: 48px;
   height: 48px;
-  border-radius: 10px;
+  box-sizing: border-box;       /* les 48 px comprennent la marge intérieure */
+  padding: 6px;
+  margin: -6px;
+  border-radius: 14px;          /* 14 - 6 = 8 px d'arrondi au bord du dessin */
   background: var(--panneau);
+  background-clip: content-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 #bouton-pause::before,
 #bouton-pause::after {
   content: '';
-  width: 6px;
-  height: 20px;
+  width: 5px;
+  height: 15px;
   border-radius: 1px;
   background: var(--texte);
 }
 
-#hud-heure { font-size: 32px; line-height: 1; color: var(--joueur); }
+#hud-heure { font-size: 22px; line-height: 1; color: var(--joueur); }
 #barre-temps {
-  width: 140px;
-  height: 6px;
-  margin-top: 6px;
+  width: 100px;
+  height: 5px;
+  margin-top: 5px;
   border-radius: 3px;
   background: var(--asphalte);
   overflow: hidden;
@@ -141,26 +132,26 @@ body {
 }
 @keyframes clignoter { to { opacity: 0.2; } }
 
-/* Sacoche : 3 cases de 48 px. Vide : contour pointillé gris, symbole invisible.
+/* Sacoche : 3 cases de 34 px. Vide : contour pointillé gris, symbole invisible.
    Chargée (classe « chargee ») : contour et symbole de la couleur du colis. */
-#hud-sacoche { display: flex; gap: 8px; }
+#hud-sacoche { display: flex; gap: 6px; }
 .case {
   box-sizing: border-box;
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
   border: 2px dashed var(--texte-2);
   background: var(--panneau);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 16px;
   color: transparent;
   text-shadow: none;
 }
-.case.chargee { border: 3px solid var(--couleur); color: var(--couleur); }
+.case.chargee { border: 2px solid var(--couleur); color: var(--couleur); }
 /* La destination du guidage : contour plus épais, case un peu agrandie. */
-.case.chargee.destination { border-width: 5px; transform: scale(1.1); }
+.case.chargee.destination { border-width: 4px; transform: scale(1.1); }
 
 /* --- Sous les pouces : les clignotants ↰ et ↱ (F-019) ---
    Toutes les règles commencent par « #hud » : sinon « #hud button » (plus précise) l'emporterait
@@ -177,12 +168,27 @@ body {
   background: var(--panneau);
   border: 3px solid transparent;
   color: var(--texte);
+  overflow: hidden;   /* le remplissage de l'appui reste dans les coins arrondis */
   touch-action: none; /* le doigt peut rester posé sans que le navigateur s'en serve */
 }
 #bouton-gauche { left: calc(20px + env(safe-area-inset-left)); }
 #bouton-droite { right: calc(20px + env(safe-area-inset-right)); }
 #hud .clignotant:active { transform: scale(0.93); } /* il s'enfonce sous le doigt */
-#hud .clignotant svg { width: 44px; height: 44px; }
+#hud .clignotant svg { position: relative; width: 44px; height: 44px; } /* « relative » : par-dessus le remplissage */
+/* Pendant l'appui (classe « appuye », posée par commandes.js), le bouton se remplit de cyan
+   depuis le bas, en --duree-appui (COMMANDES.dureeAppuiLong, écrite par interface.js) :
+   plein, le clignotant s'allume ; lâché avant, c'est un changement de voie. */
+#hud .clignotant::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--joueur);
+  opacity: 0.4;
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+#hud .clignotant.appuye::before { animation: remplir var(--duree-appui) linear forwards; }
+@keyframes remplir { to { transform: scaleY(1); } }
 #hud .clignotant path {
   fill: none;
   stroke: currentColor; /* la couleur de la flèche, donnée par « color » */
@@ -193,14 +199,16 @@ body {
 /* Cerclé de jaune : le virage qui mène à la destination. */
 #hud .clignotant.conseille { color: var(--colis-1); border-color: var(--colis-1); }
 /* Allumé : il clignote en cyan (la couleur du joueur), comme un clignotant de scooter. */
-#hud .clignotant.choisi { animation: clignoter 0.8s steps(1) infinite; }
+#hud .clignotant.choisi { animation: clignotant-allume 0.8s steps(1) infinite; }
 /* « steps(1) » : chaque moitié garde ses couleurs, sans fondu (allumé 0,4 s, éteint 0,4 s). */
-@keyframes clignoter {
+/* Nom distinct de « clignoter » (la barre de temps) : deux @keyframes du même nom, le second écrase le premier. */
+@keyframes clignotant-allume {
   0%  { background: var(--joueur); color: var(--nuit); }
   50% { background: var(--panneau); color: var(--joueur); }
 }
-/* Ce côté ne mène nulle part au prochain carrefour (bord de la ville) : effacé, il ne répond plus. */
-#hud .clignotant.inutile { opacity: 0.25; pointer-events: none; }
+/* Pas de rue de ce côté au prochain carrefour (bord de la ville) : effacé. Il reste touchable,
+   car un toucher bref change encore de voie (un appui long, lui, finirait tout droit). */
+#hud .clignotant.inutile { opacity: 0.4; }
 
 /* --- En haut à droite : la mini-carte (sa taille est réglée par minicarte.js, CONFIG.MINICARTE) --- */
 #mini-carte {
@@ -224,8 +232,8 @@ body {
   flex-direction: column;
   align-items: center;
 }
-#hud-score-titre { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--texte-2); }
-#hud-score-valeur { font-size: 28px; line-height: 1.1; color: var(--texte); }
+#hud-score-titre { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--texte-2); }
+#hud-score-valeur { font-size: 20px; line-height: 1.1; color: var(--texte); }
 
 /* --- À droite, au-dessus de ↱ : le frein, 64 px, rouge quand il est tenu --- */
 /* Centré sur ↱ (84 × 72 px, à 20 px du bord) et 14 px au-dessus : 20 + 72 + 14 = 106 px du bas. */
@@ -282,8 +290,6 @@ body {
 body[data-ecran='chargement'] #hud,
 body[data-ecran='accueil'] #hud,
 body[data-ecran='credits'] #hud { display: none; }
-/* Le panneau de mesures (provisoire) ne sert qu'en partie : sur les écrans, il gênerait la lecture. */
-body:not([data-ecran='partie']) #infos { display: none; }
 
 /* « MIDNIGHT » en blanc, « DELIVERY » en cyan, comme sur le dossier. */
 .titre-jeu {

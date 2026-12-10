@@ -28,14 +28,14 @@ export const CONFIG = {
 
   // --- Mini-carte (F-063, F-036) : en haut à droite, elle tourne avec le scooter (le haut = devant) ---
   MINICARTE: {
-    taille: 140,            // px (pixels CSS) : côté de la carte
+    taille: 112,            // px (pixels CSS) : côté de la carte (140 avant M5.4 : trop envahissante)
     largeurVue: 250,        // m de ville montrés d'un bord à l'autre (la ville en fait 350)
-    margeBord: 15,          // px : un colis plus loin que la carte reste collé au bord, à cette distance
+    margeBord: 13,          // px : un colis plus loin que la carte reste collé au bord, à cette distance
                             //   (assez pour que le cercle de la destination ne soit pas coupé)
-    rayonSymbole: 7,        // px : taille des symboles ● ▲ ■ ◆ (le rond fait 14 px de large)
+    rayonSymbole: 6,        // px : taille des symboles ● ▲ ■ ◆ (le rond fait 12 px de large)
     agrandiDestination: 1.4, // la destination du guidage est dessinée 1,4 fois plus grande, cerclée de blanc
     rayonToucher: 24,       // px : un toucher choisit le symbole le plus proche à moins de cette distance
-    tailleScooter: 9,       // px : demi-longueur de la flèche du scooter, au centre
+    tailleScooter: 8,       // px : demi-longueur de la flèche du scooter, au centre
   },
 
   // --- Médailles (F-005) : points à atteindre, du plus petit au plus grand (provisoire :
@@ -93,9 +93,9 @@ export const CONFIG = {
     reprise: 6,             // m/s² : regain de vitesse au lâcher du frein (de 5 à 12 m/s en ~1,2 s)
   },
 
-  // --- Commandes (F-011, F-012) ---
+  // --- Commandes (F-011, F-012, F-019) ---
   COMMANDES: {
-    seuilGlissement: 30,    // px (pixels CSS) parcourus de côté par le pouce pour changer de voie (provisoire)
+    dureeAppuiLong: 0.35,   // s : sur ↰ ↱, un appui plus court change de voie ; tenu jusque-là, il allume le clignotant
   },
 
   // --- Trafic et chocs (F-040 à F-045) ---
