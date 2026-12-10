@@ -45,6 +45,11 @@ export const CONFIG = {
     vitesseFrein: 5,        // m/s en freinant (provisoire)
   },
 
+  // --- Commandes (F-011, F-012) ---
+  COMMANDES: {
+    seuilGlissement: 30,    // px (pixels CSS) parcourus de côté par le pouce pour changer de voie (provisoire)
+  },
+
   // --- Trafic et chocs (F-040 à F-045) ---
   TRAFIC: {
     nombreVoitures: 20,     // voitures créées au départ puis réutilisées (provisoire)
@@ -100,6 +105,8 @@ export const CONFIG = {
     hauteurVisee: 1,        // m : …à cette hauteur
     amorti: 0.13,           // s : temps de réaction dans les virages ; la caméra rattrape 95 %
                             //   de son retard en 3 fois ce temps, soit 0,4 s (DESIGN.md › Animations)
+    amortiCote: 0.08,       // s : léger retard sur les côtés, pour voir le scooter glisser d'une voie
+                            //   à l'autre (jusqu'à 1,5 m du centre), recentré en 0,4 s (provisoire)
     champDeVision: 60,      // degrés (angle vertical de la caméra)
     procheMin: 0.1,         // m : en dessous, rien n'est dessiné
     loin: 1000,             // m : au-delà, rien n'est dessiné. Assez loin pour voir le campanile

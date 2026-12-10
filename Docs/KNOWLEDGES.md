@@ -66,7 +66,7 @@ Problèmes classiques de ce type de projet (Three.js, navigateur mobile, PWA). I
 **Mots-clés** : tactile, scroll, zoom, double tap, swipe
 - **Symptômes** : la page bouge, rebondit ou zoome pendant le jeu ; le glissement est parfois ignoré.
 - **Causes** : comportement par défaut du navigateur au toucher.
-- **Remèdes** : `touch-action: none` sur le jeu, `preventDefault()` dans des écouteurs `{ passive: false }`, `user-scalable=no` dans la balise viewport.
+- **Remèdes** : `touch-action: none` sur le jeu, `preventDefault()` dans des écouteurs `{ passive: false }`, `user-scalable=no` dans la balise viewport. Safari sur iPhone ignore `user-scalable=no` pour le pincement : bloquer aussi l'événement `gesturestart` (fait dans `commandes.js`, M2.2).
 
 ### P-05 — Aucun son sur iPhone
 **Mots-clés** : audio, Safari, iOS, AudioContext, suspended, muet

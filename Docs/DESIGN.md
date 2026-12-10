@@ -186,7 +186,7 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 Personnage en blocs (cubes) fabriqué dans le code (`js/livreur.js`) : casque `--joueur` (cyan), veste `--veste`, pantalon `--pantalon`, visage `--peau`. Assis sur la selle, buste penché de 17° vers l'avant, bras tendus jusqu'aux poignées, pieds sur le plancher. Vu de derrière, on voit surtout le casque cyan au-dessus du coffre de livraison : c'est le repère du joueur. Il penchera légèrement dans les virages (M2.3).
 
 ### Caméra
-Basse, juste derrière le scooter, comme dans la référence `Design/reference-camera-3e-personne.jpg` : 2,2 m de haut, 4,5 m derrière, elle vise un point à 1 m de haut, 8 m devant. Le scooter occupe le bas de l'écran, au centre, et laisse voir la rue loin devant. Réglages dans `CONFIG.CAMERA`.
+Basse, juste derrière le scooter, comme dans la référence `Design/reference-camera-3e-personne.jpg` : 2,2 m de haut, 4,5 m derrière, elle vise un point à 1 m de haut, 8 m devant. Le scooter occupe le bas de l'écran, au centre, et laisse voir la rue loin devant. Quand il change de voie, la caméra le suit avec un léger retard : il s'écarte du centre (1,5 m au plus) puis revient au centre en 0,4 s, ce qui rend le glissement lisible. Réglages dans `CONFIG.CAMERA`.
 
 ### Icônes d'interface
 Dessinées en SVG dans le code (pause, son, flèches, symboles ● ▲ ■ ◆), trait épais, coins arrondis.

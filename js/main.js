@@ -1,6 +1,7 @@
 // =========================================================
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
-// M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt.
+// M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt ;
+// le joueur change de voie au doigt ou au clavier.
 // =========================================================
 
 import * as THREE from 'three';
@@ -12,6 +13,7 @@ import { creerVille } from './ville.js';
 import { creerBatiments } from './batiments.js';
 import { creerReverberes } from './reverberes.js';
 import { creerJoueur } from './joueur.js';
+import { creerCommandes } from './commandes.js';
 import { creerCameraJoueur } from './camera.js';
 import { creerVueDessus } from './debogage.js';
 
@@ -65,6 +67,7 @@ async function demarrer() {
   creerReverberes(scene, ville);
   const joueur = creerJoueur(scene, ville, modeles);
   const cameraJoueur = creerCameraJoueur(camera, joueur);
+  const commandes = creerCommandes(canvas);
   const vueDessus = creerVueDessus(scene, ville);
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---
@@ -76,6 +79,11 @@ async function demarrer() {
     const delta = Math.max(0, Math.min((maintenant - tempsPrecedent) / 1000, CONFIG.PERF.deltaMax));
     tempsPrecedent = maintenant;
 
+    // Les intentions du joueur d'abord, pour que le scooter y réponde dès cette image.
+    for (const intention of commandes.prendre()) {
+      if (intention === 'voieGauche') joueur.changerVoie(-1);
+      if (intention === 'voieDroite') joueur.changerVoie(+1);
+    }
     joueur.avancer(delta);
     cameraJoueur.suivre(delta); // après le scooter : la caméra le suit là où il vient d'arriver
     const cameraActive = vueDessus.active() ? vueDessus.camera : camera;

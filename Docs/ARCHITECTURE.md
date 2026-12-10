@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M2.1 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/livreur.js`, `js/camera.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M2.2 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -181,11 +181,12 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : les immeubles identiques sont dessinés en une fois (`InstancedMesh`). La disposition est tirée au hasard avec une graine fixe, pour que la ville soit la même à chaque partie (on apprend la carte).
 
 ### joueur.js — scooter sur rails
-- **Rôle** : position du scooter sur le graphe, avance automatique ; à venir : changement de voie en douceur (M2.2), verrou de virage et demi-tour en bord de ville (M2.3), frein (M2.4), turbo (M7).
+- **Rôle** : position du scooter sur le graphe, avance automatique, changement de voie en douceur ; à venir : verrou de virage et demi-tour en bord de ville (M2.3), frein (M2.4), turbo (M7).
+- **Changement de voie** : `voie` est la voie visée (entier), `ecartVoies` la position de côté réelle, comptée en voies (nombre à virgule). Le glissement dure `JOUEUR.dureeChangementVoie` (0,18 s) sur une courbe « ease-out » (`ralentirEnFin`) : rapide au début, doux à l'arrivée. Un 2e changement pendant un glissement repart de la position du moment, sans saut. Vers l'extérieur de la voie du bord : rien ne se passe.
 - **Position** : le carrefour qu'on vient de quitter, la direction prise (`nord`, `est`, `sud`, `ouest`), la distance parcourue depuis ce carrefour (m) et la voie (-1 gauche, 0 milieu, +1 droite). Le scooter est placé au milieu de la route, décalé de `voie × largeurVoie` vers sa droite, et tourné vers sa direction (le modèle regarde vers +z).
-- **Fonction** : `creerJoueur(scene, ville, modeles)` renvoie `objet` (le scooter, avec le livreur en enfant) et `avancer(delta)`.
+- **Fonction** : `creerJoueur(scene, ville, modeles)` renvoie `objet` (le scooter, avec le livreur en enfant), `changerVoie(sens)` (-1 à gauche, +1 à droite) et `avancer(delta)`.
 - **Provisoire (M2.1)** : au carrefour, `choisirDirection` prend tout droit, sinon à droite, sinon à gauche, sinon demi-tour : le scooter fait le tour de la ville. Le virage est instantané (un quart de tour d'un coup) ; l'arc de cercle arrive en M2.3.
-- **Dépend de** : `ville.js` (`DIRECTIONS`, `noeudEn`), `chargement.js` (`creerObjet`), `livreur.js`, `config.js` (`JOUEUR.depart`, `JOUEUR.vitesse`) ; plus tard `commandes.js`.
+- **Dépend de** : `ville.js` (`DIRECTIONS`, `noeudEn`), `chargement.js` (`creerObjet`), `livreur.js`, `config.js` (`JOUEUR`, `VILLE.voies`, `VILLE.largeurVoie`). Ne lit pas `commandes.js` : c'est `main.js` qui lui transmet les intentions.
 - **Points d'attention** : la direction est enregistrée au passage de la ligne de verrou, puis appliquée au carrefour, quelle que soit la voie à ce moment-là (M2.3). Au carrefour, la distance qui dépasse est reportée sur la rue suivante (`while` : une image très lente peut faire passer deux carrefours).
 
 ### livreur.js — le livreur en blocs
@@ -195,13 +196,16 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 
 ### camera.js — caméra 3e personne
 - **Rôle** : place la caméra du jeu derrière le scooter, basse (`CAMERA.hauteur`), à `CAMERA.distanceDerriere`, et la fait regarder un point devant lui (`viseeDevant`, `hauteurVisee`).
-- **Amorti** : seul l'angle de la caméra est amorti ; il rattrape celui du scooter d'une part `1 − e^(−delta / amorti)` de son retard à chaque image (la même douceur à 30 ou 60 images/s), par le chemin le plus court. La position suit le scooter sans retard : en ligne droite, la caméra ne flotte pas.
+- **Amorti** : seul l'angle de la caméra est amorti ; il rattrape celui du scooter d'une part `1 − e^(−delta / amorti)` de son retard à chaque image (la même douceur à 30 ou 60 images/s), par le chemin le plus court. La caméra suit un point qui rejoint le scooter tout de suite dans le sens de la marche (en ligne droite, elle ne flotte pas), mais avec un léger retard sur les côtés (`amortiCote`, 0,08 s) : pendant un changement de voie, le scooter s'écarte jusqu'à 1,5 m du centre de l'écran, puis la caméra le recentre en 0,4 s.
 - **Fonction** : `creerCameraJoueur(camera, joueur)` renvoie `suivre(delta)`, à appeler après `joueur.avancer(delta)`.
 - **Dépend de** : `config.js` (`CAMERA`)
 
 ### commandes.js — entrées
-- **Rôle** : traduit le toucher et le clavier en **intentions** (`voieGauche`, `voieDroite`, `freiner`, `turbo`, `pause`). Le reste du jeu ne lit que ces intentions.
-- **Points d'attention** : moitié gauche de l'écran = glissement ; boutons à droite. `touch-action: none` et écouteurs `{ passive: false }` pour empêcher le défilement et le zoom.
+- **Rôle** : traduit le toucher et le clavier en **intentions** : `voieGauche`, `voieDroite` (M2.2) ; plus tard `freiner`, `turbo`, `pause`. Le reste du jeu ne lit que ces intentions.
+- **Fonction** : `creerCommandes(zone)` (la zone est le canvas) renvoie `prendre()`, qui rend les intentions arrivées depuis l'image précédente, dans l'ordre, puis vide la liste. `main.js` la lit au début de chaque image.
+- **Glissement** : un doigt posé sur la **moitié gauche** est suivi (par son `pointerId`, ce qui permet un 2e doigt sur les boutons de droite). Dès qu'il s'est déplacé de `COMMANDES.seuilGlissement` (30 px) sur le côté, et plus de côté que vers le haut ou le bas, l'intention part, sans attendre que le doigt se lève. Ensuite ce doigt ne compte plus : **un glissement = une voie**, il faut le lever pour changer encore. Événements « pointer » : la souris marche aussi, pour tester.
+- **Clavier** : flèches gauche / droite, Q / D (`e.key`, donc la lettre écrite sur la touche, en AZERTY comme en QWERTY). Une touche gardée enfoncée ne compte qu'une fois (`e.repeat` ignoré).
+- **Points d'attention** : `touch-action: none` (CSS) et `user-scalable=no` (viewport) bloquent déjà défilement et zoom ; `commandes.js` ajoute `preventDefault()` sur `touchmove` (écouteur `{ passive: false }`) et sur `gesturestart` (pincement de Safari), piège P-04.
 
 ### trafic.js — véhicules et dangers
 - **Rôle** : fait rouler les voitures sur le graphe (voie de droite dans le sens du joueur, voie de gauche en sens inverse), place les plots, détecte chocs et « Frôlé ! ».
@@ -260,7 +264,7 @@ flowchart LR
 
 ## Flux de données
 Une image de jeu (environ 1/60 s) :
-1. `commandes.js` lit le doigt ou le clavier → intentions.
+1. `commandes.js` a noté les intentions du doigt ou du clavier ; `main.js` les prend et les transmet à `joueur.js` (`changerVoie`).
 2. `joueur.js` avance le scooter sur son segment, applique le changement de voie, enregistre la direction au passage de la ligne de verrou, choisit le segment suivant au carrefour.
 3. `trafic.js` avance les véhicules, teste chocs et frôlés avec la position du joueur → événements.
 4. `missions.js` fait baisser chrono et pourboires, traite les événements (−5 s, +10), détecte dépôt et adresses → chargement, livraison, score.
@@ -290,7 +294,9 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-09 | Brouillard de 20 à 90 m (au lieu de 10 à 60) | Avec des rues de 50 m, il faut voir le carrefour suivant pour choisir sa voie avant la ligne de verrou ; pire cas mesuré : 179 000 triangles d'immeubles | 60 m (carrefour suivant caché), 110 m (230 000 triangles, trop près du budget) |
 | 2026-12-09 | Réverbères en lumière simulée (tache au sol additive) | Des centaines de vraies lampes sont impossibles sur téléphone | Quelques vraies lampes qui suivent le joueur (plus complexe, à garder pour plus tard si besoin) |
 | 2026-12-09 | Tri des immeubles visibles fait par le jeu, à chaque image | Un `InstancedMesh` est dessiné en entier dès qu'un exemplaire est visible (2 millions de triangles) | Découper la ville en quartiers fusionnés (beaucoup plus de mémoire) |
-| 2026-12-10 | Caméra : seul l'angle est amorti, la position suit le scooter sans retard | En ligne droite, la caméra reste exactement à la même place derrière le scooter (pas de flottement) ; dans un virage, elle tourne en ~0,4 s | Amortir aussi la position (le scooter s'éloigne puis se rapproche à chaque accélération) ; caméra rigide (virages brutaux, mal de mer) |
+| 2026-12-10 | Caméra : l'angle est amorti, la position suit le scooter sans retard dans le sens de la marche | En ligne droite, la caméra reste exactement à la même place derrière le scooter (pas de flottement) ; dans un virage, elle tourne en ~0,4 s | Amortir aussi la position vers l'avant (le scooter s'éloigne puis se rapproche à chaque freinage) ; caméra rigide (virages brutaux, mal de mer) |
+| 2026-12-10 | Caméra : léger retard sur les côtés (0,08 s) | Avec une caméra collée au scooter, c'est la ville qui glisse et le changement de voie se lit mal ; avec ce retard, on voit le scooter s'écarter puis la caméra le recentrer | 0,15 s (le scooter frôlait le bord de l'écran) ; aucun retard |
+| 2026-12-10 | Glissement : la voie change dès le seuil de 30 px passé, une seule fois par doigt | Réaction immédiate, sans attendre que le doigt se lève ; impossible de changer de deux voies sans le vouloir | Changer au lever du doigt (plus lent) ; une voie de plus à chaque nouveau seuil parcouru (risque de doubler) |
 | 2026-12-10 | Livreur fusionné en un seul objet, enfant du scooter | Un seul dessin de plus ; il suit le scooter sans calcul | Un objet par membre (14 dessins), modèle 3D externe (aucun dans les ressources) |
 
 ## À préciser

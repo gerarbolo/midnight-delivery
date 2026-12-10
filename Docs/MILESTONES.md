@@ -9,7 +9,7 @@ Dernière mise à jour : 2026-12-09
 |---|---|---|---|---|---|
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 fait avec M1 ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
-| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 1/4 | | 🚧 |
+| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 2/4 | | 🚧 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
@@ -140,14 +140,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : le scooter roule tout droit dans une rue et la caméra le suit sans à-coups.
 - **Terminée le** : 2026-12-10. Simulation de 5 minutes de conduite (dont des images lentes de 0,1 s) : le scooter va exactement à 12 m/s, ne sort jamais des routes, et en ligne droite la caméra le suit à la même vitesse, sans à-coup. Provisoire jusqu'à M2.3 : au carrefour, tout droit sinon à droite (le scooter fait le tour de la ville), virage instantané que la caméra adoucit en 0,4 s. Vue du joueur : 25 dessins, 157 000 à 171 000 triangles, sans erreur ; ville identique à la référence. `debogage.js` réduit à la vue de dessus (touche V, `?vue=dessus`) ; MORT-01 et TAI-02 de l'audit traités. Mesure sur téléphone : à faire.
 
-### M2.2 — Changer de voie · 📝
+### M2.2 — Changer de voie · ✅
 - **Fonctionnalités** : F-011, F-012, F-102
 - **Tâches** :
-  - [ ] `commandes.js` : glissement sur la moitié gauche, flèches et Q/D au clavier → intentions
-  - [ ] Passage en douceur d'une voie à l'autre (0,18 s)
-  - [ ] Bloquer défilement et zoom de la page
+  - [x] `commandes.js` : glissement sur la moitié gauche, flèches et Q/D au clavier → intentions
+  - [x] Passage en douceur d'une voie à l'autre (0,18 s)
+  - [x] Bloquer défilement et zoom de la page
 - **Critère de fin** : sur téléphone, un glissement = une voie, sans rater ni doubler ; même chose au clavier.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. 12 cas vérifiés sur `commandes.js` avec de faux doigts et de fausses touches : glissement de 40 px = 1 voie ; long glissement aller-retour sans lever = 1 voie ; 29 px ou glissement vertical = rien ; moitié droite ignorée ; 2e doigt à droite sans effet sur le 1er ; touche gardée enfoncée = 1 voie ; Q, D et flèches reconnues ; défilement et pincement bloqués. Glissement mesuré : 3,5 m en 0,18 s, sans dépasser ; contre la voie du bord, rien ne se passe ; un 2e glissement pendant le 1er repart sans saut. Caméra : retard sur les côtés réglé à 0,08 s après comparaison d'images (0,15 s faisait frôler le bord de l'écran au scooter). Vue du joueur : 25 dessins, ~170 000 triangles, sans erreur. Provisoire jusqu'à M2.3 : au carrefour, un scooter sur une voie de côté fait un saut de quelques mètres en tournant. Test au doigt sur téléphone : à faire.
 
 ### M2.3 — Verrou de virage et carrefours · 📝
 - **Fonctionnalités** : F-013, F-014, F-015

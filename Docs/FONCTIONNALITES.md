@@ -14,7 +14,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
 |---|---|---|---|---|---|---|
 | Partie et règles | 6 | 4 | 2 | 0 | 0 | 0 |
-| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 1 |
+| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 3 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 5 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 0 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 0 |
@@ -25,7 +25,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **7** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **9** |
 
 ---
 
@@ -43,8 +43,8 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
 | F-010 | Le scooter avance seul le long des rues (conduite sur rails) | 🔴 | ✅ | M2 | `joueur.js` (M2.1) : 12 m/s, au milieu de la route. Virages en arc en M2.3 |
-| F-011 | Le joueur change de voie en glissant le pouce gauche vers la gauche ou la droite (3 voies) | 🔴 | 📝 | M2 | Un glissement = une voie |
-| F-012 | Sur ordinateur, le joueur change de voie avec les flèches gauche/droite ou Q/D | 🔴 | 📝 | M2 | Pour tester |
+| F-011 | Le joueur change de voie en glissant le pouce gauche vers la gauche ou la droite (3 voies) | 🔴 | ✅ | M2 | Un glissement = une voie. `commandes.js` (M2.2) : seuil de 30 px, moitié gauche de l'écran, glissement de 0,18 s |
+| F-012 | Sur ordinateur, le joueur change de voie avec les flèches gauche/droite ou Q/D | 🔴 | ✅ | M2 | Pour tester. Touche gardée enfoncée = une seule voie (M2.2) |
 | F-013 | La voie occupée en passant la ligne de verrou, 10 m avant le carrefour, fixe la direction : gauche, droite, ou tout droit au milieu | 🔴 | 📝 | M2 | |
 | F-014 | Après la ligne de verrou, le joueur peut encore esquiver sans changer la route choisie | 🔴 | 📝 | M2 | |
 | F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | 📝 | M2 | |
@@ -152,7 +152,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|
 | F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | ✅ | M0 | https://gerarbolo.github.io/midnight-delivery/ (vérifié le 9 déc.) |
 | F-101 | Le jeu reste fluide sur un téléphone de milieu de gamme (viser 60 images/s, jamais sous 30) | 🔴 | 🚧 | M1 | Vérifié à chaque milestone. Fin de M1 : Android 60, iPhone 30 images/s (ville seule) |
-| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | 📝 | M2 | |
+| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | 🚧 | M2 | Changer de voie : fait (M2.2). Frein : M2.4 ; pause : M5 |
 | F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 📝 | M5 | |
 | F-104 | L'interface évite l'encoche et les bords arrondis de l'écran | 🟠 | 📝 | M5 | |
 | F-105 | Une fois installé, le jeu fonctionne sans connexion | 🟡 | 📝 | M8 | |
