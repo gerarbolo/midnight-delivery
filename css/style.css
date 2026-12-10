@@ -8,6 +8,10 @@
   --texte: #E8EEF6;    /* texte principal */
   --texte-2: #9AA8BD;  /* texte secondaire */
   --danger: #F472A6;   /* rose : erreurs, chocs */
+  --joueur: #4DE3DC;   /* cyan : l'heure, le joueur */
+  --colis-1: #FCD27B;  /* jaune ● */
+  --colis-2: #FFA552;  /* orange ▲ */
+  --colis-3: #C6E95B;  /* vert-jaune ■ */
 }
 
 /* La page ne doit jamais défiler ni rebondir : le jeu occupe tout l'écran. */
@@ -51,6 +55,43 @@ body {
   white-space: pre-line; /* le panneau a deux lignes, séparées par \n */
   pointer-events: none;
 }
+
+/* Affichage provisoire en haut à droite (M3.2) : heure, score, sacoche. */
+#hud {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  display: flex;
+  gap: 16px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(17, 24, 39, 0.7);
+  font-size: 22px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums; /* les chiffres ne tremblent pas en changeant */
+  pointer-events: none;               /* le doigt passe au travers, vers le jeu */
+}
+#hud-heure { color: var(--joueur); }
+#hud-sacoche { display: flex; gap: 6px; }
+.colis-1 { color: var(--colis-1); }
+.colis-2 { color: var(--colis-2); }
+.colis-3 { color: var(--colis-3); }
+
+/* Message de fin, à minuit : par-dessus tout l'écran. */
+#fin {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 24, 39, 0.8);
+  text-align: center;
+}
+#fin[hidden] { display: none; } /* sinon « display: flex » l'emporterait sur l'attribut hidden */
+#fin-titre { margin: 0; font-size: 48px; font-weight: 900; color: var(--joueur); }
+#fin-bilan { margin: 12px 0; font-size: 24px; font-variant-numeric: tabular-nums; }
+#fin-rejouer { margin: 0; font-size: 16px; color: var(--texte-2); }
 
 /* Zone d'erreurs : visible seulement s'il y a une erreur. */
 #erreurs {

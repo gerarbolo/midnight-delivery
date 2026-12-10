@@ -12,6 +12,8 @@ export const CONFIG = {
     duree: 120,             // s réelles : de 23:00 à minuit
     heureDebut: 23 * 60,    // minutes depuis 0:00 (23:00)
     heureFin: 24 * 60,      // minutes depuis 0:00 (minuit)
+    delaiRejouer: 1.5,      // s après minuit avant qu'un toucher relance la partie (un pouce encore
+                            //   posé pour freiner ne doit pas effacer le bilan aussitôt)
   },
 
   // --- Ville (F-020, F-021) ---

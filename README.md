@@ -2,7 +2,7 @@
 
 Jeu d'arcade 3D pour téléphone, à jouer en paysage dans le navigateur. Il est 23 h, et vous livrez des colis en scooter dans une ville européenne de nuit avant minuit.
 
-> **État** : en développement. La version en ligne montre pour l'instant le scooter qui roule tout seul dans la ville de nuit : on change de voie, on choisit où tourner, et en passant devant un dépôt (colonne cyan ◆) la sacoche se remplit de 3 colis dont les adresses s'allument (colonnes ● ▲ ■). La livraison arrive bientôt.
+> **État** : en développement. La version en ligne montre pour l'instant le scooter qui roule tout seul dans la ville de nuit : on change de voie, on choisit où tourner, en passant devant un dépôt (colonne cyan ◆) la sacoche se remplit de 3 colis dont les adresses s'allument (colonnes ● ▲ ■), et passer devant une adresse livre le colis (+100 points). La partie dure 2 minutes, de 23:00 à minuit. Le trafic arrive bientôt.
 
 ## Jouer
 - **En ligne** : https://gerarbolo.github.io/midnight-delivery/

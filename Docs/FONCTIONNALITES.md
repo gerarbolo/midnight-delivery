@@ -13,27 +13,27 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Résumé
 | Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
 |---|---|---|---|---|---|---|
-| Partie et règles | 6 | 4 | 2 | 0 | 0 | 0 |
+| Partie et règles | 6 | 4 | 2 | 0 | 0 | 2 |
 | Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 5 |
-| Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 3 |
+| Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 5 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 0 |
-| Score et progression | 7 | 2 | 1 | 4 | 0 | 0 |
+| Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
 | Interface en partie | 9 | 6 | 2 | 1 | 0 | 0 |
 | Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
 | Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **16** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **21** |
 
 ---
 
 ## Partie et règles
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-001 | La partie va de 23 h 00 à minuit en 120 secondes réelles ; le chrono tourne pendant tous les déplacements | 🔴 | 📝 | M3 | Durée dans `config.js` |
-| F-002 | À minuit pile, la partie s'arrête net et aucun colis n'est livré après | 🔴 | 📝 | M3 | Version simple en M3 ; 12 coups et ville qui s'éteint en M8 (F-090, F-091) |
+| F-001 | La partie va de 23 h 00 à minuit en 120 secondes réelles ; le chrono tourne pendant tous les déplacements | 🔴 | ✅ | M3 | Durée dans `config.js` (`PARTIE.duree`) ; fait en M3.2 |
+| F-002 | À minuit pile, la partie s'arrête net et aucun colis n'est livré après | 🔴 | ✅ | M3 | Fait en M3.2 : message « Minuit ! » provisoire, toucher l'écran pour rejouer ; 12 coups et ville qui s'éteint en M8 (F-090, F-091) |
 | F-003 | Le joueur peut mettre en pause (bouton en haut à gauche ou Échap) ; le chrono s'arrête | 🔴 | 📝 | M5 | |
 | F-004 | Le joueur peut recommencer depuis la pause ou le résultat ; tout est remis à zéro (positions, sacoche, chrono, score, pénalités) | 🔴 | 📝 | M5 | Test exigé par le dossier initial |
 | F-005 | Le score final donne une médaille bronze, argent ou or | 🟠 | 📝 | M5 | Paliers provisoires en M5, recalculés en M6 |
@@ -77,9 +77,9 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|
 | F-030 | Deux dépôts, aux bords opposés de la ville, ont chacun une camionnette garée devant | 🔴 | ✅ | M3 | `Van.glb`. M3.1 : au milieu des bords ouest et est, camionnette sur le trottoir |
 | F-031 | En passant devant un dépôt, la sacoche se remplit automatiquement jusqu'à 3 colis, pour 3 adresses différentes | 🔴 | ✅ | M3 | Une sacoche à moitié pleine se complète (décidé le 9 déc.). M3.1 : adresses à plus de 100 m, tirées au hasard à chaque partie |
-| F-032 | En passant devant l'adresse d'un colis, il est livré automatiquement | 🔴 | 📝 | M3 | Un colis ne rapporte qu'une fois |
+| F-032 | En passant devant l'adresse d'un colis, il est livré automatiquement | 🔴 | ✅ | M3 | Un colis ne rapporte qu'une fois ; fait en M3.2 |
 | F-033 | Chaque adresse est marquée par une colonne de lumière de la couleur de son colis (jaune, orange, vert-jaune), visible de loin ; les dépôts en cyan | 🔴 | ✅ | M3 | M3.1 : `colonnes.js`, symbole ● ▲ ■ ◆ au-dessus des toits |
-| F-034 | Il n'y a pas de plafond de colis : on livre jusqu'à minuit | 🔴 | 📝 | M3 | Remplace la victoire à 5 colis du dossier initial |
+| F-034 | Il n'y a pas de plafond de colis : on livre jusqu'à minuit | 🔴 | ✅ | M3 | Remplace la victoire à 5 colis du dossier initial |
 | F-035 | Chaque colis vaut 100 points plus un pourboire qui descend de 50 à 0 en 20 s, pour les 3 colis en même temps | 🟠 | 📝 | M6 | |
 | F-036 | Le joueur choisit sa destination en touchant un colis sur la mini-carte | 🟠 | 📝 | M4 | Par défaut : l'adresse la plus proche (décidé le 9 déc.) |
 | F-037 | Colis fragile : un choc fait perdre tout son pourboire | 🟡 | 📝 | M7 | |
@@ -98,7 +98,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Score et progression
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-050 | Chaque colis livré rapporte 100 points | 🔴 | 📝 | M3 | |
+| F-050 | Chaque colis livré rapporte 100 points | 🔴 | ✅ | M3 | Fait en M3.2 |
 | F-051 | Le meilleur score est gardé sur le téléphone | 🔴 | 📝 | M5 | |
 | F-052 | Les livraisons enchaînées donnent un combo x2, puis x3 ; livrer un colis dont le pourboire est tombé à 0 remet le combo à x1 | 🟠 | 📝 | M6 | Décidé le 9 déc. |
 | F-053 | Le score de toutes les parties s'additionne en un score cumulé | 🟡 | 📝 | M8 | |

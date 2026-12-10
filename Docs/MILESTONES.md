@@ -1,6 +1,6 @@
 # Plan de développement — Midnight Delivery
 
-Dernière mise à jour : 2026-12-09
+Dernière mise à jour : 2026-12-10
 
 > **Statut du plan** : validé le 9 déc. 2026. Délai retenu : **couche 1 (le socle) jouable et rendue pour la formation des 10 et 11 décembre 2026**, puis couches 2 à 4 et applications des stores après la formation.
 
@@ -10,7 +10,7 @@ Dernière mise à jour : 2026-12-09
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 fait avec M1 ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 4/4 | | ✅ |
-| M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 1/4 | | 🚧 |
+| M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 2/4 | | 🚧 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
 | M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
@@ -192,14 +192,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : passer devant un dépôt fait apparaître 3 colonnes de couleur dans la ville.
 - **Terminée le** : 2026-12-10. 336 adresses possibles (au moins une dans chacune des 112 rues), le point devant chaque porte vérifié au millimètre près. Dépôts au milieu des bords ouest et est ; le scooter part en passant devant le dépôt ouest. 9 cas vérifiés : sacoche pleine 1,4 s après le départ, 3 adresses différentes, aucune n'est un dépôt, toutes à plus de 100 m (121 à 184 m), 5 colonnes visibles ; sacoche pleine : rien ne change au dépôt suivant ; une case vide : elle seule se complète ; à 8,1 m de la porte, dans la rue voisine ou dans un carrefour : rien. Images : camionnette sur le trottoir sous sa colonne cyan, colonnes et symboles (● ▲ ■ ◆) lisibles au-dessus des toits. 28 dessins, ~140 000 triangles, sans erreur ; ville identique à la référence.
 
-### M3.2 — Livraison, chrono et score · 📝
+### M3.2 — Livraison, chrono et score · ✅
 - **Fonctionnalités** : F-001, F-002, F-032, F-034, F-050
 - **Tâches** :
-  - [ ] Livraison automatique devant l'adresse, +100 points, une seule fois par colis
-  - [ ] Chrono de 120 s, heure du jeu de 23:00 à 00:00, arrêt net à minuit
-  - [ ] Affichage provisoire (texte simple) : heure, score, sacoche
+  - [x] Livraison automatique devant l'adresse, +100 points, une seule fois par colis
+  - [x] Chrono de 120 s, heure du jeu de 23:00 à 00:00, arrêt net à minuit
+  - [x] Affichage provisoire (texte simple) : heure, score, sacoche
 - **Critère de fin** : une partie complète se joue de 23:00 à minuit ; le score compte les livraisons.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. Chrono vérifié en 8 cas : 23:00 au départ, 23:30 à 60 s, 23:59 à 119,95 s, 00:00 et fin à 120 s, rien ne bouge après minuit. Un robot a joué 3 parties complètes (graines 3, 11, 42) : 5, 4 et 4 colis livrés, score toujours égal à 100 × colis, aucune livraison loin de la porte. Équilibrage à noter : environ 4 à 5 colis par partie en conduisant bien. Dans la page : heure, score et sacoche en haut à droite ; à minuit, message « Minuit ! » avec le bilan ; toucher l'écran (après 1,5 s) relance une partie. 28 dessins, ~140 000 triangles, sans erreur ; tous les tests précédents repassent (commandes 24/24, robot de conduite 46 carrefours sans erreur, missions 9/9, ville identique à la référence).
 
 ### M3.3 — Trafic · 📝
 - **Fonctionnalités** : F-040, F-042, F-043

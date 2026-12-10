@@ -141,6 +141,10 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - Boutons d'écran (Jouer, Reprendre, Rejouer) : pilule pleine cyan, texte `--nuit` en Lato Heavy, 56 px de haut minimum.
 - États : normal, appuyé (plus sombre et réduit à 95 %), désactivé (opacité 40 %).
 
+### HUD et message de fin provisoires (M3.2)
+- En attendant M4.1 : en haut à droite, sur une bande bleu nuit translucide (70 %), l'heure en cyan `--joueur`, le score en blanc (« 1 200 pts ») et les 3 cases de la sacoche (● ▲ ■ dans `--colis-1` à `--colis-3`, « – » si vide), 22 px, chiffres à chasse fixe.
+- À minuit : voile sombre sur tout l'écran, « Minuit ! » en cyan 48 px, le bilan (« 4 colis livrés · 400 points ») et « Toucher l'écran pour rejouer » en gris. Remplacé par l'écran de résultat en M5.1.
+
 ### Écrans
 | Écran | Contenu |
 |---|---|

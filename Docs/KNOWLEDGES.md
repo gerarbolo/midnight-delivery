@@ -1,6 +1,6 @@
 # Base de connaissances — bugs rencontrés
 
-Dernière mise à jour : 2026-12-09
+Dernière mise à jour : 2026-12-10
 
 À consulter **avant** de chercher la cause d'un bug : il est peut-être déjà connu.
 Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi, et la fausse piste), remèdes (ce qui a été fait, où).
@@ -10,6 +10,8 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 |---|---|---|---|
 | K-001 | Le compteur d'images/s n'affiche jamais moins de 10 | `main.js` | 2026-12-10 |
 | K-002 | Les modèles chargés arrivent dans un ordre qui change à chaque fois | `chargement.js` | 2026-12-10 |
+| K-003 | Une capture de test montre l'ancienne version d'un fichier | vérifications | 2026-12-10 |
+| K-004 | L'heure du jeu passe à la minute suivante une image trop tard | `chrono.js` | 2026-12-10 |
 
 ---
 
@@ -50,6 +52,18 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 **Remèdes**
 - Ne jamais parcourir `modeles` pour tirer au hasard ni pour décider d'un ordre : partir d'une liste fixe de `config.js` (comme `VILLE.immeubles`). Sinon, la ville tirée avec la graine (ou le trafic) changerait d'une partie à l'autre.
 - Pour tester, comparer des listes de modèles **triées**.
+
+### K-004 — L'heure du jeu passe à la minute suivante une image trop tard
+**Date** : 2026-12-10 · **Module** : `js/chrono.js` (`heure`) · **Mots-clés** : chrono, heure, arrondi, virgule flottante, Math.floor, 0.1 + 0.2
+
+**Symptômes**
+- Au test du chrono (M3.2), après 60 s de jeu à 60 images/s, l'heure affichait 23:29 au lieu de 23:30.
+
+**Causes**
+- L'ordinateur range les nombres à virgule en binaire, avec une toute petite erreur (comme `0.1 + 0.2` qui donne `0.30000000000000004`). Additionner 3 600 fois 1/60 s donne 59,9999… s, et `Math.floor` (arrondi vers le bas) tombait sur la minute d'avant.
+
+**Remèdes**
+- `heure()` ajoute une marge minuscule (`1e-6` minute, soit 0,06 ms) avant d'arrondir vers le bas. Règle générale : ne jamais comparer ou arrondir vers le bas un nombre obtenu par des additions répétées sans une petite marge.
 
 ---
 

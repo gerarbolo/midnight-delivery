@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M3.1 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M3.2 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/interface.js` (provisoire), `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -61,7 +61,8 @@ Jeux/
 │   ├── livreur.js          # personnage en blocs fabriqué dans le code
 │   ├── commandes.js        # glissement du pouce, boutons tactiles, clavier
 │   ├── trafic.js           # voitures, police, pompiers, plots, chocs, Frôlé !
-│   ├── missions.js         # dépôts, sacoche, adresses, pourboires, score, combo, chrono
+│   ├── missions.js         # dépôts, sacoche, livraisons, score ; pourboires et combo (M6)
+│   ├── chrono.js           # temps restant et heure du jeu (23:00 → 00:00)
 │   ├── adresses.js         # le point de la rue devant chaque bâtiment, choix des dépôts
 │   ├── colonnes.js         # colonnes de lumière et symboles au-dessus des dépôts et adresses
 │   ├── guidage.js          # chemin le plus court, flèche, flèches de carrefour
@@ -108,6 +109,8 @@ Correspondance précise de chaque voiture (familiale, break, 4x4, ancienne, mari
 - **Dépend de** : tous les modules
 - **Utilisé par** : `index.html`
 - **Points d'attention** : la boucle utilise le temps écoulé réel (`delta`) pour que la vitesse soit la même à 30 et à 60 images/s. `delta` est plafonné (ex. 0,1 s) pour éviter un saut après une pause du téléphone.
+- **Une image de partie** (`jouer(delta, jeu)`, M3.2) : si minuit est passé, rien ne bouge plus ; sinon le chrono avance, puis, s'il reste du temps, les commandes, le scooter et les missions ; enfin l'interface affiche heure, score et sacoche, et le message de fin si minuit vient de sonner. `jeu` regroupe `chrono`, `commandes`, `joueur`, `missions` et `hud`.
+- **Aujourd'hui** (M3.2) : seul l'état Partie existe ; à minuit, le message de fin s'affiche et toucher l'écran recharge la page. Les autres états arrivent en M5.
 
 États du jeu :
 ```mermaid
@@ -231,8 +234,9 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : collisions par simple distance sur la même voie (pas de physique). Un nombre fixe de voitures est créé au départ puis réutilisé, jamais recréé.
 
 ### missions.js — livraisons et score
-- **Rôle** : dépôts, sacoche (3 cases), tirage des adresses (M3.1) ; à venir : livraison, chrono et heure du jeu, score (M3.2), pourboires, combo (M6), colis fragiles/express (M7), médaille (M5).
-- **Fonction** : `creerMissions(scene, ville, placements, modeles, hasard = Math.random)` renvoie `mettreAJour(situation, x, z)` (à chaque image, après le scooter) et `sacoche()` (3 cases : `{ adresse }` ou `null`). `passeDevant(situation, adresse)` est exportée (servira à la livraison).
+- **Rôle** : dépôts, sacoche (3 cases), tirage des adresses (M3.1), livraison et score (M3.2) ; à venir : pourboires, combo (M6), colis fragiles/express (M7), médaille (M5).
+- **Fonction** : `creerMissions(scene, ville, placements, modeles, hasard = Math.random)` renvoie `mettreAJour(situation, x, z)` (à chaque image, après le scooter), `sacoche()` (3 cases : `{ adresse }` ou `null`), `score()` (points) et `livres()` (colis livrés). `passeDevant(situation, adresse)` est exportée.
+- **Livraison** : à chaque image, chaque colis de la sacoche dont on passe devant l'adresse est livré : sa case se vide, sa colonne s'éteint, `SCORE.livraison` (100) points. La case vide ne peut plus rien rapporter : un colis ne compte qu'une fois. Livrer puis passer au dépôt : la case se remplit d'une nouvelle adresse.
 - **Dépôts** : une camionnette sur le trottoir devant chacun (le long de la rue, sur la dalle du trottoir) et une colonne cyan ◆.
 - **Sacoche** : en passant devant un dépôt, chaque case vide reçoit une adresse tirée au hasard (`tirerAdresse`) : pas un dépôt, pas déjà dans la sacoche, à plus de `MISSIONS.distanceMinAdresse` (100 m) du scooter. La case k a la couleur `COULEURS.colis[k]` et le symbole `SYMBOLES.colis[k]` ; sa colonne se déplace sur l'adresse. `hasard` peut être remplacé par un tirage à graine pour les tests.
 - **Dépend de** : `adresses.js`, `colonnes.js`, `chargement.js` (`creerObjet`), `virages.js` (`angleDe`), `config.js` (`MISSIONS`, `SYMBOLES`, `COULEURS`)
@@ -248,11 +252,17 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Dépend de** : `scene.js` (`reglerBrouillard`), `config.js` (`COLONNES`, `COULEURS`)
 - **Utilisé par** : `interface.js`, `guidage.js`, `main.js` (fin de partie)
 
+### chrono.js — temps et heure du jeu
+- **Rôle** : `creerChrono()` renvoie `avancer(delta)` (enlève le temps écoulé, jamais sous 0), `finie()` (vrai à 0) et `heure()` (minutes depuis 0:00, de `PARTIE.heureDebut` 23:00 à `heureFin` 24:00, que `TEXTES.hud.heure` écrit « 00:00 »).
+- **Points d'attention** : le chrono compte le temps **restant** (et non le temps écoulé), pour que les chocs de M3.4 puissent lui retirer 5 s. Petite marge avant l'arrondi de l'heure (K-004).
+- **Dépend de** : `config.js` (`PARTIE`)
+
 ### guidage.js — trouver son chemin
 - **Rôle** : calcule le plus court chemin dans le graphe vers la destination choisie, oriente la flèche au-dessus du scooter et indique la voie conseillée au prochain carrefour.
 
 ### interface.js — HUD et écrans
 - **Rôle** : met à jour les éléments HTML (heure, score, sacoche, boutons) et dessine la mini-carte (canvas 2D). Affiche les 5 écrans et l'écran portrait.
+- **Aujourd'hui (provisoire, M3.2)** : `creerInterface()` renvoie `afficher(heure, score, sacoche)` (texte simple en haut à droite) et `montrerFin(livres, score)` (« Minuit ! », bilan ; après `PARTIE.delaiRejouer`, 1,5 s, toucher l'écran recharge la page). Le vrai HUD arrive en M4.1, l'écran de résultat en M5.1.
 - **Points d'attention** : ne modifier le HTML que si la valeur a changé, pour ne pas ralentir le jeu.
 
 ### sauvegarde.js — mémoire du téléphone
@@ -279,6 +289,8 @@ flowchart LR
   MAIN --> T[trafic.js]
   MAIN --> M[missions.js]
   MAIN --> UI[interface.js]
+  MAIN --> CHR[chrono.js]
+  CHR -- heure --> UI
   CH --> V
   CH --> J
   CH --> T
@@ -302,7 +314,7 @@ Une image de jeu (environ 1/60 s) :
 1. `commandes.js` a noté les intentions du doigt ou du clavier ; `main.js` les prend et les transmet à `joueur.js` (`changerVoie`).
 2. `joueur.js` avance le scooter sur sa rue ou dans son virage, applique le changement de voie, fixe la sortie au passage de la ligne de verrou, tourne au carrefour (`virages.js`).
 3. `trafic.js` avance les véhicules, teste chocs et frôlés avec la position du joueur → événements.
-4. `missions.js` reçoit la situation du scooter (rue, position) : devant un dépôt, la sacoche se complète ; plus tard, devant une adresse → livraison, score ; il fera aussi baisser chrono et pourboires et traitera les événements (−5 s, +10).
+4. `missions.js` reçoit la situation du scooter (rue, position) : devant un dépôt, la sacoche se complète ; devant une adresse → livraison, score. Plus tard, il fera baisser les pourboires et traitera les événements (+10 ; le −5 s ira au chrono).
 5. `guidage.js` recalcule le chemin si la destination ou le segment a changé.
 6. `interface.js` met à jour le HUD et la mini-carte ; `scene.js` place la caméra et dessine.
 7. À minuit, `main.js` passe à l'état Résultat ; `sauvegarde.js` enregistre record et score cumulé.
@@ -341,6 +353,9 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | La voie **visée** compte au verrou, pas la position du moment | Un glissement lancé juste avant la ligne compte : le joueur n'est pas puni de 0,18 s d'animation | La voie la plus proche de la position réelle (un glissement tardif serait perdu) |
 | 2026-12-10 | Glissement : la voie change dès le seuil de 30 px passé, une seule fois par doigt | Réaction immédiate, sans attendre que le doigt se lève ; impossible de changer de deux voies sans le vouloir | Changer au lever du doigt (plus lent) ; une voie de plus à chaque nouveau seuil parcouru (risque de doubler) |
 | 2026-12-10 | Livreur fusionné en un seul objet, enfant du scooter | Un seul dessin de plus ; il suit le scooter sans calcul | Un objet par membre (14 dessins), modèle 3D externe (aucun dans les ressources) |
+| 2026-12-10 | Le chrono compte le temps restant, dans son propre fichier | Un choc (M3.4) retire simplement 5 s ; l'heure s'en déduit ; `missions.js` reste centré sur les colis | Compter le temps écoulé (il faudrait l'augmenter au choc, moins parlant) ; chrono dans `missions.js` (fichier plus long, deux sujets) |
+| 2026-12-10 | Rejouer = recharger la page, possible après 1,5 s | Repart d'un état propre sans écrire de remise à zéro ; le délai évite de relancer par un doigt encore posé à minuit | Remettre chaque module à zéro (beaucoup de code, prévu avec l'écran de résultat en M5) ; relancer au premier contact (partie relancée sans le vouloir) |
+| 2026-12-10 | HUD provisoire en haut à droite | Ne gêne pas le panneau de mesures en haut à gauche ; remplacé en M4.1 | Disposition finale tout de suite (prévue en M4, avec la mini-carte) |
 
 ## À préciser
 - Vespa : 14 696 triangles, trois fois plus que le scooter ; à alléger si le téléphone ralentit avec elle.

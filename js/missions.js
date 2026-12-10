@@ -1,12 +1,13 @@
 // =========================================================
-// missions.js — les dépôts et la sacoche (F-030, F-031, F-033).
+// missions.js — dépôts, sacoche, livraisons et score (F-030 à F-034, F-050).
 //
 // Deux dépôts aux bords opposés de la ville, une camionnette garée devant chacun,
 // sous une colonne de lumière cyan. En passant devant un dépôt, la sacoche se remplit
 // jusqu'à 3 colis, chacun pour une adresse différente tirée au hasard parmi les
 // bâtiments. Chaque case de la sacoche a sa couleur et son symbole (jaune ●,
 // orange ▲, vert-jaune ■), repris par la colonne au-dessus de son adresse.
-// La livraison arrive en M3.2.
+// En passant devant l'adresse d'un colis, il est livré : +100 points, sa case se vide
+// et sa colonne s'éteint. Il n'y a pas de plafond : on livre jusqu'à minuit (F-034).
 // =========================================================
 
 import { CONFIG } from './config.js';
@@ -20,42 +21,65 @@ import { creerColonne } from './colonnes.js';
  * @param {Object[]} placements  ce que renvoie creerBatiments()
  * @param {Object} modeles  ce que renvoie chargerModeles()
  * @param {() => number} [hasard]  tirage entre 0 et 1 (Math.random par défaut : d'autres adresses à chaque partie)
- * @returns {{ mettreAJour: (situation: Object|null, x: number, z: number) => void, sacoche: () => (Object|null)[] }}
+ * @returns {{ mettreAJour: (situation: Object|null, x: number, z: number) => void,
+ *             sacoche: () => (Object|null)[], score: () => number, livres: () => number }}
  */
 export function creerMissions(scene, ville, placements, modeles, hasard = Math.random) {
   const adresses = listerAdresses(ville, placements);
   const depots = choisirDepots(ville, adresses);
   for (const depot of depots) installerDepot(scene, ville, depot, modeles);
 
-  // La sacoche : une case par couleur de colis, null si elle est vide.
-  const sacoche = CONFIG.COULEURS.colis.map(() => null);
-  const colonnes = CONFIG.COULEURS.colis.map((couleur, k) => {
-    const colonne = creerColonne(couleur, CONFIG.SYMBOLES.colis[k]);
-    scene.add(colonne);
-    return colonne;
-  });
+  const etat = {
+    sacoche: CONFIG.COULEURS.colis.map(() => null), // une case par couleur : { adresse } ou null si vide
+    colonnes: CONFIG.COULEURS.colis.map((couleur, k) => creerColonne(couleur, CONFIG.SYMBOLES.colis[k])),
+    score: 0,   // points
+    livres: 0,  // colis livrés depuis le début de la partie
+  };
+  etat.colonnes.forEach((colonne) => scene.add(colonne));
 
   return {
     /**
-     * À appeler à chaque image, après avoir avancé le scooter.
+     * À appeler à chaque image, après avoir avancé le scooter (et jamais après minuit).
      * @param {Object|null} situation  ce que renvoie joueur.situation() (null dans un carrefour)
      * @param {number} x, z  position du scooter (m), pour tirer des adresses assez loin de lui
      */
     mettreAJour(situation, x, z) {
       if (!situation) return;
-      if (!depots.some((depot) => passeDevant(situation, depot))) return;
-      sacoche.forEach((colis, k) => {
-        if (colis) return; // case déjà pleine : une sacoche à moitié pleine se complète (F-031)
-        const adresse = tirerAdresse(adresses, depots, sacoche, x, z, hasard);
-        sacoche[k] = { adresse };
-        const porte = devantLaPorte(ville, adresse);
-        colonnes[k].position.set(porte.x, 0, porte.z);
-        colonnes[k].visible = true;
-      });
+      livrer(etat, situation);
+      if (depots.some((depot) => passeDevant(situation, depot))) {
+        remplir(etat, ville, adresses, depots, x, z, hasard);
+      }
     },
-    /** Les cases de la sacoche : { adresse } ou null. */
-    sacoche: () => sacoche,
+    sacoche: () => etat.sacoche,
+    score: () => etat.score,
+    livres: () => etat.livres,
   };
+}
+
+/**
+ * Livre chaque colis dont le scooter passe devant l'adresse. Sa case est vidée aussitôt :
+ * un colis ne peut donc rapporter qu'une fois (F-032).
+ */
+function livrer(etat, situation) {
+  etat.sacoche.forEach((colis, k) => {
+    if (!colis || !passeDevant(situation, colis.adresse)) return;
+    etat.sacoche[k] = null;
+    etat.colonnes[k].visible = false;
+    etat.score += CONFIG.SCORE.livraison;
+    etat.livres += 1;
+  });
+}
+
+/** Au dépôt : chaque case vide reçoit une nouvelle adresse, et sa colonne s'y allume (F-031). */
+function remplir(etat, ville, adresses, depots, x, z, hasard) {
+  etat.sacoche.forEach((colis, k) => {
+    if (colis) return; // case déjà pleine : une sacoche à moitié pleine se complète
+    const adresse = tirerAdresse(adresses, depots, etat.sacoche, x, z, hasard);
+    etat.sacoche[k] = { adresse };
+    const porte = devantLaPorte(ville, adresse);
+    etat.colonnes[k].position.set(porte.x, 0, porte.z);
+    etat.colonnes[k].visible = true;
+  });
 }
 
 /** Vrai si le scooter roule dans la rue de l'adresse, à moins de rayonPassage du point devant la porte. */

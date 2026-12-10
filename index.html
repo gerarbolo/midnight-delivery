@@ -32,6 +32,20 @@
   <!-- Panneau de contrôle provisoire : version, images/s, dessins, triangles, vue affichée (à masquer pour le rendu, M5). -->
   <div id="infos">Chargement…</div>
 
+  <!-- Affichage provisoire (M3.2) : heure, score, sacoche. Remplacé par le vrai HUD en M4.1. -->
+  <div id="hud">
+    <span id="hud-heure"></span>
+    <span id="hud-score"></span>
+    <span id="hud-sacoche"><span class="colis-1"></span><span class="colis-2"></span><span class="colis-3"></span></span>
+  </div>
+
+  <!-- Message de fin, à minuit (provisoire : écran de résultat en M5.1). -->
+  <div id="fin" hidden>
+    <p id="fin-titre"></p>
+    <p id="fin-bilan"></p>
+    <p id="fin-rejouer"></p>
+  </div>
+
   <!-- Si une erreur arrive, elle s'affiche ici : pratique sur téléphone, où l'on ne voit pas la console. -->
   <div id="erreurs" hidden></div>
 
