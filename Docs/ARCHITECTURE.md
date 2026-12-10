@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M3 terminée, M4.2 faite (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/trafic.js`, `js/plots.js`, `js/chocs.js`, `js/hasard.js`, `js/guidage.js`, `js/interface.js` (provisoire), `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M3 terminée, M4.3 faite (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/trafic.js`, `js/plots.js`, `js/chocs.js`, `js/hasard.js`, `js/guidage.js`, `js/minicarte.js`, `js/symboles.js`, `js/interface.js` (provisoire), `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -68,8 +68,10 @@ Jeux/
 │   ├── chrono.js           # temps restant et heure du jeu (23:00 → 00:00)
 │   ├── adresses.js         # le point de la rue devant chaque bâtiment, choix des dépôts
 │   ├── colonnes.js         # colonnes de lumière et symboles au-dessus des dépôts et adresses
-│   ├── guidage.js          # chemin le plus court, flèche, flèches de carrefour
-│   ├── interface.js        # HUD, mini-carte, écrans (accueil, pause, résultat…)
+│   ├── symboles.js         # les formes ● ▲ ■ ◆, pour les colonnes et la mini-carte
+│   ├── guidage.js          # chemin le plus court, flèche, flèches de carrefour, destination choisie
+│   ├── minicarte.js        # mini-carte en canvas 2D, toucher un colis pour le viser
+│   ├── interface.js        # HUD, écrans (accueil, pause, résultat…)
 │   ├── audio.js            # musique, effets, sirènes (M8)
 │   ├── effets.js           # tremblement, traînée, particules, ville qui s'éteint (M8)
 │   └── sauvegarde.js       # lecture/écriture localStorage
@@ -112,7 +114,7 @@ Correspondance précise de chaque voiture (familiale, break, 4x4, ancienne, mari
 - **Dépend de** : tous les modules
 - **Utilisé par** : `index.html`
 - **Points d'attention** : la boucle utilise le temps écoulé réel (`delta`) pour que la vitesse soit la même à 30 et à 60 images/s. `delta` est plafonné (ex. 0,1 s) pour éviter un saut après une pause du téléphone.
-- **Une image de partie** (`jouer(delta, jeu)`) : si minuit est passé, rien ne bouge plus ; les intentions sont lues, et `pause` bascule `jeu.enPause` (en pause, rien d'autre : chrono et trafic figés, glissements oubliés) ; sinon le chrono avance, puis, s'il reste du temps, `bouger()` : les commandes, le scooter, le trafic, les chocs (un choc retire `CHOCS.penalite` au chrono et affiche « -5 s ») et, si le choc n'a pas fini la partie, les livraisons, puis le guidage (`jeu.conseil`, après les livraisons pour que la sacoche soit à jour). Enfin l'interface affiche heure, score, sacoche et flèches des voies, et le message de fin si minuit vient de sonner (le scooter est alors rendu visible, `chocs.finir()`). `jeu` regroupe `chrono`, `commandes`, `joueur`, `trafic`, `chocs`, `missions`, `guidage`, `conseil` (le dernier conseil du guidage) et `hud`.
+- **Une image de partie** (`jouer(delta, jeu)`) : si minuit est passé, rien ne bouge plus ; les intentions sont lues, et `pause` bascule `jeu.enPause` (en pause, rien d'autre : chrono et trafic figés, glissements oubliés) ; sinon le chrono avance, puis, s'il reste du temps, `bouger()` : les commandes, le scooter, le trafic, les chocs (un choc retire `CHOCS.penalite` au chrono et affiche « -5 s ») et, si le choc n'a pas fini la partie, les livraisons, puis le guidage (`jeu.conseil`, après les livraisons pour que la sacoche soit à jour). Enfin l'interface affiche heure, score, sacoche et flèches des voies, la mini-carte est redessinée, et le message de fin si minuit vient de sonner (le scooter est alors rendu visible, `chocs.finir()`). `jeu` est créé par `creerPartie(scene, canvas, modeles)` (la ville, les bâtiments, les chantiers, le trafic, les colis, le scooter) ; il regroupe `ville`, `batiments`, `chrono`, `commandes`, `joueur`, `trafic`, `chocs`, `missions`, `guidage`, `conseil` (le dernier conseil du guidage), `hud` et `miniCarte`. `demarrer()` y ajoute la caméra, la vue de contrôle et la boucle.
 - **Aujourd'hui** (M3.2) : seul l'état Partie existe ; à minuit, le message de fin s'affiche et toucher l'écran recharge la page. Les autres états arrivent en M5.
 
 États du jeu :
@@ -271,8 +273,19 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 ### colonnes.js — colonnes de lumière
 - **Rôle** : `creerColonne(couleur, symbole)` renvoie un groupe caché : un tube additif (comme les taches des réverbères, piège P-13) de `COLONNES.hauteur` (60 m), plus vif en bas (dégradé dessiné dans un petit canvas), que le brouillard n'éteint qu'à moitié (`maxBrouillard`) ; et un symbole (`Sprite`) dessiné dans un canvas, à `hauteurSymbole` (24 m), de taille constante à l'écran (`sizeAttenuation: false`) et sans brouillard. Le tube et son dégradé sont partagés par toutes les colonnes.
 - **Coût** : 2 dessins par colonne, 5 colonnes (2 dépôts + 3 adresses).
-- **Dépend de** : `scene.js` (`reglerBrouillard`), `config.js` (`COLONNES`, `COULEURS`)
-- **Utilisé par** : `interface.js`, `guidage.js`, `main.js` (fin de partie)
+- **Dépend de** : `scene.js` (`reglerBrouillard`), `symboles.js`, `config.js` (`COLONNES`, `COULEURS`)
+- **Utilisé par** : `missions.js`
+
+### symboles.js — les formes des colis
+- **Rôle** : `tracerSymbole(ctx, symbole, x, y, r)` trace ● ▲ ■ ◆ sur un canvas 2D, sans le peindre (l'appelant fait `fill()` et `stroke()`). La couleur est répétée par une forme, pour les daltoniens (F-110).
+- **Utilisé par** : `colonnes.js` (symbole au-dessus des colonnes), `minicarte.js`
+
+### minicarte.js — la mini-carte
+- **Rôle** : la carte en haut à droite (F-063) et le choix de la destination au doigt (F-036).
+- **Fonction** : `creerMiniCarte(canvas, ville, choisir)` renvoie `dessiner(scooter, sacoche, depots, destination)`, appelée à chaque image après le HUD. Un toucher (`pointerdown` sur la carte) appelle `choisir(adresse)` avec le symbole le plus proche du doigt, à moins de `MINICARTE.rayonToucher` px ; ailleurs, rien.
+- **Dessin** : un canvas 2D (`#mini-carte`), de `MINICARTE.taille` px CSS, dessiné jusqu'à 2 fois plus fin sur les écrans denses. `projection(scooter)` calcule le passage des mètres de la ville aux px de la carte : le scooter au centre, son cap vers le haut, `largeurVue` m d'un bord à l'autre. Les rues sont tracées **en mètres** à travers cette transformation (`ctx.setTransform`), en un seul trait de la largeur de la route ; les symboles et le scooter, en px, pour rester droits et de taille fixe. Un symbole hors de la carte est ramené sur son bord (`dansLaCarte`). La destination est dessinée en dernier, plus grande et cerclée de blanc.
+- **Coût** : aucun dessin Three.js (canvas HTML) ; ~110 rues et 5 symboles redessinés à chaque image.
+- **Dépend de** : `symboles.js`, `config.js` (`MINICARTE`, `COULEURS`, `SYMBOLES`)
 
 ### chrono.js — temps et heure du jeu
 - **Rôle** : `creerChrono()` renvoie `avancer(delta)` (enlève le temps écoulé, jamais sous 0), `retirer(secondes)` (un choc), `finie()`, `partRestante()` (de 1 à 0 : la barre de temps) (vrai à 0) et `heure()` (minutes depuis 0:00, de `PARTIE.heureDebut` 23:00 à `heureFin` 24:00, que `TEXTES.hud.heure` écrit « 00:00 »).
@@ -281,7 +294,7 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 
 ### guidage.js — trouver son chemin
 - **Rôle** : choisit la destination, calcule le plus court chemin dans le graphe, oriente la flèche au-dessus du scooter et dit ce que donne chaque voie au prochain carrefour (F-064, F-066).
-- **Fonction** : `creerGuidage(scene, ville, joueur, missions)` renvoie `mettreAJour(delta)`, à appeler à chaque image après les livraisons. Elle renvoie le conseil pour l'interface : `voies` (la sortie de chaque voie au prochain carrefour : `'gauche'`, `'toutDroit'`, `'droite'` ou `'demiTour'` ; `null` dans un virage), `conseillee` (la sortie qui mène à la destination, `null` si elle est devant dans la même rue), `choisie` (`joueur.sortie()`) et `destination` (sa case dans la sacoche, -1 pour un dépôt).
+- **Fonction** : `creerGuidage(scene, ville, joueur, missions)` renvoie `mettreAJour(delta)` et `choisir(adresse)`. `choisir` (appelée par la mini-carte) fait d'une adresse la destination tout de suite, si c'en est une possible (un colis de la sacoche, ou un dépôt si elle est vide) ; elle le reste jusqu'à sa livraison, puis on revient à la plus proche. `mettreAJour`, à appeler à chaque image après les livraisons, renvoie le conseil pour l'interface : `cible` (l'adresse visée, pour la mini-carte), `voies` (la sortie de chaque voie au prochain carrefour : `'gauche'`, `'toutDroit'`, `'droite'` ou `'demiTour'` ; `null` dans un virage), `conseillee` (la sortie qui mène à la destination, `null` si elle est devant dans la même rue), `choisie` (`joueur.sortie()`) et `destination` (sa case dans la sacoche, -1 pour un dépôt).
 - **Destination** : parmi les adresses de la sacoche (ou les dépôts si elle est vide), la plus proche **en suivant les rues** (`planifier`). La destination de l'image précédente garde un avantage de `GUIDAGE.margeDestination` (5 m) : sans lui, la flèche hésiterait entre deux adresses presque aussi proches. Dans un virage, rien n'est recalculé (`joueur.cap()` vaut `null`) : la flèche garde le conseil de la rue précédente.
 - **Plus court chemin** (`cheminsDepuis`) : un parcours « en largeur » des états (carrefour, direction) depuis le prochain carrefour, en n'empruntant que les sorties que donne `choisirSortie` pour les trois voies : le chemin conseillé est toujours faisable par le scooter (au bord de la ville, un demi-tour). Pour chaque rue, on retient comment on y entre au plus court par chacun de ses bouts ; `trajetVers` ajoute la fin de la rue actuelle et le bout de rue jusqu'à la porte. Une adresse devant, dans la rue où l'on roule, n'a pas besoin de sortie.
 - **Flèche** : une forme plate (`THREE.Shape`) en trois étages : `racine` (au-dessus du scooter, tournée comme lui), `inclinaison` (relevée de `GUIDAGE.inclinaison` vers la caméra), `forme` (tournée dans son plan vers la rue visée). L'angle rattrape le cap visé avec `rattrapage` (`GUIDAGE.amorti`, 0,12 s). Matériau sans test de profondeur (`depthTest: false`, `renderOrder = 1`) : dessinée par-dessus le livreur. 1 dessin de plus.
@@ -289,7 +302,7 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : le parcours est refait à chaque image en ligne droite (≈ 4 × nombre de rues états, quelques dixièmes de milliseconde) : plus simple que de détecter quand le refaire ; à mettre en cache si le téléphone ralentit.
 
 ### interface.js — HUD et écrans
-- **Rôle** : met à jour les éléments HTML (heure, score, sacoche, boutons) et dessine la mini-carte (canvas 2D). Affiche les 5 écrans et l'écran portrait.
+- **Rôle** : met à jour les éléments HTML (heure, score, sacoche, boutons, flèches des voies). Affiche les 5 écrans et l'écran portrait. La mini-carte a son propre fichier, `minicarte.js`.
 - **Aujourd'hui (M4.2)** : `creerInterface()` renvoie `afficher({ heure, partRestante, score, sacoche, freine, guidage })` (à chaque image ; `guidage` : le conseil de `guidage.mettreAJour`), `annoncerChoc()` (« -5 s » en rose à droite du scooter, animé avec `element.animate()`), `montrerPause(enPause)` et `montrerFin(livres, score)` (« Minuit ! », bilan ; après `PARTIE.delaiRejouer`, 1,5 s, toucher l'écran recharge la page). Pause et fin sont provisoires : vrais écrans en M5.1. La mini-carte arrive en M4.3.
 - **HUD** : HTML dans `index.html` (`#hud`, qui laisse passer le doigt sauf sur ses boutons), style dans `css/style.css`. Les textes fixes (titres, FREIN, symboles des cases) sont écrits une seule fois au départ (`ecrireTextesFixes`). À chaque image (`mettreAJourHud`) : l'heure et le score ne sont réécrits que s'ils changent ; la barre de temps (`transform: scaleX`) que tous les `HUD.pasBarre` (0,5 %) ; ses couleurs et l'état des cases et du frein passent par des classes CSS (`bientot`, `derniere`, `chargee`, `destination`, `tenu`). Les flèches des voies (`afficherFlechesVoies`, `#fleches-voies`) : trois `<svg>` dont le tracé (`TRACES`) n'est réécrit que s'il change ; classes `conseillee` et `estompee` ; cachées dans les virages.
 - **Points d'attention** : ne modifier le HTML que si la valeur a changé, pour ne pas ralentir le jeu.
@@ -327,6 +340,10 @@ flowchart LR
   MAIN --> G
   J -- cap, sortie --> G
   VI --> G
+  MAIN --> MC[minicarte.js]
+  SY[symboles.js] --> MC
+  SY --> CO[colonnes.js]
+  MC -- colis touché --> G
   MAIN --> CHR[chrono.js]
   CHR -- heure --> UI
   CH --> V
@@ -354,7 +371,7 @@ Une image de jeu (environ 1/60 s) :
 3. `trafic.js` avance les voitures (et replace celles trop loin du joueur) ; `chocs.js` compare le rectangle du scooter à ceux des voitures et des plots → choc : −5 s au chrono, « -5 s » à l'écran.
 4. `missions.js` reçoit la situation du scooter (rue, position) : devant un dépôt, la sacoche se complète ; devant une adresse → livraison, score. Plus tard, il fera baisser les pourboires et traitera les événements (+10 ; le −5 s ira au chrono).
 5. `guidage.js` choisit la destination la plus proche, recalcule le chemin (en ligne droite seulement) et oriente sa flèche.
-6. `interface.js` met à jour le HUD et la mini-carte ; `scene.js` place la caméra et dessine.
+6. `interface.js` met à jour le HUD, `minicarte.js` redessine la carte ; `scene.js` place la caméra et dessine.
 7. À minuit, `main.js` passe à l'état Résultat ; `sauvegarde.js` enregistre record et score cumulé.
 
 ## Configuration et environnements
@@ -403,11 +420,14 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | Pas de rebond au choc : le scooter passe au travers | Le joueur garde le contrôle et la vitesse ; la pénalité est le temps perdu | Arrêter ou repousser le scooter (frustrant, et il faudrait gérer le recul sur les rails) |
 | 2026-12-10 | Pause simple dès M4.1 (bouton, Échap ou P ; toucher pour reprendre) | Le plan demandait le bouton pause en M4.1 : un bouton sans effet serait du code mort ; figer la partie ne coûte que quelques lignes dans `main.js` | Bouton inactif jusqu'en M5.1 ; écran de pause complet tout de suite (Recommencer demande la remise à zéro de M5.1) |
 | 2026-12-10 | Frein au bouton FREIN (64 px, bas à droite) au lieu de la moitié droite de l'écran | Disposition de la maquette ; le bouton s'allume quand il est tenu, au doigt comme au clavier | Garder toute la moitié droite (plus facile à toucher, mais rien ne le montre) |
-| 2026-12-10 | Panneau de mesures en haut à droite, petit, jusqu'à la mini-carte (M4.3) | En bas à gauche, il cachait le bas du scooter sur un écran de téléphone | Le cacher (on perd les images/s pendant les essais sur téléphone) |
+| 2026-12-10 | Panneau de mesures en haut à droite, petit, sous la mini-carte depuis M4.3 | En bas à gauche, il cachait le bas du scooter sur un écran de téléphone | Le cacher (on perd les images/s pendant les essais sur téléphone) |
 | 2026-12-10 | Guidage : plus court chemin parcouru sur les seules sorties que donnent les trois voies | Le conseil est toujours faisable : au bord de la ville, il passe par le demi-tour que la voie donne vraiment ; le robot qui ne suit que les flèches livre ~22 colis en 10 min | Plus court chemin sur la carte seule (il pourrait conseiller une sortie qui n'existe pas) ; algorithme de Dijkstra (inutile : toutes les rues font 50 m) |
 | 2026-12-10 | Destination = l'adresse la plus proche en suivant les rues, avec 5 m d'avance pour l'actuelle | Le joueur n'a rien à choisir avant la mini-carte (F-036, M4.3) ; la marge évite que la flèche hésite entre deux adresses | La 1re case de la sacoche (souvent loin) ; la plus proche à vol d'oiseau (peut être de l'autre côté d'un pâté) |
 | 2026-12-10 | Flèches des voies : ce que donne vraiment chaque voie, visibles toute la ligne droite | Au bord de la ville, la voie « gauche » peut aller tout droit ou faire demi-tour : la flèche le dit ; avec des rues de 50 m, on approche toujours d'un carrefour | Flèche absente quand la direction n'existe pas (on ne sait pas ce que fait la voie) ; flèches seulement près du carrefour (apparitions et disparitions sans cesse) |
 | 2026-12-10 | Flèche 3D relevée vers la caméra et dessinée par-dessus tout | À plat, vue de derrière par une caméra basse, elle se lit mal ; à 2,1 m, la tête du livreur la coupait | Flèche verticale (on ne voit pas vers où elle tourne) ; flèche au sol (cachée par le scooter) |
+| 2026-12-10 | Mini-carte qui tourne avec le scooter, centrée sur lui, 250 m autour (choix du développeur) | Gauche sur la carte = gauche dans la rue ; à 250 m, les rues font 6 px et les symboles se touchent au doigt ; un colis plus loin reste visible, collé au bord dans sa direction | Nord en haut, toute la ville (plus simple pour choisir, mais gauche et droite s'inversent en roulant vers le sud) ; toute la ville en tournant (rues de 2 à 3 px, symboles trop serrés pour le doigt) |
+| 2026-12-10 | Mini-carte dans son propre fichier, redessinée à chaque image | `interface.js` reste centré sur le HTML du HUD ; redessiner ~110 traits coûte peu, et la carte tourne sans cesse | Dans `interface.js` (fichier plus long, deux sujets) ; ne redessiner que si le scooter a bougé (il bouge toujours) |
+| 2026-12-10 | Le colis touché reste la destination jusqu'à sa livraison | Le joueur garde la main sur son plan de route ; après la livraison, le guidage reprend le plus proche sans rien demander | Choix oublié au carrefour suivant ; choix gardé pour toute la partie (absurde une fois livré) |
 | 2026-12-10 | Plots fabriqués dans le code, au milieu des rues | Aucun des 19 modèles n'est un plot ; au milieu de la rue, ils ne gênent jamais le choix de voie à la ligne de verrou | Chantiers près des carrefours (ils forceraient la sortie) |
 
 ## À préciser

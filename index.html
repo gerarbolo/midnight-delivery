@@ -29,7 +29,7 @@
   <!-- La scène 3D est dessinée dans ce canvas, qui remplit tout l'écran. -->
   <canvas id="jeu"></canvas>
 
-  <!-- Panneau de contrôle provisoire, en haut à droite : version, images/s, dessins, triangles, vue (à masquer pour le rendu, M5). -->
+  <!-- Panneau de contrôle provisoire, en haut à droite sous la mini-carte : version, images/s, dessins, triangles, vue (à masquer pour le rendu, M5). -->
   <div id="infos">Chargement…</div>
 
   <!--
@@ -59,6 +59,8 @@
       <span id="hud-score-titre"></span>
       <span id="hud-score-valeur"></span>
     </div>
+    <!-- En haut à droite : la mini-carte, dessinée par js/minicarte.js. Toucher un colis le choisit. -->
+    <canvas id="mini-carte"></canvas>
     <!-- En bas au centre : où mène chaque voie au prochain carrefour (gauche, milieu, droite).
          interface.js dessine chaque flèche (le tracé <path>) selon ce qu'elle annonce. -->
     <div id="fleches-voies" hidden>

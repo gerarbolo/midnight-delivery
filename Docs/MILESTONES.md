@@ -11,7 +11,7 @@ Dernière mise à jour : 2026-12-10
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 4/4 | | ✅ |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 4/4 | | ✅ |
-| M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 2/3 | | 🚧 |
+| M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 3/3 | | 🚧 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
 | M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
 | M7 | La profondeur (couche 3) | F-018, F-026, F-037, F-038, F-045, F-055 | 0/4 | | 📝 |
@@ -252,16 +252,16 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : en suivant seulement les flèches, on atteint chaque adresse.
 - **Terminée le** : 2026-12-10. Destination : l'adresse de la sacoche (ou le dépôt, sacoche vide) la plus proche **en suivant les rues** ; le chemin n'utilise que les sorties que le scooter peut prendre (demi-tour au bord compris). Robot qui ne suit **que** la flèche conseillée, 10 min de jeu : 25, 22 et 22 colis livrés sans trafic (graines 3, 7, 11), 20 et 21 avec le trafic ; jamais plus de 60 s entre deux livraisons ; sur ~9 000 images après la ligne de verrou, la sortie prise est toujours celle que montre la flèche de sa voie ; case « destination » toujours juste. Captures à 844 × 390 : flèche cyan au-dessus du livreur, flèches des voies (conseillée en jaune, estompées après le verrou). Chocs 18, commandes 28, missions 9, chrono 8 : tout passe. Page : 41 dessins (la flèche), sans erreur.
 
-### M4.3 — Mini-carte · 📝
+### M4.3 — Mini-carte · ✅
 - **Fonctionnalités** : F-063, F-036
 - **Tâches** :
-  - [ ] Mini-carte en canvas 2D : rues, dépôts, adresses avec symboles, scooter
-  - [ ] Toucher une adresse la choisit comme destination ; par défaut, l'adresse la plus proche
+  - [x] Mini-carte en canvas 2D : rues, dépôts, adresses avec symboles, scooter
+  - [x] Toucher une adresse la choisit comme destination ; par défaut, l'adresse la plus proche
 - **Critère de fin** : toucher un colis sur la mini-carte change la flèche de guidage.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. Mini-carte de 140 px en haut à droite, qui tourne avec le scooter (choix du développeur) et montre 250 m autour ; un colis ou un dépôt plus loin reste collé au bord, dans sa direction. Toucher (page d'essai) : un colis, un colis collé au bord, un dépôt, et un endroit vide (rien) : 4 sur 4. Robot qui touche à chaque chargement le colis **le plus loin** : sur 3 graines, la cible du guidage est ce colis à chaque image jusqu'à sa livraison (0 écart) ; les autres colis livrés avant lui l'ont été en passant devant, en chemin. Toucher un dépôt quand la sacoche est pleine : ignoré. Robot qui suit les flèches sans toucher la carte : inchangé (25 colis, graine 3). Chocs 18, commandes 28, missions 9, chrono 8 : tout passe. Page : 39 à 41 dessins (la carte est un canvas HTML, elle n'en ajoute pas), sans erreur.
 
 **Critères de fin de la milestone**
-- [ ] Un nouveau joueur comprend où aller sans explication.
+- [ ] Un nouveau joueur comprend où aller sans explication. *(à vérifier par le développeur : faire jouer quelqu'un qui ne connaît pas le jeu)*
 
 **Terminée le** : —
 

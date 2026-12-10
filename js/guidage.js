@@ -1,8 +1,9 @@
 // =========================================================
 // guidage.js — trouver son chemin (F-064, F-066).
 //
-// La destination : parmi les colis de la sacoche (ou les dépôts si elle est vide),
-// celui qu'on atteint par le plus court trajet EN SUIVANT LES RUES.
+// La destination : celle que le joueur a touchée sur la mini-carte (F-036), jusqu'à sa livraison ;
+// sinon, parmi les colis de la sacoche (ou les dépôts si elle est vide), celui qu'on atteint
+// par le plus court trajet EN SUIVANT LES RUES.
 // Le trajet n'utilise que ce que le scooter sait faire : à chaque carrefour, une sortie
 // par voie (choisirSortie de virages.js : gauche, tout droit, droite, ou demi-tour au
 // bord de la ville). On le cherche « en largeur » : d'abord toutes les rues à 1 carrefour,
@@ -23,12 +24,13 @@ const VOIES = [-1, 0, 1]; // gauche, milieu, droite
  * @param {{ graphe: Object }} ville  ce que renvoie creerVille()
  * @param {Object} joueur  ce que renvoie creerJoueur() (objet, cap(), sortie())
  * @param {Object} missions  ce que renvoie creerMissions() (sacoche(), depots())
- * @returns {{ mettreAJour: (delta: number) => Object }}  le conseil, pour l'interface
+ * @returns {{ mettreAJour: (delta: number) => Object, choisir: (adresse: Object) => void }}
  */
 export function creerGuidage(scene, ville, joueur, missions) {
   const fleche = creerFleche();
   scene.add(fleche.racine);
   let destination = null;  // l'adresse visée
+  let choix = null;        // l'adresse touchée sur la mini-carte (null : la plus proche)
   let conseil = null;      // ce que montrent les flèches des voies (null dans un virage)
   let angleVise = joueur.objet.rotation.y; // radians : où la flèche doit pointer
   let angleFleche = angleVise;              // où elle pointe, en rattrapant angleVise en douceur
@@ -36,17 +38,18 @@ export function creerGuidage(scene, ville, joueur, missions) {
   return {
     /**
      * À chaque image, après les livraisons (la sacoche est à jour).
-     * @returns {{ voies: string[]|null, conseillee: string|null, choisie: string|null, destination: number }}
+     * @returns {{ voies: string[]|null, conseillee: string|null, choisie: string|null, cible: Object|null, destination: number }}
      *   voies : ce que donne chaque voie au prochain carrefour (null dans un virage) ;
      *   conseillee : la sortie qui mène à la destination (null si elle est dans cette rue, devant) ;
-     *   choisie : la sortie fixée à la ligne de verrou ; destination : sa case dans la sacoche (-1 : un dépôt)
+     *   choisie : la sortie fixée à la ligne de verrou ; cible : l'adresse visée (pour la mini-carte) ;
+     *   destination : sa case dans la sacoche (-1 : un dépôt)
      */
     mettreAJour(delta) {
       const cap = joueur.cap();
+      const cibles = ciblesDe(missions);
+      if (!cibles.includes(choix)) choix = null; // livré (ou dépôt atteint) : retour à la plus proche
       if (cap) { // dans un virage, on garde le conseil de la rue précédente
-        const sacoche = missions.sacoche().filter(Boolean).map((colis) => colis.adresse);
-        const cibles = sacoche.length > 0 ? sacoche : missions.depots();
-        const plan = planifier(ville, cap, cibles, destination);
+        const plan = planifier(ville, cap, choix ? [choix] : cibles, destination);
         destination = plan.cible;
         conseil = plan;
         angleVise = angleDe(plan.sortie ? plan.sortie.direction : cap.direction);
@@ -57,10 +60,27 @@ export function creerGuidage(scene, ville, joueur, missions) {
         voies: cap ? conseil.voies : null,
         conseillee: conseil.sortie?.sorte ?? null,
         choisie: joueur.sortie(),
+        cible: destination,
         destination: missions.sacoche().findIndex((colis) => colis?.adresse === destination),
       };
     },
+    /**
+     * Le joueur a touché une adresse sur la mini-carte : elle devient la destination tout de suite
+     * (la flèche suit dès la prochaine ligne droite). Sans effet si ce n'est pas une destination
+     * possible : un dépôt quand la sacoche contient des colis.
+     */
+    choisir(adresse) {
+      if (!ciblesDe(missions).includes(adresse)) return;
+      choix = adresse;
+      destination = adresse;
+    },
   };
+}
+
+/** Les destinations possibles : les adresses des colis de la sacoche, ou les dépôts si elle est vide. */
+function ciblesDe(missions) {
+  const sacoche = missions.sacoche().filter(Boolean).map((colis) => colis.adresse);
+  return sacoche.length > 0 ? sacoche : missions.depots();
 }
 
 // ---------------------------------------------------------

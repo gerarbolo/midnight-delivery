@@ -44,11 +44,11 @@ body {
   height: 100dvh;
 }
 
-/* Panneau provisoire en haut à droite, en petit (la place de la future mini-carte, M4.3) :
+/* Panneau provisoire en haut à droite, en petit, sous la mini-carte (12 + 140 + 8 px) :
    version, images par seconde, vue affichée. En bas, il cachait le scooter sur un téléphone. */
 #infos {
   position: fixed;
-  top: calc(8px + env(safe-area-inset-top));
+  top: calc(160px + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
   padding: 4px 8px;
   border-radius: 6px;
@@ -173,6 +173,18 @@ body {
 }
 #fleches-voies .conseillee { color: var(--colis-1); } /* jaune : la voie qui mène à la destination */
 #fleches-voies .estompee { opacity: 0.25; }           /* après la ligne de verrou : pas la voie choisie */
+
+/* --- En haut à droite : la mini-carte (sa taille est réglée par minicarte.js, CONFIG.MINICARTE) --- */
+#mini-carte {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  border-radius: 8px;
+  background: rgba(17, 24, 39, 0.9);       /* --nuit à 90 % : lisible même devant une vitrine allumée */
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;                    /* on touche un colis pour le choisir */
+  touch-action: none;                      /* le navigateur ne s'en sert pas pour défiler ou zoomer */
+}
 
 /* --- En haut au centre : le score --- */
 #hud-score {

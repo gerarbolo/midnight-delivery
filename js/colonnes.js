@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { reglerBrouillard } from './scene.js';
+import { tracerSymbole } from './symboles.js';
 
 const TAILLE_DESSIN = 128; // pixels : côté de l'image du symbole
 
@@ -86,22 +87,7 @@ function dessinerSymbole(couleur, symbole) {
   const m = TAILLE_DESSIN / 2; // le centre
   const r = TAILLE_DESSIN * 0.38; // la « taille » de la forme
 
-  ctx.beginPath();
-  if (symbole === 'rond') {
-    ctx.arc(m, m, r, 0, Math.PI * 2);
-  } else if (symbole === 'carre') {
-    ctx.rect(m - r * 0.85, m - r * 0.85, r * 1.7, r * 1.7);
-  } else if (symbole === 'triangle') {
-    ctx.moveTo(m, m - r);
-    ctx.lineTo(m + r, m + r * 0.75);
-    ctx.lineTo(m - r, m + r * 0.75);
-  } else { // losange
-    ctx.moveTo(m, m - r);
-    ctx.lineTo(m + r, m);
-    ctx.lineTo(m, m + r);
-    ctx.lineTo(m - r, m);
-  }
-  ctx.closePath();
+  tracerSymbole(ctx, symbole, m, m, r);
   ctx.fillStyle = couleur;
   ctx.fill();
   ctx.lineWidth = TAILLE_DESSIN * 0.06;

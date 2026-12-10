@@ -16,16 +16,16 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Partie et règles | 6 | 4 | 2 | 0 | 0 | 3 |
 | Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 6 |
-| Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 5 |
+| Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 6 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 4 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
-| Interface en partie | 9 | 6 | 2 | 1 | 0 | 7 |
+| Interface en partie | 9 | 6 | 2 | 1 | 0 | 8 |
 | Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
 | Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 2 |
-| Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 1 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **36** |
+| Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 2 |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **39** |
 
 ---
 
@@ -81,7 +81,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-033 | Chaque adresse est marquée par une colonne de lumière de la couleur de son colis (jaune, orange, vert-jaune), visible de loin ; les dépôts en cyan | 🔴 | ✅ | M3 | M3.1 : `colonnes.js`, symbole ● ▲ ■ ◆ au-dessus des toits |
 | F-034 | Il n'y a pas de plafond de colis : on livre jusqu'à minuit | 🔴 | ✅ | M3 | Remplace la victoire à 5 colis du dossier initial |
 | F-035 | Chaque colis vaut 100 points plus un pourboire qui descend de 50 à 0 en 20 s, pour les 3 colis en même temps | 🟠 | 📝 | M6 | |
-| F-036 | Le joueur choisit sa destination en touchant un colis sur la mini-carte | 🟠 | 📝 | M4 | Par défaut : l'adresse la plus proche (décidé le 9 déc.) |
+| F-036 | Le joueur choisit sa destination en touchant un colis sur la mini-carte | 🟠 | ✅ | M4 | Par défaut : l'adresse la plus proche (décidé le 9 déc.). Fait en M4.3 : le colis touché reste la destination jusqu'à sa livraison ; sacoche vide, on peut toucher un dépôt |
 | F-037 | Colis fragile : un choc fait perdre tout son pourboire | 🟡 | 📝 | M7 | |
 | F-038 | Colis express : double points s'il est livré en 15 s ; ensuite il devient un colis normal | 🟡 | 📝 | M7 | Décidé le 9 déc. |
 
@@ -112,7 +112,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-060 | En haut à gauche : l'heure (ex. 23:42) et une barre de temps restant | 🔴 | ✅ | M4 | Fait en M4.1 : barre cyan, jaune à 23:50, rose clignotante à 23:59 |
 | F-061 | En haut au centre : le score et le combo | 🔴 | ✅ | M4 | Score fait en M4.1 ; combo affiché dès M6 |
 | F-062 | Sous l'heure : les 3 cases de la sacoche, avec la couleur, le symbole et le pourboire de chaque colis | 🔴 | ✅ | M4 | Cases faites en M4.1 ; pourboire affiché dès M6 |
-| F-063 | En haut à droite : une mini-carte (rues, dépôts, adresses, scooter) | 🔴 | 📝 | M4 | |
+| F-063 | En haut à droite : une mini-carte (rues, dépôts, adresses, scooter) | 🔴 | ✅ | M4 | Fait en M4.3 : 140 px, tourne avec le scooter (choix du développeur), 250 m autour ; un colis plus loin reste collé au bord |
 | F-064 | Une flèche au-dessus du scooter indique la direction à prendre | 🔴 | ✅ | M4 | Fait en M4.2 : vers l'adresse la plus proche en suivant les rues (le dépôt si la sacoche est vide) ; sa case de sacoche est agrandie |
 | F-065 | Un choc affiche « -5 s » en rose | 🔴 | ✅ | M3 | Fait en M3.4, sous l'heure |
 | F-066 | À l'approche d'un carrefour, trois flèches en bas au centre montrent où mène chaque voie ; celle conseillée est en jaune | 🟠 | ✅ | M4 | Fait en M4.2 : chaque flèche montre la vraie sortie de sa voie (demi-tour au bord de la ville) ; visibles en ligne droite, cachées dans les virages |
@@ -163,7 +163,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Accessibilité et réglages
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-110 | Chaque colis a un symbole (● ▲ ■) en plus de sa couleur, sur la sacoche, la mini-carte et les colonnes de lumière | 🟠 | 🚧 | M4 | Aide aux daltoniens, décidée le 9 déc. Colonnes (M3.1) et sacoche (M4.1) : faites ; mini-carte : M4.3 |
+| F-110 | Chaque colis a un symbole (● ▲ ■) en plus de sa couleur, sur la sacoche, la mini-carte et les colonnes de lumière | 🟠 | ✅ | M4 | Aide aux daltoniens, décidée le 9 déc. Colonnes (M3.1), sacoche (M4.1) et mini-carte (M4.3) : formes dessinées par `symboles.js` |
 | F-111 | Les boutons tactiles font au moins 48 px et les textes restent lisibles en plein jeu | 🟠 | ✅ | M4 | Fait en M4.1 : pause 48 px, frein 64 px ; textes du HUD de 13 px au moins, avec une ombre |
 | F-112 | Les réglages (son, vibrations) sont mémorisés sur le téléphone | 🟡 | 📝 | M8 | |
 | F-113 | Des bulles d'aide guident la toute première partie (glisser, verrou, sacoche) | ⚪ | 📝 | — | Non retenu le 9 déc. ; les règles en 3 lignes suffisent pour l'instant |

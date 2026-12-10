@@ -46,6 +46,7 @@ Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été *
 | `--asphalte` | `#263449` | Routes, panneaux du HUD |
 | `--marquage` | `#8A97AB` | Tirets entre les voies |
 | `--verrou` | `#8A97AB` | Lignes de verrou au sol, discrètes comme les tirets (M2.3 ; d'abord `#D5DEEA` en M1.1). La prochaine ligne du joueur s'allume en plus en `--joueur`, 1,2 m d'épaisseur |
+| `--rue-carte` | `#4A5A75` | Rues de la mini-carte : l'asphalte éclairci pour ressortir sur la nuit (M4.3) |
 | `--trottoir` | `#3B475C` | Trottoirs et pâtés de maisons, un peu plus clairs que l'asphalte (choisie en M1.1, à confirmer) |
 | `--poteau` | `#2A3242` | Poteaux des réverbères (choisie en M1.3, à confirmer) |
 | `--veste` | `#2E3A52` | Veste du livreur (choisie en M2.1, à confirmer) |
@@ -114,9 +115,11 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - États : vide, chargé, destination active (case agrandie de 10 %, contour de 5 px : celle que vise le guidage), livré (flash puis vide).
 
 ### Mini-carte
-- Coin haut droit, environ 120 × 120 px, fond `--nuit` à 80 % d'opacité, coins arrondis 8 px.
-- Rues en `--asphalte` clair, dépôts en cyan ◆, adresses en ● ▲ ■ de couleur, scooter en flèche cyan, police et pompiers en rose.
-- Tourne avec le scooter (le haut = devant le joueur). Toucher une adresse la choisit comme destination.
+- Coin haut droit, **140 × 140 px** (120 en projet : agrandie pour qu'on touche les symboles au doigt), fond `--nuit` à **90 %** d'opacité (80 % laissait trop voir les vitrines allumées), coins arrondis 8 px, ombre légère.
+- Rues en `--rue-carte` (`#4A5A75`, l'asphalte éclairci), de la largeur de la route ; dépôts en cyan ◆, colis en ● ▲ ■ de leur couleur (symboles de 14 px, cerclés de nuit), scooter en flèche cyan au centre ; à venir : police et pompiers en rose (M8).
+- Tourne avec le scooter (le haut = devant le joueur), centrée sur lui, 250 m de ville d'un bord à l'autre (la ville en fait 350). Un symbole plus loin reste collé au bord (à 15 px), dans sa direction : deux colis dans la même direction peuvent s'y chevaucher.
+- La destination du guidage : symbole 1,4 fois plus grand, cerclé de blanc `--texte`, dessiné par-dessus les autres.
+- Toucher un symbole (à moins de 24 px) le choisit comme destination.
 
 ### Flèches de carrefour
 - Trois flèches en bas au centre (34 px, écart 18 px, trait de 2,6 aux bouts arrondis), une par voie : chacune montre où **mène vraiment** sa voie au prochain carrefour (↰ gauche, ↑ tout droit, ↱ droite, ⤺ demi-tour). Au bord de la ville, une voie dont la direction n'existe pas montre la sortie qu'elle donne à la place (tout droit, ou demi-tour) : aucune flèche n'est jamais absente.
@@ -150,7 +153,7 @@ Disposition de la maquette (`Design/maquette-hud.svg`), vérifiée en capture à
 - **Cases** : 48 × 48 px, coins de 8 px, fond nuit à 75 %. Vide : contour pointillé `--texte-2`. Chargée : contour plein de 3 px et symbole (● ▲ ■, 22 px) de la couleur du colis.
 - **Haut centre** : « SCORE » (13 px, `--texte-2`, espacement 0,08 em) au-dessus du nombre (28 px, `--texte`), sans « pts ».
 - **Bas droite** : bouton FREIN rond de 64 px, `--asphalte` ; `--feu-arriere` et réduit à 95 % quand il est tenu.
-- **Haut droite** : réservé à la mini-carte (M4.3). En attendant, le panneau de mesures provisoire, en 11 px.
+- **Haut droite** : la mini-carte (140 px, M4.3) ; dessous, le panneau de mesures provisoire, en 11 px.
 - **Pause** (provisoire) : voile sombre, « Pause » en cyan 48 px, « Toucher l'écran pour reprendre ». **Minuit** (provisoire) : même voile, « Minuit ! », le bilan, « Toucher l'écran pour rejouer ». Vrais écrans en M5.1.
 
 ### Écrans

@@ -26,6 +26,18 @@ export const CONFIG = {
     margeDestination: 5,    // m : une autre adresse ne devient la destination que si elle est plus proche d'autant
   },
 
+  // --- Mini-carte (F-063, F-036) : en haut à droite, elle tourne avec le scooter (le haut = devant) ---
+  MINICARTE: {
+    taille: 140,            // px (pixels CSS) : côté de la carte
+    largeurVue: 250,        // m de ville montrés d'un bord à l'autre (la ville en fait 350)
+    margeBord: 15,          // px : un colis plus loin que la carte reste collé au bord, à cette distance
+                            //   (assez pour que le cercle de la destination ne soit pas coupé)
+    rayonSymbole: 7,        // px : taille des symboles ● ▲ ■ ◆ (le rond fait 14 px de large)
+    agrandiDestination: 1.4, // la destination du guidage est dessinée 1,4 fois plus grande, cerclée de blanc
+    rayonToucher: 24,       // px : un toucher choisit le symbole le plus proche à moins de cette distance
+    tailleScooter: 9,       // px : demi-longueur de la flèche du scooter, au centre
+  },
+
   // --- HUD (F-060) : la barre de temps change de couleur à l'approche de minuit ---
   HUD: {
     alerteJaune: 10,        // minutes de jeu avant minuit : la barre passe au jaune (23:50)
@@ -153,6 +165,8 @@ export const CONFIG = {
     joueur: '#4DE3DC',      // cyan : moi et mes dépôts (--joueur)
     colis: ['#FCD27B', '#FFA552', '#C6E95B'], // jaune ●, orange ▲, vert-jaune ■
     danger: '#F472A6',      // rose : chocs (--danger)
+    texte: '#E8EEF6',       // blanc doux (--texte) : le cercle de la destination sur la mini-carte
+    rueCarte: '#4A5A75',    // les rues de la mini-carte : l'asphalte, éclairci pour ressortir sur la nuit
     // Couleurs des pièces lumineuses des modèles (voir « lumieres » dans MODELES plus bas) :
     fenetre: '#FFC56B',     // fenêtres allumées, lanternes, réverbères (--lumiere)
     phare: '#FFF1D0',       // phares, blanc chaud
