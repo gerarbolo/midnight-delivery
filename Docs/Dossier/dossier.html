@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Midnight Delivery — Dossier de conception</title>
+<style>
+  @font-face { font-family: Lato; font-weight: 400; src: url('../../assets/polices/Lato-Regular.woff2') format('woff2'); }
+  @font-face { font-family: Lato; font-weight: 700; src: url('../../assets/polices/Lato-Bold.woff2') format('woff2'); }
+  @font-face { font-family: Lato; font-weight: 900; src: url('../../assets/polices/Lato-Black.woff2') format('woff2'); }
+  :root {
+    --nuit: #111827; --asphalte: #263449; --joueur: #4DE3DC; --texte-2: #5B6B82;
+    --fond-doux: #EEF3F8; --trait: #D5DEE8;
+  }
+  @page { size: A4; margin: 20mm 17mm 18mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font-family: Lato, sans-serif; font-size: 9.8pt; line-height: 1.42; color: var(--nuit); }
+  a { color: inherit; text-decoration: none; }
+
+  /* --- Couverture : pleine page, nuit --- */
+  .couverture {
+    height: 297mm; padding: 20mm 18mm 16mm; background: var(--nuit); color: #E8EEF6;
+    border-top: 5mm solid var(--joueur); display: flex; flex-direction: column; break-after: page;
+  }
+  .surtitre { margin: 0; color: var(--joueur); font-weight: 900; font-size: 9pt; letter-spacing: .06em; text-transform: uppercase; }
+  .couverture h1 { margin: 6mm 0 0; font-size: 50pt; line-height: .95; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; }
+  .couverture h1 span { color: var(--joueur); }
+  .accroche { margin: 6mm 0 7mm; font-size: 16pt; font-weight: 700; color: #C9D3DF; }
+  .couverture figure { margin: 0; }
+  .couverture figure img { width: 100%; border-radius: 3mm; display: block; }
+  .couverture figcaption { margin-top: 2mm; font-size: 8pt; color: #9AA8BD; }
+  .intro { margin: 6mm 0 0; font-size: 10.5pt; color: #E8EEF6; }
+  .cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 7mm; }
+  .cases.liens { grid-template-columns: repeat(2, 1fr); margin-top: 5mm; }
+  .cases h4 { margin: 0 0 1mm; color: var(--joueur); font-size: 8.5pt; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+  .cases p { margin: 0; font-weight: 700; font-size: 9.5pt; }
+  .pied { margin: auto 0 0; padding-top: 4mm; border-top: 1px solid #2E3B52; font-size: 8.5pt; font-weight: 700;
+          color: #9AA8BD; letter-spacing: .05em; text-transform: uppercase; }
+
+  /* --- Chapitres : chacun commence sur une nouvelle page --- */
+  .chapitre { break-before: page; }
+  .chapitre::before { content: 'Midnight Delivery / Dossier de conception'; display: block; margin-bottom: 3mm;
+    font-size: 7.5pt; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--texte-2); }
+  h2 { margin: 0 0 4mm; font-size: 24pt; font-weight: 900; line-height: 1.1; }
+  h3 { margin: 4mm 0 1.5mm; font-size: 12.5pt; font-weight: 900; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  strong { font-weight: 900; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 8.4pt; background: var(--fond-doux); padding: .2mm 1mm; border-radius: 1mm; }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3.5mm; font-size: 8.8pt; break-inside: auto; }
+  thead th { background: var(--nuit); color: #fff; text-align: left; font-weight: 900; padding: 2mm 2.5mm; }
+  thead th:first-child { border-top-left-radius: 1.5mm; } thead th:last-child { border-top-right-radius: 1.5mm; }
+  td { padding: 1.8mm 2.5mm; vertical-align: top; border-bottom: 1px solid var(--trait); }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(odd) td { background: var(--fond-doux); }
+  td:first-child { font-weight: 700; }
+
+  figure { margin: 3mm auto 4mm; width: 74%; break-inside: avoid; }
+  .couverture figure { width: 100%; }
+  figure:has(img[src$="trafic.jpg"]) { width: 58%; } /* le chapitre 03 tient ainsi sur une page */
+  .fleche { width: 1.15em; height: 1.15em; vertical-align: -.22em; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+  figure img { width: 100%; border-radius: 2mm; display: block; }
+  figcaption { margin-top: 1.5mm; font-size: 8pt; color: var(--texte-2); }
+  /* Tableau de captures (2 × 2) : sans en-tête ni fond, images en grille */
+  table:has(img) thead { display: none; }
+  table:has(img) td { background: none !important; border: none; padding: 1.2mm; width: 50%; }
+  table:has(img) img { width: 100%; border-radius: 1.5mm; display: block; }
+</style>
+</head>
+<body>
+
+<section class="couverture">
+  <p class="surtitre">Dossier de conception / Jeu rendu</p>
+  <h1>Midnight<br><span>Delivery</span></h1>
+  <p class="accroche">La ville dort. Les colis n&#x27;attendent pas.</p>
+  <figure><img src="images/partie.jpg" alt="Une partie : le scooter tourne à gauche vers l&#x27;adresse ■, signalée par sa colonne de lumière"><figcaption>Une partie : le scooter tourne à gauche vers l&#x27;adresse ■, signalée par sa colonne de lumière, capture du jeu.</figcaption></figure>
+  <p class="intro">Ce dossier décrit le jeu <strong>tel qu'il a été construit</strong>. Le dossier de projet initial prévoyait un prototype 2D vu de dessus, au clavier ; le chapitre 6 liste ce qui a changé, et pourquoi.</p>
+  <div class="cases"><div><h4>Genre</h4><p>Arcade / gestion du temps</p></div><div><h4>Format</h4><p>Jeu 3D, vue à la 3e personne</p></div><div><h4>Plateforme</h4><p>Téléphone en paysage, dans le navigateur (ordinateur au clavier pour tester)</p></div></div>
+  <div class="cases liens"><div><h4>Jouer</h4><p><a href="https://gerarbolo.github.io/midnight-delivery/">gerarbolo.github.io/midnight-delivery/</a></p></div><div><h4>Sources</h4><p><a href="https://github.com/gerarbolo/midnight-delivery">github.com/gerarbolo/midnight-delivery</a></p></div></div>
+  <p class="pied">Projet de formation / 10 et 11 décembre 2026 · gerarbolo</p>
+</section><section class="chapitre" data-titre="01. Le concept de jeu"><h2>01. Le concept de jeu</h2>
+<h3>Pitch et public</h3>
+<p>Un coursier de nuit traverse en scooter une ville européenne endormie pour livrer un maximum de colis entre 23 h et minuit. Le jeu vise les adolescents et les adultes, amateurs de jeux d'arcade courts et accessibles. Une partie dure <strong>2 minutes</strong>.</p>
+<h3>Boucle de jeu</h3>
+<p>Charger › Choisir sa route › Livrer › Recommencer</p>
+<ol>
+<li><strong>Charger</strong> : passer devant l'un des deux dépôts (colonne de lumière cyan ◆) remplit la sacoche de <strong>3 colis</strong>, chacun pour une adresse différente (●, ▲, ■ : jaune, orange, vert-jaune).</li>
+<li><strong>Choisir sa route</strong> : une flèche au-dessus du scooter montre la rue à prendre vers l'adresse la plus proche ; toucher un colis sur la mini-carte le choisit comme destination. L'ordre des livraisons est la vraie décision du joueur.</li>
+<li><strong>Livrer</strong> : passer devant l'adresse livre le colis (+100 points). Sacoche vide : retour au dépôt le plus proche.</li>
+<li>La boucle tourne jusqu'à minuit.</li>
+</ol>
+<h3>Règles et score</h3>
+<ul>
+<li>La partie va de <strong>23:00 à 00:00</strong>, en 120 secondes réelles ; une minute de jeu dure 2 secondes. Le chrono tourne pendant tous les déplacements.</li>
+<li>Chargement et livraison sont <strong>automatiques</strong> quand le scooter passe devant le dépôt ou l'adresse.</li>
+<li>Chaque colis livré rapporte <strong>100 points</strong>, une seule fois.</li>
+<li>Un <strong>choc</strong> contre une voiture ou un plot de chantier retire <strong>5 secondes</strong>, suivi de 1,5 s d'invincibilité (le scooter clignote). Pas de rebond : le joueur garde la main.</li>
+<li>Le meilleur score est gardé sur le téléphone.</li>
+</ul>
+<h3>Fin de partie et médailles</h3>
+<p>Il n'y a pas de victoire à 5 colis ni de défaite : à minuit pile, la partie s'arrête net et le résultat donne une <strong>médaille</strong> selon le score.</p>
+<table>
+<thead>
+<tr>
+<th>Médaille</th>
+<th>Score</th>
+<th>Colis livrés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bronze</td>
+<td>200 points</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Argent</td>
+<td>300 points</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Or</td>
+<td>500 points</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<p>Les paliers ont été réglés après les essais : un robot qui suit parfaitement le guidage livre 3 à 5 colis par partie (4 en moyenne), et les premiers joueurs en livrent 4 ou plus.</p>
+<h3>Ce qui rend le jeu ludique</h3>
+<p>Choisir l'ordre de livraison et le bon virage sous la pression du temps, esquiver le trafic au dernier moment, apprendre la ville (elle est la même à chaque partie) et battre son record. La conduite reste simple : le scooter avance seul, le joueur décide.</p></section>
+<section class="chapitre" data-titre="02. Commandes et interface"><h2>02. Commandes et interface</h2>
+<h3>Commandes</h3>
+<p>Deux boutons sous les pouces font tout ; le joueur n'a jamais à viser.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Téléphone</th>
+<th>Ordinateur (pour tester)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changer de voie (esquiver)</td>
+<td>Toucher bref sur <svg class="fleche" viewBox="0 0 24 24"><path d="M15 21 V12 Q15 8 11 8 H5 M9 4 L5 8 L9 12"/></svg> (en bas à gauche) ou <svg class="fleche" viewBox="0 0 24 24"><path d="M9 21 V12 Q9 8 13 8 H19 M15 4 L19 8 L15 12"/></svg> (en bas à droite)</td>
+<td>← → ou Q D, appui bref</td>
+</tr>
+<tr>
+<td>Tourner au prochain carrefour</td>
+<td>Garder <svg class="fleche" viewBox="0 0 24 24"><path d="M15 21 V12 Q15 8 11 8 H5 M9 4 L5 8 L9 12"/></svg> ou <svg class="fleche" viewBox="0 0 24 24"><path d="M9 21 V12 Q9 8 13 8 H19 M15 4 L19 8 L15 12"/></svg> appuyé 0,35 s : le bouton se remplit de cyan, puis le clignotant s'allume</td>
+<td>← → ou Q D, touche maintenue</td>
+</tr>
+<tr>
+<td>Revenir à tout droit</td>
+<td>Refaire un appui maintenu sur le même bouton (le clignotant s'éteint)</td>
+<td>Idem</td>
+</tr>
+<tr>
+<td>Freiner</td>
+<td>Garder le doigt sur FREIN (au-dessus de <svg class="fleche" viewBox="0 0 24 24"><path d="M9 21 V12 Q9 8 13 8 H19 M15 4 L19 8 L15 12"/></svg>)</td>
+<td>Flèche bas ou S</td>
+</tr>
+<tr>
+<td>Pause</td>
+<td>Bouton en haut à gauche</td>
+<td>Échap ou P</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Le scooter roule sur <strong>3 voies</strong> : à droite le trafic dans son sens, à gauche le trafic d'en face, au milieu des plots de chantier par endroits. Il roule au milieu et y revient dans chaque nouvelle rue.</li>
+<li>La voie ne décide pas de la direction : on tourne depuis n'importe quelle voie, et on peut changer d'avis jusqu'à l'entrée du carrefour.</li>
+<li>Le <strong>demi-tour</strong> n'existe qu'en bord de ville : un virage raté coûte un détour.</li>
+</ul>
+<figure><img src="images/appui.jpg" alt="Appui maintenu sur flèche droite : le bouton se remplit de cyan avant que le clignotant s'allume"><figcaption>Appui maintenu sur <svg class="fleche" viewBox="0 0 24 24"><path d="M9 21 V12 Q9 8 13 8 H19 M15 4 L19 8 L15 12"/></svg> : le bouton se remplit de cyan avant que le clignotant s'allume</figcaption></figure>
+<h3>Interface en partie</h3>
+<ul>
+<li><strong>En haut à gauche</strong> : pause, heure (23:42) et barre de temps restant (jaune à 23:50, rose clignotante à 23:59) ; dessous, les 3 cases de la sacoche. La case de la destination visée est agrandie.</li>
+<li><strong>En haut au centre</strong> : le score.</li>
+<li><strong>En haut à droite</strong> : la mini-carte, qui tourne avec le scooter (le haut = devant) et montre 250 m autour. Toucher un colis le choisit comme destination.</li>
+<li><strong>Dans la ville</strong> : une flèche cyan au-dessus du scooter indique la rue à prendre ; une colonne de lumière de la couleur du colis marque chaque adresse, et une colonne cyan marque chaque dépôt, visibles par-dessus les toits.</li>
+<li><strong>En bas</strong> : <svg class="fleche" viewBox="0 0 24 24"><path d="M15 21 V12 Q15 8 11 8 H5 M9 4 L5 8 L9 12"/></svg> et <svg class="fleche" viewBox="0 0 24 24"><path d="M9 21 V12 Q9 8 13 8 H19 M15 4 L19 8 L15 12"/></svg>. Celui qui mène à la destination est cerclé de jaune ; un côté sans rue au prochain carrefour est effacé ; le clignotant allumé clignote en cyan. « -5 s » apparaît en rose à chaque choc.</li>
+</ul>
+<p>Après les essais sur téléphone, l'interface a été allégée pour laisser voir la ville. Les boutons restent assez grands pour le doigt : 48 px au moins.</p>
+<h3>Écrans</h3>
+<ol>
+<li><strong>Chargement</strong>, avec une barre de progression.</li>
+<li><strong>Accueil</strong> : titre, accroche, règles en 3 lignes, record, boutons Jouer et Crédits.</li>
+<li><strong>Partie</strong>.</li>
+<li><strong>Pause</strong> : Reprendre, Recommencer. La partie se met aussi en pause toute seule si l'on quitte l'application ou si l'on tourne le téléphone en portrait.</li>
+<li><strong>Résultat</strong> (« Minuit ! ») : médaille, score qui défile, colis livrés, record et « Nouveau record ! », boutons Rejouer et Accueil.</li>
+<li><strong>Crédits</strong>, et un écran « Tournez votre téléphone » en portrait.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Accueil" src="images/accueil.jpg" /></td>
+<td><img alt="Résultat : médaille d'or, 5 colis" src="images/resultat.jpg" /></td>
+</tr>
+<tr>
+<td><img alt="Pause" src="images/pause.jpg" /></td>
+<td><img alt="Crédits" src="images/credits.jpg" /></td>
+</tr>
+</tbody>
+</table></section>
+<section class="chapitre" data-titre="03. Univers et direction artistique"><h2>03. Univers et direction artistique</h2>
+<p>Une ville européenne en 3D low-poly aux couleurs unies, plongée dans la nuit : rues bleu nuit, réverbères chauds, fenêtres et vitrines allumées, brouillard qui efface les rues lointaines.</p>
+<h3>Codes couleur</h3>
+<p>Les couleurs du dossier initial sont gardées, et chaque couleur a un seul sens. Les symboles doublent les couleurs pour rester lisibles.</p>
+<table>
+<thead>
+<tr>
+<th>Couleur</th>
+<th>Code</th>
+<th>Sens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nuit</td>
+<td><code>#111827</code></td>
+<td>Ciel, brouillard, fonds de l'interface</td>
+</tr>
+<tr>
+<td>Asphalte</td>
+<td><code>#263449</code></td>
+<td>Routes, bouton frein</td>
+</tr>
+<tr>
+<td>Joueur</td>
+<td><code>#4DE3DC</code> (cyan)</td>
+<td>Le joueur, les dépôts, la flèche de guidage, les boutons principaux</td>
+</tr>
+<tr>
+<td>Danger</td>
+<td><code>#F472A6</code> (rose)</td>
+<td>Chocs, temps perdu, dernière minute</td>
+</tr>
+<tr>
+<td>Colis</td>
+<td><code>#FCD27B</code> jaune ●, <code>#FFA552</code> orange ▲, <code>#C6E95B</code> vert-jaune ■</td>
+<td>Une couleur et un symbole par colis de la sacoche</td>
+</tr>
+</tbody>
+</table>
+<p>Police : <strong>Lato</strong> (Black pour les titres et le HUD, Regular pour les textes), avec une ombre portée pour rester lisible devant les vitrines.</p>
+<h3>Modèles 3D</h3>
+<p>19 modèles low-poly de 1DesignTool, dans le même style, recolorés par leurs matériaux d'origine :</p>
+<ul>
+<li>le <strong>scooter</strong> rouge à coffre de livraison (le joueur) ;</li>
+<li><strong>5 voitures</strong> pour le trafic, une <strong>camionnette</strong> devant chaque dépôt ;</li>
+<li><strong>6 immeubles</strong>, un <strong>café d'angle</strong> pour les coins de rue et un <strong>campanile</strong> de 42 m au centre, repère visible de toute la ville ;</li>
+<li>la <strong>police</strong>, les <strong>pompiers</strong> et une <strong>Vespa</strong>, chargés pour les couches suivantes.</li>
+</ul>
+<figure><img src="images/trafic.jpg" alt="Une rue : une voiture, un plot de chantier sur la voie du milieu, les vitrines allumées"><figcaption>Une rue : une voiture, un plot de chantier sur la voie du milieu, les vitrines allumées</figcaption></figure>
+<p>Fabriqués dans le code, sans modèle : le <strong>livreur</strong> en blocs (14 pavés colorés), les <strong>réverbères</strong> (lumière simulée par une tache au sol) et les <strong>plots de chantier</strong>.</p>
+<p>La ville fait <strong>8 × 8 carrefours</strong> (rues de 50 m, 462 bâtiments), tirés au hasard avec une graine fixe : elle est identique à chaque partie, et le joueur l'apprend.</p></section>
+<section class="chapitre" data-titre="04. Réalisation technique"><h2>04. Réalisation technique</h2>
+<h3>Technologie</h3>
+<ul>
+<li><strong>JavaScript</strong> en modules natifs, <strong>sans moteur de jeu ni outil de compilation</strong> : les fichiers sont servis tels quels.</li>
+<li><strong>Three.js r180</strong> (3D dans le navigateur, licence MIT), copié dans le projet : rien n'est chargé depuis Internet.</li>
+<li><strong>HTML et CSS</strong> pour toute l'interface, par-dessus la 3D.</li>
+<li><strong>Web app installable</strong> (manifest, icônes, plein écran paysage), hébergée gratuitement sur <strong>GitHub Pages</strong>. Le même code pourra devenir une application Android et iPhone (Capacitor), sans réécriture.</li>
+</ul>
+<h3>Architecture</h3>
+<p>29 petits fichiers JavaScript par sujet (~4 000 lignes), commentés en français. Deux règles :</p>
+<ul>
+<li><strong>un réglage = un seul endroit</strong> : vitesses, distances, durées, points, couleurs dans <code>js/config.js</code>, avec l'unité de chaque valeur ;</li>
+<li><strong>tous les textes affichés</strong> dans <code>js/textes.js</code>.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.js</code></td>
+<td>Démarrage, boucle de jeu (<code>requestAnimationFrame</code>), enchaînement des écrans</td>
+</tr>
+<tr>
+<td><code>partie.js</code></td>
+<td>Le décor (créé une fois) ; une partie neuve à chaque Jouer, Recommencer ou Rejouer</td>
+</tr>
+<tr>
+<td><code>chargement.js</code></td>
+<td>Charge et prépare les 19 modèles (fusion des morceaux, pièces lumineuses à part)</td>
+</tr>
+<tr>
+<td><code>ville.js</code>, <code>batiments.js</code>, <code>reverberes.js</code>, <code>plots.js</code></td>
+<td>La ville : graphe des rues, routes, immeubles, éclairage, chantiers</td>
+</tr>
+<tr>
+<td><code>joueur.js</code>, <code>virages.js</code>, <code>livreur.js</code>, <code>camera.js</code></td>
+<td>Le scooter sur rails, les virages en arc, le livreur, la caméra 3e personne</td>
+</tr>
+<tr>
+<td><code>commandes.js</code></td>
+<td>Traduit le doigt et le clavier en intentions (voie, tourner, frein, pause)</td>
+</tr>
+<tr>
+<td><code>trafic.js</code>, <code>chocs.js</code></td>
+<td>Les voitures sur le graphe et les chocs</td>
+</tr>
+<tr>
+<td><code>missions.js</code>, <code>adresses.js</code>, <code>colonnes.js</code>, <code>chrono.js</code></td>
+<td>Dépôts, sacoche, livraisons, score, colonnes de lumière, temps</td>
+</tr>
+<tr>
+<td><code>guidage.js</code>, <code>minicarte.js</code></td>
+<td>Plus court chemin, flèche, clignotant conseillé, mini-carte</td>
+</tr>
+<tr>
+<td><code>interface.js</code>, <code>ecrans.js</code>, <code>sauvegarde.js</code></td>
+<td>HUD, écrans, record</td>
+</tr>
+</tbody>
+</table>
+<h3>Choix techniques principaux</h3>
+<ul>
+<li><strong>Conduite sur rails</strong> : la ville est un graphe (carrefours reliés par des rues). Le scooter avance seul sur ce graphe ; le joueur choisit sa voie et ses virages. Les virages sont des arcs de cercle, le demi-tour un demi-cercle. La conduite libre a été écartée : trop frustrante au doigt et trop complexe à coder.</li>
+<li><strong>Clignotant</strong> : le choix du joueur est lu au « point de virage », à l'entrée du carrefour. Avant, il peut changer d'avis autant qu'il veut.</li>
+<li><strong>Guidage</strong> : un plus court chemin (parcours en largeur) sur le graphe, qui n'utilise que les sorties que le scooter peut vraiment prendre.</li>
+<li><strong>Trafic</strong> : 20 voitures autour du joueur, replacées dans le brouillard ; un seul véhicule à la fois par carrefour, ce qui évite tout blocage ; les voitures freinent derrière le scooter.</li>
+<li><strong>Chocs</strong> : rectangles vus de dessus comparés exactement (axes séparateurs), virages et voitures en biais compris.</li>
+<li><strong>Temps</strong> : tout avance selon le temps écoulé réel, plafonné, pour que le jeu soit le même à 30 ou 60 images par seconde.</li>
+<li><strong>États</strong> : chargement → accueil → partie (↔ pause) → résultat → partie neuve ou accueil. Recommencer retire la partie et en crée une neuve : rien n'est à remettre à zéro à la main.</li>
+</ul>
+<h3>Performance sur téléphone</h3>
+<p>Budget fixé : moins de ~150 dessins et ~300 000 triangles par image.</p>
+<ul>
+<li>Les morceaux de chaque modèle sont <strong>fusionnés</strong> au chargement : un immeuble passe d'environ 35 dessins à 2.</li>
+<li>Les immeubles et voitures identiques sont dessinés <strong>en une fois</strong> (<code>InstancedMesh</code>), et seuls ceux devant la caméra et avant le brouillard sont envoyés à chaque image.</li>
+<li>Les réverbères sont des <strong>lumières simulées</strong> : des centaines de vraies lampes seraient impossibles sur un téléphone.</li>
+<li>Mesures au niveau de la rue : 22 dessins et ~170 000 triangles pour la ville. Le jeu tourne à <strong>60 images/s sur Android</strong>, trafic compris, et à <strong>30 images/s sur iPhone</strong> pour la ville seule, pile au seuil visé.</li>
+</ul></section>
+<section class="chapitre" data-titre="05. Tests et validation"><h2>05. Tests et validation</h2>
+<h3>Les tests du dossier initial</h3>
+<p>Un robot joue <strong>12 parties complètes</strong> (8 en suivant le guidage, 4 au hasard, avec du frein et des pauses) et vérifie à chaque image :</p>
+<table>
+<thead>
+<tr>
+<th>Test demandé</th>
+<th>Vérification</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un colis ne rapporte des points qu'une fois</td>
+<td>+100 par colis qui quitte la sacoche ; rester 10 images devant une adresse ne rapporte qu'une fois</td>
+<td>0 faute</td>
+</tr>
+<tr>
+<td>Le chronomètre s'arrête en pause</td>
+<td>En pause, rien ne bouge : chrono, score, scooter, voitures</td>
+<td>0 faute</td>
+</tr>
+<tr>
+<td>Les collisions sont cohérentes</td>
+<td>Chaque choc retire exactement 5 s, jamais deux chocs en moins de 1,5 s</td>
+<td>0 faute</td>
+</tr>
+<tr>
+<td>Les fins de partie fonctionnent</td>
+<td>La partie finit à 00:00, plus rien ne bouge ni ne rapporte ensuite</td>
+<td>0 faute</td>
+</tr>
+<tr>
+<td>Le redémarrage remet tout à zéro</td>
+<td>Chaque partie neuve repart à zéro, la scène revient au seul décor</td>
+<td>0 faute</td>
+</tr>
+<tr>
+<td>Le joueur ne traverse pas les bâtiments</td>
+<td>Conduite sur rails : le scooter ne quitte jamais la route (vérifié sur 5 minutes simulées)</td>
+<td>Garanti par conception</td>
+</tr>
+</tbody>
+</table>
+<h3>Autres vérifications</h3>
+<ul>
+<li>Chaque étape a ses propres tests, sur une vraie partie : commandes (19 cas), clignotants (12 cas), chocs (18), missions (9), chrono (8), record (10), partie (15).</li>
+<li>Un robot qui suit seulement le clignotant conseillé livre 24 colis en 10 minutes de jeu avec le trafic. Sur 147 carrefours, le scooter n'a jamais pris une autre sortie que celle du clignotant allumé.</li>
+<li>Parcours complet de tous les écrans dans Chrome, au doigt simulé, sans aucune erreur. Une partie entière jouée par un robot y finit avec la médaille d'or (5 colis).</li>
+<li>Le développeur a fait ses essais sur Android et sur iPhone par le lien GitHub Pages. Leurs retours ont changé les commandes deux fois et allégé l'interface (chapitre 6).</li>
+</ul></section>
+<section class="chapitre" data-titre="06. Du dossier initial au jeu rendu"><h2>06. Du dossier initial au jeu rendu</h2>
+<h3>Ce qui a changé</h3>
+<table>
+<thead>
+<tr>
+<th>Dossier initial</th>
+<th>Jeu rendu</th>
+<th>Pourquoi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2D vue de dessus, Canvas 2D</td>
+<td>3D à la 3e personne, Three.js</td>
+<td>19 modèles 3D low-poly trouvés ; immersion plus forte</td>
+</tr>
+<tr>
+<td>Ordinateur, clavier</td>
+<td>Téléphone en paysage, deux pouces ; clavier gardé pour tester</td>
+<td>Jeu pensé pour le téléphone ; testable par un simple lien</td>
+</tr>
+<tr>
+<td>Conduite libre aux flèches</td>
+<td>Conduite sur rails : voie et virages</td>
+<td>Conduite libre trop frustrante au doigt et trop complexe à coder</td>
+</tr>
+<tr>
+<td>5 colis, victoire ou défaite</td>
+<td>Pas de plafond : livrer jusqu'à minuit, médaille bronze, argent ou or</td>
+<td>Une partie ne s'arrête jamais avant minuit ; la médaille et le record donnent l'objectif</td>
+</tr>
+<tr>
+<td>Un dépôt, un colis à la fois</td>
+<td>Deux dépôts, sacoche de 3 colis, ordre de livraison libre</td>
+<td>Une vraie décision à chaque tournée</td>
+</tr>
+<tr>
+<td>Carte fixe, 5 destinations</td>
+<td>Ville 8 × 8 générée avec une graine fixe, adresses tirées au hasard</td>
+<td>Plus d'exploration ; la ville reste la même d'une partie à l'autre</td>
+</tr>
+<tr>
+<td>Ligne de verrou : la voie occupée 10 m avant le carrefour décide du virage (briefing du 9 déc.)</td>
+<td>Clignotants <svg class="fleche" viewBox="0 0 24 24"><path d="M15 21 V12 Q15 8 11 8 H5 M9 4 L5 8 L9 12"/></svg> <svg class="fleche" viewBox="0 0 24 24"><path d="M9 21 V12 Q9 8 13 8 H19 M15 4 L19 8 L15 12"/></svg> : appui maintenu pour tourner, toucher bref pour changer de voie</td>
+<td>Retours d'essai : « on ne comprend pas trop comment ça marche », puis « vraiment compliqué » ; le joueur veut la main totale sur la direction</td>
+</tr>
+<tr>
+<td>Musique et effets sonores</td>
+<td>Pas encore de son</td>
+<td>Reporté à la couche 4, pour tenir l'échéance</td>
+</tr>
+</tbody>
+</table>
+<h3>Méthode</h3>
+<ul>
+<li>Le jeu a été construit en <strong>4 couches</strong>. Chacune devait finir par un jeu complet et jouable ; la <strong>couche 1</strong> est celle rendue ici.</li>
+<li>La couche 1 est découpée en <strong>6 étapes</strong> (M0 à M5) et 19 sous-étapes. Chaque sous-étape a un critère de fin vérifiable. Un <strong>plan de repli</strong> était prêt si le temps manquait : ville 4 × 4, pas de flèches de carrefour, etc. Il n'a pas servi.</li>
+<li>Une documentation est tenue à jour à chaque étape, dans <code>Docs/</code> : fonctionnalités, architecture et décisions, design, plan de développement, bugs rencontrés avec leurs causes et remèdes. Un audit du code a eu lieu à la fin de la ville (M1).</li>
+<li>Le code a été écrit avec l'aide de Claude (Anthropic). Le développeur a pris chaque décision de conception et fait les essais sur téléphone.</li>
+<li><strong>Calendrier réel</strong> : 26 versions publiées entre le 9 décembre au soir et le 10 décembre. Fondations et ville le 9, puis conduite, livraisons, trafic, interface, écrans et premiers retours d'essai le 10.</li>
+</ul></section>
+<section class="chapitre" data-titre="07. Livrables, ressources et licences"><h2>07. Livrables, ressources et licences</h2>
+<h3>Livrables</h3>
+<table>
+<thead>
+<tr>
+<th>Livrable</th>
+<th>Où</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dossier de conception</td>
+<td>Ce document : <code>Docs/DOSSIER_DE_CONCEPTION.md</code> et sa version PDF</td>
+</tr>
+<tr>
+<td>Fichiers sources du jeu</td>
+<td>https://github.com/gerarbolo/midnight-delivery</td>
+</tr>
+<tr>
+<td>Version ouvrable dans le navigateur</td>
+<td>https://gerarbolo.github.io/midnight-delivery/</td>
+</tr>
+<tr>
+<td>Ressources avec leurs licences</td>
+<td>Tableau ci-dessous, écran Crédits du jeu et <code>README.md</code></td>
+</tr>
+<tr>
+<td>Courte vidéo de démonstration</td>
+<td>Non fournie (choix du développeur) ; les captures de ce dossier montrent la règle, une livraison en cours et l'écran de résultat</td>
+</tr>
+</tbody>
+</table>
+<h3>Ressources utilisées</h3>
+<table>
+<thead>
+<tr>
+<th>Ressource</th>
+<th>Auteur</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Three.js r180 (moteur 3D)</td>
+<td>Three.js Authors</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>19 modèles 3D low-poly</td>
+<td>1DesignTool (StoicSoft), 1designtool.com/3d</td>
+<td>« Free to use. Not free to re-sell. » : usage permis, y compris commercial, crédit non obligatoire ; interdit de revendre ou redistribuer les fichiers seuls</td>
+</tr>
+<tr>
+<td>Police Lato</td>
+<td>Łukasz Dziedzic</td>
+<td>SIL Open Font License 1.1</td>
+</tr>
+<tr>
+<td>Livreur, réverbères, plots, icônes, symboles</td>
+<td>Fabriqués pour le jeu</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Sons et musique</td>
+<td>Aucun pour l'instant</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Avant une publication sur les stores, il faudra faire confirmer par StoicSoft que les modèles peuvent rester en clair dans un dépôt public.</p>
+<h3>Après la formation</h3>
+<ul>
+<li><strong>Couche 2, le sel</strong> : pourboire qui baisse, « Frôlé ! », combo, trafic qui s'intensifie.</li>
+<li><strong>Couche 3, la profondeur</strong> : turbo, colis fragiles et express, raccourcis secrets, police et pompiers.</li>
+<li><strong>Couche 4, la signature</strong> : la ville qui s'éteint à minuit, la musique et les sons, les effets visuels, la Vespa et le vélo cargo à débloquer.</li>
+<li>Puis les applications Android et iPhone.</li>
+</ul></section>
+</body>
+</html>

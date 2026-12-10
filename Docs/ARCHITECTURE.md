@@ -86,7 +86,7 @@ Jeux/
 │       ├── three.module.js #   point d'entrée, importe three.core.js
 │       ├── three.core.js
 │       └── addons/         #   loaders/GLTFLoader.js, utils/BufferGeometryUtils.js
-└── Docs/                   # cette documentation
+└── Docs/                   # cette documentation ; DOSSIER_DE_CONCEPTION.md et Dossier/ (PDF, HTML, captures) : le rendu de la formation
 ```
 
 ### Correspondance des modèles

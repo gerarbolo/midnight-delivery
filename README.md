@@ -18,6 +18,7 @@ Jeu d'arcade 3D pour téléphone, à jouer en paysage dans le navigateur. Il est
 - JavaScript sans outil de compilation : les fichiers sont servis tels quels.
 - [Three.js](https://threejs.org) r180, copié dans `lib/three/`.
 - Documentation du projet dans [`Docs/`](Docs/) : fonctionnalités, architecture, design et plan de développement.
+- **Dossier de conception** (rendu de la formation) : [`Docs/DOSSIER_DE_CONCEPTION.md`](Docs/DOSSIER_DE_CONCEPTION.md), et en PDF dans [`Docs/Dossier/`](Docs/Dossier/).
 
 ## Crédits et licences
 - **Three.js** : © 2010-2025 Three.js Authors, licence MIT (voir `lib/three/LICENSE`).
