@@ -7,12 +7,13 @@
 //   - la distance parcourue depuis ce carrefour (m) ;
 //   - sa voie : -1 à gauche, 0 au milieu, +1 à droite.
 // Il avance tout seul. Deux choses indépendantes :
-//   - la voie (changerVoie), pour esquiver : le scooter glisse vers la voie voisine en 0,18 s,
+//   - la voie (changerVoie, glissement du pouce), pour esquiver : le scooter glisse vers la voie voisine en 0,18 s,
 //     vite au début puis en ralentissant. Il roule au milieu par défaut et y revient tout seul
 //     dans chaque nouvelle rue (après un virage, ou en passant un carrefour tout droit) ;
-//   - le clignotant (tourner), pour choisir où tourner au prochain carrefour : à gauche, à droite,
-//     ou éteint (tout droit). On peut le changer autant de fois qu'on veut jusqu'au « point de
-//     virage », à l'entrée du carrefour ; il s'éteint alors, prêt pour le carrefour suivant.
+//   - le clignotant (tourner, un toucher sur ↰ ou ↱), pour choisir où tourner au prochain
+//     carrefour : à gauche ou à droite ; éteint, le scooter va tout droit. Le dernier côté touché
+//     avant le « point de virage », à l'entrée du carrefour, décide ; le clignotant s'éteint
+//     alors, prêt pour le carrefour suivant.
 // Le virage lui-même est calculé par virages.js, depuis n'importe quelle voie.
 // Frein tenu : la vitesse baisse vite jusqu'à vitesseFrein ; lâché, elle remonte plus doucement.
 // =========================================================
@@ -51,8 +52,12 @@ export function creerJoueur(scene, ville, modeles) {
     objet,
     /** @param {number} sens  -1 pour la voie de gauche, +1 pour celle de droite */
     changerVoie: (sens) => commencerGlissement(etat, sens),
-    /** @param {number} sens  -1 pour tourner à gauche, +1 pour tourner à droite (voir actionnerClignotant) */
-    tourner: (sens) => actionnerClignotant(etat, sens),
+    /**
+     * Allume le clignotant de ce côté pour le prochain carrefour. Retoucher le même côté le laisse
+     * allumé (un 2e toucher par réflexe ne doit pas annuler le virage) ; l'autre côté le remplace.
+     * @param {number} sens  -1 pour tourner à gauche, +1 pour tourner à droite
+     */
+    tourner: (sens) => { etat.clignotant = sens; },
     /**
      * @param {number} delta  durée de l'image en s
      * @param {boolean} freine  vrai si le joueur tient le frein
@@ -84,14 +89,6 @@ export function creerJoueur(scene, ville, modeles) {
     /** Pour le guidage : le carrefour quitté, la direction prise, les m parcourus depuis ; null dans un virage. */
     cap: () => (etat.virage ? null : { noeud: etat.noeud, direction: etat.direction, distance: etat.distance }),
   };
-}
-
-/**
- * Allume le clignotant pour le prochain carrefour, ou l'éteint s'il était déjà de ce côté :
- * toucher deux fois ↰ revient à aller tout droit.
- */
-function actionnerClignotant(etat, sens) {
-  etat.clignotant = etat.clignotant === sens ? 0 : sens;
 }
 
 /** Lance le glissement vers la voie voisine (sens -1 : gauche, +1 : droite). */

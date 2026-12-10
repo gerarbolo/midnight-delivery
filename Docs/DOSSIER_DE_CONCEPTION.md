@@ -56,28 +56,28 @@ Choisir l'ordre de livraison et le bon virage sous la pression du temps, esquive
 ## 02. Commandes et interface
 
 ### Commandes
-Deux boutons sous les pouces font tout ; le joueur n'a jamais à viser.
+Deux gestes bien distincts : toucher une flèche pour tourner, glisser le pouce pour esquiver. Le joueur n'a jamais à viser.
 
 | Action | Téléphone | Ordinateur (pour tester) |
 |---|---|---|
-| Changer de voie (esquiver) | Toucher bref sur ↰ (en bas à gauche) ou ↱ (en bas à droite) | ← → ou Q D, appui bref |
-| Tourner au prochain carrefour | Garder ↰ ou ↱ appuyé 0,35 s : le bouton se remplit de cyan, puis le clignotant s'allume | ← → ou Q D, touche maintenue |
-| Revenir à tout droit | Refaire un appui maintenu sur le même bouton (le clignotant s'éteint) | Idem |
+| Tourner au prochain carrefour | Toucher ↰ (en bas à gauche) ou ↱ (en bas à droite) : le clignotant de ce côté s'allume ; le retoucher le laisse allumé | ← ou → |
+| Aller tout droit | Ne rien toucher (ou laisser le clignotant éteint) | — |
+| Changer de voie (esquiver) | Glisser le pouce vers la gauche ou la droite, n'importe où sur la ville | Q ou D |
 | Freiner | Garder le doigt sur FREIN (au-dessus de ↱) | Flèche bas ou S |
 | Pause | Bouton en haut à gauche | Échap ou P |
 
 - Le scooter roule sur **3 voies** : à droite le trafic dans son sens, à gauche le trafic d'en face, au milieu des plots de chantier par endroits. Il roule au milieu et y revient dans chaque nouvelle rue.
-- La voie ne décide pas de la direction : on tourne depuis n'importe quelle voie, et on peut changer d'avis jusqu'à l'entrée du carrefour.
+- Le joueur a le **contrôle total** de sa route : le dernier côté touché avant l'entrée du carrefour décide, depuis n'importe quelle voie. La flèche cyan au-dessus du scooter est un GPS : elle conseille, elle ne décide pas.
 - Le **demi-tour** n'existe qu'en bord de ville : un virage raté coûte un détour.
 
-![Appui maintenu sur ↱ : le bouton se remplit de cyan avant que le clignotant s'allume](Dossier/images/appui.jpg)
+![↱ touché : le clignotant droit s'allume (cyan) ; ↰ est effacé, faute de rue à gauche](Dossier/images/clignotant.jpg)
 
 ### Interface en partie
 - **En haut à gauche** : pause, heure (23:42) et barre de temps restant (jaune à 23:50, rose clignotante à 23:59) ; dessous, les 3 cases de la sacoche. La case de la destination visée est agrandie.
 - **En haut au centre** : le score.
 - **En haut à droite** : la mini-carte, qui tourne avec le scooter (le haut = devant) et montre 250 m autour. Toucher un colis le choisit comme destination.
 - **Dans la ville** : une flèche cyan au-dessus du scooter indique la rue à prendre ; une colonne de lumière de la couleur du colis marque chaque adresse, et une colonne cyan marque chaque dépôt, visibles par-dessus les toits.
-- **En bas** : ↰ et ↱. Celui qui mène à la destination est cerclé de jaune ; un côté sans rue au prochain carrefour est effacé ; le clignotant allumé clignote en cyan. « -5 s » apparaît en rose à chaque choc.
+- **En bas** : ↰ et ↱. Celui qui mène à la destination est cerclé de jaune ; un côté sans rue au prochain carrefour est effacé et ne répond plus ; le clignotant allumé clignote en cyan. « -5 s » apparaît en rose à chaque choc.
 
 Après les essais sur téléphone, l'interface a été allégée pour laisser voir la ville. Les boutons restent assez grands pour le doigt : 48 px au moins.
 
@@ -190,10 +190,10 @@ Un robot joue **12 parties complètes** (8 en suivant le guidage, 4 au hasard, a
 | Le joueur ne traverse pas les bâtiments | Conduite sur rails : le scooter ne quitte jamais la route (vérifié sur 5 minutes simulées) | Garanti par conception |
 
 ### Autres vérifications
-- Chaque étape a ses propres tests, sur une vraie partie : commandes (19 cas), clignotants (12 cas), chocs (18), missions (9), chrono (8), record (10), partie (15).
+- Chaque étape a ses propres tests, sur une vraie partie : commandes (22 cas), clignotants (13 cas), chocs (18), missions (9), chrono (8), record (10), partie (15).
 - Un robot qui suit seulement le clignotant conseillé livre 24 colis en 10 minutes de jeu avec le trafic. Sur 147 carrefours, le scooter n'a jamais pris une autre sortie que celle du clignotant allumé.
 - Parcours complet de tous les écrans dans Chrome, au doigt simulé, sans aucune erreur. Une partie entière jouée par un robot y finit avec la médaille d'or (5 colis).
-- Le développeur a fait ses essais sur Android et sur iPhone par le lien GitHub Pages. Leurs retours ont changé les commandes deux fois et allégé l'interface (chapitre 6).
+- Le développeur a fait ses essais sur Android et sur iPhone par le lien GitHub Pages. Leurs retours ont changé les commandes trois fois et allégé l'interface (chapitre 6).
 
 ---
 
@@ -208,7 +208,7 @@ Un robot joue **12 parties complètes** (8 en suivant le guidage, 4 au hasard, a
 | 5 colis, victoire ou défaite | Pas de plafond : livrer jusqu'à minuit, médaille bronze, argent ou or | Une partie ne s'arrête jamais avant minuit ; la médaille et le record donnent l'objectif |
 | Un dépôt, un colis à la fois | Deux dépôts, sacoche de 3 colis, ordre de livraison libre | Une vraie décision à chaque tournée |
 | Carte fixe, 5 destinations | Ville 8 × 8 générée avec une graine fixe, adresses tirées au hasard | Plus d'exploration ; la ville reste la même d'une partie à l'autre |
-| Ligne de verrou : la voie occupée 10 m avant le carrefour décide du virage (briefing du 9 déc.) | Clignotants ↰ ↱ : appui maintenu pour tourner, toucher bref pour changer de voie | Retours d'essai : « on ne comprend pas trop comment ça marche », puis « vraiment compliqué » ; le joueur veut la main totale sur la direction |
+| Ligne de verrou : la voie occupée 10 m avant le carrefour décide du virage (briefing du 9 déc.) | Clignotants ↰ ↱ : un toucher pour tourner ; glisser le pouce pour changer de voie | Trois retours d'essai : « on ne comprend pas trop comment ça marche », « vraiment compliqué », puis « je veux le contrôle total ». Un essai intermédiaire (toucher bref = voie, appui maintenu = tourner) a été abandonné : un toucher un peu court changeait de voie au lieu de tourner |
 | Musique et effets sonores | Pas encore de son | Reporté à la couche 4, pour tenir l'échéance |
 
 ### Méthode
@@ -216,7 +216,7 @@ Un robot joue **12 parties complètes** (8 en suivant le guidage, 4 au hasard, a
 - La couche 1 est découpée en **6 étapes** (M0 à M5) et 19 sous-étapes. Chaque sous-étape a un critère de fin vérifiable. Un **plan de repli** était prêt si le temps manquait : ville 4 × 4, pas de flèches de carrefour, etc. Il n'a pas servi.
 - Une documentation est tenue à jour à chaque étape, dans `Docs/` : fonctionnalités, architecture et décisions, design, plan de développement, bugs rencontrés avec leurs causes et remèdes. Un audit du code a eu lieu à la fin de la ville (M1).
 - Le code a été écrit avec l'aide de Claude (Anthropic). Le développeur a pris chaque décision de conception et fait les essais sur téléphone.
-- **Calendrier réel** : 26 versions publiées entre le 9 décembre au soir et le 10 décembre. Fondations et ville le 9, puis conduite, livraisons, trafic, interface, écrans et premiers retours d'essai le 10.
+- **Calendrier réel** : 27 versions publiées entre le 9 décembre au soir et le 10 décembre. Fondations et ville le 9, puis conduite, livraisons, trafic, interface, écrans et premiers retours d'essai le 10.
 
 ---
 

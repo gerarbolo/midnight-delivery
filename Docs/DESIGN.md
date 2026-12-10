@@ -103,7 +103,8 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 │ └────┘                                               └────┘  │
 └──────────────────────────────────────────────────────────────┘
 ```
-- **Sous les pouces** : ↰ (en bas à gauche) et ↱ (en bas à droite) : un toucher bref change de voie, un appui maintenu choisit où tourner (M5.4). Il n'y a plus de zone invisible de glissement.
+- **Sous les pouces** : ↰ (en bas à gauche) et ↱ (en bas à droite) : un toucher choisit où tourner au prochain carrefour.
+- **Partout sur la ville** (hors boutons et mini-carte) : glisser le pouce vers la gauche ou la droite change de voie, pour esquiver (zone invisible).
 - **À droite, au-dessus de ↱** : frein (et turbo plus tard), à portée du pouce droit.
 
 ## Composants
@@ -125,12 +126,12 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - La destination du guidage : symbole 1,4 fois plus grand, cerclé de blanc `--texte`, dessiné par-dessus les autres.
 - Toucher un symbole (à moins de 24 px) le choisit comme destination.
 
-### Boutons ↰ ↱ (F-011, F-019, M5.3 et M5.4)
+### Boutons ↰ ↱ (F-019, M5.3)
 - Deux boutons sous les pouces : ↰ en bas à gauche, ↱ en bas à droite, à 20 px des bords (plus les zones sûres). 84 × 72 px, coins arrondis de 18 px, fond `--panneau`, bord de 3 px ; flèche de 44 px en SVG, trait de 2,6 aux bouts arrondis. Le bouton FREIN est centré au-dessus de ↱, 14 px plus haut.
-- **Toucher bref** (moins de 0,35 s) : changement de voie de ce côté. **Appui maintenu** : le bouton se remplit de cyan (`--joueur` à 40 %) du bas vers le haut en 0,35 s ; plein, le clignotant de ce côté s'allume pour le prochain carrefour ; le refaire sur le même l'éteint (tout droit). Le bouton s'enfonce sous le doigt (93 %).
+- **Toucher** : le clignotant de ce côté s'allume pour le prochain carrefour, dès que le doigt se pose ; retoucher le même le laisse allumé. Le bouton s'enfonce sous le doigt (93 %). (En M5.4, un essai d'appui maintenu avec remplissage cyan a été abandonné : voir ARCHITECTURE.md › Décisions.)
 - **Allumé** : il clignote comme un clignotant de scooter, 0,4 s plein cyan (`--joueur`, flèche `--nuit`), 0,4 s fond normal avec flèche cyan, sans fondu.
 - **Conseillé** (le virage qui mène à la destination) : flèche et bord en jaune `--colis-1`. Aucun n'est conseillé quand il faut aller tout droit : la flèche cyan au-dessus du scooter le montre.
-- **Effacé** (opacité 40 %) : pas de rue de ce côté au prochain carrefour (bord de la ville). Il reste touchable : un toucher bref y change encore de voie.
+- **Effacé** (opacité 25 %, ne répond plus) : pas de rue de ce côté au prochain carrefour (bord de la ville).
 - Pendant un virage ou une fois la sortie décidée, ni effacé ni conseillé : le carrefour suivant n'est pas encore connu.
 - Dessinés en SVG dans `index.html` plutôt qu'écrits : ↰ ↱ manquent dans certaines polices de téléphone (et ne sont pas utilisés dans les textes).
 

@@ -6,8 +6,8 @@ Jeu d'arcade 3D pour téléphone, à jouer en paysage dans le navigateur. Il est
 
 ## Jouer
 - **En ligne** : https://gerarbolo.github.io/midnight-delivery/
-- **Commandes** : sur téléphone, deux boutons sous les pouces, ↰ (en bas à gauche) et ↱ (en bas à droite). Un toucher bref change de voie de ce côté, pour esquiver ; un appui maintenu allume le clignotant pour tourner au prochain carrefour (l'appuyer de nouveau l'éteint ; on peut changer d'avis jusqu'à l'entrée du carrefour). Le scooter roule au milieu et y revient dans chaque nouvelle rue. Garder le doigt sur FREIN pour freiner. Au clavier : ← → (ou Q / D) comme ↰ ↱, flèche bas ou S pour freiner, Échap ou P pour la pause.
-- **Réglages d'essai** (développement) : ajouter à l'adresse un réglage de `js/config.js`, par exemple `?JOUEUR.vitesse=14&COMMANDES.dureeAppuiLong=0.3`, pour l'essayer sans toucher au code (`js/essais.js`).
+- **Commandes** : sur téléphone, deux boutons sous les pouces, ↰ (en bas à gauche) et ↱ (en bas à droite). Un toucher allume le clignotant de ce côté : le scooter tourne au prochain carrefour (le dernier côté touché avant l'entrée du carrefour décide ; sans toucher, il va tout droit). Glisser le pouce vers la gauche ou la droite sur la ville change de voie, pour esquiver. Le scooter roule au milieu et y revient dans chaque nouvelle rue. Garder le doigt sur FREIN pour freiner. Au clavier : ← → pour tourner, Q / D pour changer de voie, flèche bas ou S pour freiner, Échap ou P pour la pause.
+- **Réglages d'essai** (développement) : ajouter à l'adresse un réglage de `js/config.js`, par exemple `?JOUEUR.vitesse=14&COMMANDES.seuilGlissement=40`, pour l'essayer sans toucher au code (`js/essais.js`).
 - **Sur son ordinateur** : depuis ce dossier, lancer un petit serveur local puis ouvrir http://localhost:8080 :
   ```
   python3 -m http.server 8080

@@ -109,7 +109,7 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 - En M5.3, un bouton ne servait qu'à tourner : un côté sans rue ne servait à rien, et `pointer-events: none` le rendait sourd au doigt. En M5.4, le même bouton change aussi de voie : la règle bloquait une action encore utile. Le test de `commandes.js` ne pouvait pas le voir (il appelle les écouteurs directement, sans CSS).
 
 **Remèdes**
-- Plus de `pointer-events: none` sur `.inutile` : le bouton est seulement effacé (opacité 40 %). Un appui long y allume le clignotant, mais le scooter ira tout droit (`choisirSortie`). Quand un bouton gagne une action, relire les règles qui le désactivent. Vérifier dans Chrome par un vrai toucher (`Input.dispatchTouchEvent`).
+- Plus de `pointer-events: none` sur `.inutile` : le bouton est seulement effacé (opacité 40 %). Un appui long y allume le clignotant, mais le scooter ira tout droit (`choisirSortie`). Quand un bouton gagne une action, relire les règles qui le désactivent. (Plus tard en M5.4, ↰ ↱ ne servent plus qu'à tourner : `pointer-events: none` est revenu sur `.inutile`. Même leçon dans l'autre sens.) Vérifier dans Chrome par un vrai toucher (`Input.dispatchTouchEvent`).
 
 ### K-009 — La barre de temps clignote en cyan au lieu de rose à la dernière minute
 **Date** : 2026-12-10 · **Module** : `css/style.css` · **Mots-clés** : @keyframes, animation, nom en double, clignoter

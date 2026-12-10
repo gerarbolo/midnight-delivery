@@ -15,7 +15,7 @@ export const TEXTES = {
     titre: ['Midnight', 'Delivery'],
     accroche: 'La ville dort. Les colis n\'attendent pas.',
     regles: [
-      'Touche une flèche pour changer de voie. Garde-la appuyée pour tourner au prochain carrefour.',
+      'Touche une flèche pour tourner au prochain carrefour. Glisse le pouce pour changer de voie.',
       'Passe devant le dépôt ◆ pour charger 3 colis, puis devant leurs adresses ● ▲ ■.',
       'Livre un maximum de colis avant minuit. Chaque choc coûte 5 secondes.',
     ],
@@ -36,8 +36,8 @@ export const TEXTES = {
     frein: 'FREIN',
     pause: 'Pause', // lu par les lecteurs d'écran : le bouton ne montre que deux barres
     // lus par les lecteurs d'écran : ↰ et ↱ sont dessinés
-    gauche: 'Toucher : voie de gauche. Garder appuyé : tourner à gauche au prochain carrefour',
-    droite: 'Toucher : voie de droite. Garder appuyé : tourner à droite au prochain carrefour',
+    gauche: 'Tourner à gauche au prochain carrefour',
+    droite: 'Tourner à droite au prochain carrefour',
   },
 
   // Le record (F-051, F-056), sur l'accueil et le résultat

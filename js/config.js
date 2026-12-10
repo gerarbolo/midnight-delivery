@@ -95,7 +95,7 @@ export const CONFIG = {
 
   // --- Commandes (F-011, F-012, F-019) ---
   COMMANDES: {
-    dureeAppuiLong: 0.35,   // s : sur ↰ ↱, un appui plus court change de voie ; tenu jusque-là, il allume le clignotant
+    seuilGlissement: 30,    // px (pixels CSS) parcourus de côté par le pouce pour changer de voie
   },
 
   // --- Trafic et chocs (F-040 à F-045) ---

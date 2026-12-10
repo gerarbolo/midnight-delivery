@@ -3,7 +3,7 @@
 //
 // Change un réglage de config.js depuis l'adresse de la page, pour l'essayer sur téléphone
 // sans toucher au code, par exemple :
-//   https://gerarbolo.github.io/midnight-delivery/?JOUEUR.vitesse=14&COMMANDES.dureeAppuiLong=0.3
+//   https://gerarbolo.github.io/midnight-delivery/?JOUEUR.vitesse=14&COMMANDES.seuilGlissement=40
 // Invisible pour le joueur : sans « ? » dans l'adresse, rien ne change.
 // =========================================================
 

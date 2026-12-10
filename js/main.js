@@ -108,7 +108,7 @@ async function demarrer() {
   jeu.ecrans.montrer('chargement');
   jeu.modeles = await chargerModeles((charges, total) => jeu.ecrans.progression(charges / total));
   jeu.monde = creerMonde(scene, jeu.modeles);
-  jeu.commandes = creerCommandes({ frein: el('bouton-frein'), pause: el('bouton-pause'),
+  jeu.commandes = creerCommandes(canvas, { frein: el('bouton-frein'), pause: el('bouton-pause'),
     gauche: el('bouton-gauche'), droite: el('bouton-droite') });
   jeu.hud = creerInterface();
   jeu.miniCarte = creerMiniCarte(el('mini-carte'), jeu.monde.ville, (adresse) => jeu.partie.guidage.choisir(adresse));

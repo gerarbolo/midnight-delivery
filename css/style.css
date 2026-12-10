@@ -168,27 +168,12 @@ body {
   background: var(--panneau);
   border: 3px solid transparent;
   color: var(--texte);
-  overflow: hidden;   /* le remplissage de l'appui reste dans les coins arrondis */
   touch-action: none; /* le doigt peut rester posé sans que le navigateur s'en serve */
 }
 #bouton-gauche { left: calc(20px + env(safe-area-inset-left)); }
 #bouton-droite { right: calc(20px + env(safe-area-inset-right)); }
 #hud .clignotant:active { transform: scale(0.93); } /* il s'enfonce sous le doigt */
-#hud .clignotant svg { position: relative; width: 44px; height: 44px; } /* « relative » : par-dessus le remplissage */
-/* Pendant l'appui (classe « appuye », posée par commandes.js), le bouton se remplit de cyan
-   depuis le bas, en --duree-appui (COMMANDES.dureeAppuiLong, écrite par interface.js) :
-   plein, le clignotant s'allume ; lâché avant, c'est un changement de voie. */
-#hud .clignotant::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--joueur);
-  opacity: 0.4;
-  transform: scaleY(0);
-  transform-origin: bottom;
-}
-#hud .clignotant.appuye::before { animation: remplir var(--duree-appui) linear forwards; }
-@keyframes remplir { to { transform: scaleY(1); } }
+#hud .clignotant svg { width: 44px; height: 44px; }
 #hud .clignotant path {
   fill: none;
   stroke: currentColor; /* la couleur de la flèche, donnée par « color » */
@@ -206,9 +191,9 @@ body {
   0%  { background: var(--joueur); color: var(--nuit); }
   50% { background: var(--panneau); color: var(--joueur); }
 }
-/* Pas de rue de ce côté au prochain carrefour (bord de la ville) : effacé. Il reste touchable,
-   car un toucher bref change encore de voie (un appui long, lui, finirait tout droit). */
-#hud .clignotant.inutile { opacity: 0.4; }
+/* Pas de rue de ce côté au prochain carrefour (bord de la ville) : effacé, et il ne répond plus
+   (le toucher passe à travers, vers la ville : on peut y commencer un glissement). */
+#hud .clignotant.inutile { opacity: 0.25; pointer-events: none; }
 
 /* --- En haut à droite : la mini-carte (sa taille est réglée par minicarte.js, CONFIG.MINICARTE) --- */
 #mini-carte {
