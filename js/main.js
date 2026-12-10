@@ -2,7 +2,7 @@
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
 // M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt ;
 // le joueur change de voie au doigt ou au clavier, et choisit ainsi où tourner.
-// M3 : dépôts, sacoche, livraisons, chrono de 23:00 à minuit, score, trafic et chantiers.
+// M3 : dépôts, sacoche, livraisons, chrono de 23:00 à minuit, score, trafic, chantiers et chocs.
 // =========================================================
 
 import * as THREE from 'three';
@@ -16,6 +16,7 @@ import { creerReverberes } from './reverberes.js';
 import { creerJoueur } from './joueur.js';
 import { creerTrafic } from './trafic.js';
 import { creerPlots } from './plots.js';
+import { creerChocs } from './chocs.js';
 import { creerCommandes } from './commandes.js';
 import { creerMissions } from './missions.js';
 import { creerChrono } from './chrono.js';
@@ -70,25 +71,38 @@ function legende(joueur, vueDessus, reglagesEssayes) {
 }
 
 /**
- * Une image de partie : le chrono, les commandes, le scooter, le trafic, les livraisons, l'affichage.
+ * Une image de partie : le chrono, puis tout ce qui bouge, puis l'affichage.
  * À minuit pile, plus rien ne bouge et plus rien n'est livré (F-002) : le bilan s'affiche.
  */
-function jouer(delta, { chrono, commandes, joueur, trafic, missions, hud }) {
+function jouer(delta, jeu) {
+  const { chrono, chocs, missions, hud } = jeu;
   if (chrono.finie()) return;
   chrono.avancer(delta);
-  if (!chrono.finie()) {
-    // Les intentions du joueur d'abord, pour que le scooter y réponde dès cette image.
-    for (const intention of commandes.prendre()) {
-      if (intention === 'voieGauche') joueur.changerVoie(-1);
-      if (intention === 'voieDroite') joueur.changerVoie(+1);
-    }
-    joueur.avancer(delta, commandes.freine());
-    const { x, z } = joueur.objet.position;
-    trafic.avancer(delta, x, z);
-    missions.mettreAJour(joueur.situation(), x, z);
-  }
+  if (!chrono.finie()) bouger(delta, jeu);
   hud.afficher(chrono.heure(), missions.score(), missions.sacoche());
-  if (chrono.finie()) hud.montrerFin(missions.livres(), missions.score());
+  if (chrono.finie()) {
+    chocs.finir(); // le scooter ne doit pas rester caché par le clignotement
+    hud.montrerFin(missions.livres(), missions.score());
+  }
+}
+
+/** Les commandes, le scooter, le trafic, les chocs et les livraisons, dans cet ordre. */
+function bouger(delta, { chrono, commandes, joueur, trafic, chocs, missions, hud }) {
+  // Les intentions du joueur d'abord, pour que le scooter y réponde dès cette image.
+  for (const intention of commandes.prendre()) {
+    if (intention === 'voieGauche') joueur.changerVoie(-1);
+    if (intention === 'voieDroite') joueur.changerVoie(+1);
+  }
+  joueur.avancer(delta, commandes.freine());
+  trafic.avancer(delta, joueur.objet);
+  if (chocs.verifier(delta)) {
+    chrono.retirer(CONFIG.CHOCS.penalite); // F-041
+    hud.annoncerChoc();                     // F-065
+  }
+  // Un choc à moins de 5 s de minuit termine la partie : plus de livraison après.
+  if (chrono.finie()) return;
+  const { x, z } = joueur.objet.position;
+  missions.mettreAJour(joueur.situation(), x, z);
 }
 
 // --- Démarrage ---
@@ -106,14 +120,17 @@ async function demarrer() {
   const ville = creerVille(scene);
   const batiments = creerBatiments(scene, ville, modeles);
   creerReverberes(scene, ville);
-  creerPlots(scene, ville);
+  const plots = creerPlots(scene, ville);
   const trafic = creerTrafic(scene, ville, modeles);
   const missions = creerMissions(scene, ville, batiments.placements, modeles);
   const joueur = creerJoueur(scene, ville, modeles);
   const cameraJoueur = creerCameraJoueur(camera, joueur);
   const commandes = creerCommandes(canvas);
   const vueDessus = creerVueDessus(scene, ville);
-  const jeu = { chrono: creerChrono(), commandes, joueur, trafic, missions, hud: creerInterface() };
+  const jeu = {
+    chrono: creerChrono(), commandes, joueur, trafic, missions, hud: creerInterface(),
+    chocs: creerChocs(joueur.objet, trafic, plots, modeles),
+  };
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---
   let tempsPrecedent = performance.now();

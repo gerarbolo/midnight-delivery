@@ -13,6 +13,7 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 | K-003 | Une capture de test montre l'ancienne version d'un fichier | vérifications | 2026-12-10 |
 | K-004 | L'heure du jeu passe à la minute suivante une image trop tard | `chrono.js` | 2026-12-10 |
 | K-005 | Deux voitures s'attendent l'une l'autre à un carrefour, pour toujours | `trafic.js` | 2026-12-10 |
+| K-006 | Une voiture percute le scooter par derrière à la sortie d'un carrefour | `trafic.js` | 2026-12-10 |
 
 ---
 
@@ -78,6 +79,19 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 **Remèdes**
 - Seule la première voiture de la file (sans voiture devant elle dans la rue) peut demander le carrefour.
 - Les autres blocages sont évités dès la conception : une voiture n'entre dans un carrefour que s'il reste `TRAFIC.placeSortie` (15 m) libres au début de la rue de sortie, et ce qui est devant elle ne peut qu'avancer : une fois entrée, elle peut toujours en ressortir. Le test (`aucune voiture bloquée plus de 20 s`) est à relancer après toute modification du trafic.
+
+### K-006 — Une voiture percute le scooter par derrière à la sortie d'un carrefour
+**Date** : 2026-12-10 · **Module** : `js/trafic.js` (`avancerVoiture`, `placeJusquAuScooter`) · **Mots-clés** : choc, par derrière, virage, carrefour, freiner, injuste
+
+**Symptômes**
+- En simulation (M3.4), le joueur freinant au hasard : 1 à 3 chocs « par derrière » en 10 minutes, alors que les voitures freinent derrière le scooter en ligne droite.
+
+**Causes**
+- Dans un virage, une voiture ne regardait pas la place devant elle : elle avait vérifié, avant d'entrer, que le carrefour et la rue de sortie étaient libres **de voitures**. Mais le scooter, lui, ne réserve rien : il pouvait être juste devant elle, plus lent.
+- Fausse piste : les autres chocs classés « par derrière » étaient des voitures **arrêtées** que le scooter avait heurtées de côté en changeant de voie ; ceux-là sont de vrais chocs, causés par le joueur.
+
+**Remèdes**
+- Dans un virage aussi, la voiture règle sa vitesse sur la place jusqu'au scooter (`placeJusquAuScooter`) ; elle peut s'arrêter au milieu du carrefour, puisqu'elle l'a réservé et que le scooter ne s'arrête jamais. Résultat : 0 choc par derrière sur 6 parties de 10 minutes.
 
 ---
 

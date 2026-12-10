@@ -72,6 +72,20 @@ body {
   pointer-events: none;               /* le doigt passe au travers, vers le jeu */
 }
 #hud-heure { color: var(--joueur); }
+
+/* « -5 s » : invisible au repos ; interface.js le fait apparaître, monter et s'effacer. */
+#annonce-choc {
+  position: fixed;
+  top: calc(52px + env(safe-area-inset-top));
+  right: calc(24px + env(safe-area-inset-right));
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--danger);
+  opacity: 0;
+  pointer-events: none;
+}
 #hud-sacoche { display: flex; gap: 6px; }
 .colis-1 { color: var(--colis-1); }
 .colis-2 { color: var(--colis-2); }

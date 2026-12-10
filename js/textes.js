@@ -38,6 +38,7 @@ export const TEXTES = {
     },
     score: (points) => `${points.toLocaleString('fr-FR')} pts`,
     caseVide: '–',
+    choc: (secondes) => `-${secondes} s`, // après un choc (F-065)
   },
 
   // Message de fin, à minuit (provisoire : écran de résultat en M5.1)

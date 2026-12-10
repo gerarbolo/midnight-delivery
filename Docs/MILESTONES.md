@@ -10,7 +10,7 @@ Dernière mise à jour : 2026-12-10
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 fait avec M1 ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 4/4 | | ✅ |
-| M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 3/4 | | 🚧 |
+| M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 4/4 | | ✅ |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
 | M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
@@ -210,22 +210,22 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : la ville est animée, aucune voiture ne se superpose ni ne disparaît sous les yeux du joueur.
 - **Terminée le** : 2026-12-10. 20 voitures (les 5 modèles à tour de rôle), 96 plots dans 24 rues. Vérifié en simulant 6 parties de 10 minutes (joueur qui change de voie au hasard) : **aucune voiture n'en chevauche une autre**, aucune ne saute ni ne dépasse sa vitesse, aucune ne roule sur un plot ; ~780 voitures replacées par partie, toujours à plus de 98 m du joueur (le brouillard cache tout à 90 m) ; attente la plus longue à un carrefour : 16 s. En moyenne 9 à 10 voitures à moins de 90 m du joueur, dont 5 devant lui. Un blocage trouvé par ces tests et corrigé (K-005). Images : file de voitures qui attend pendant qu'un pick-up traverse le carrefour, phares allumés ; plots orange à bande blanche lisibles. Vue du joueur : 40 dessins (+12), ~180 000 triangles, sans erreur ; ville identique à la référence ; FAC-01 de l'audit n°01 traité (`creerExemplaires`).
 
-### M3.4 — Chocs · 📝
+### M3.4 — Chocs · ✅
 - **Fonctionnalités** : F-041, F-065
 - **Tâches** :
-  - [ ] Détection par distance sur la même voie
-  - [ ] -5 s, « -5 s » en rose, invincibilité courte avec clignotement
+  - [x] Détection par distance sur la même voie (rectangles vus de dessus, qui marchent aussi dans les virages)
+  - [x] -5 s, « -5 s » en rose, invincibilité courte avec clignotement
 - **Critère de fin** : un choc coûte exactement 5 s une seule fois, même en restant collé à la voiture.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. 18 cas vérifiés : contact au centimètre près (devant, sur le côté, en biais, plot), voiture d'en face sur la voie voisine sans choc ; **collé 3 s à la même voiture : un seul choc**, 5 s retirées ; une 2e voiture touchée pendant l'invincibilité ne compte pas, même après ; clignotement à 8 Hz pendant 1,5 s puis scooter visible ; choc à 3 s de minuit : la partie s'arrête. Choix du développeur : **les voitures freinent derrière le scooter**, y compris dans les virages (0 choc par derrière sur 6 parties simulées de 10 min, le joueur freinant au hasard). Le robot livreur, qui n'esquive rien, prend 5 à 8 chocs par partie et livre 3 colis (au lieu de 4 à 5) ; temps toujours juste, aucune livraison après minuit. Image : « -5 s » en rose sous l'heure, scooter qui clignote au milieu de la voiture percutée. 40 dessins, ~197 000 triangles, sans erreur ; tous les tests précédents repassent.
 
 **Critères de fin de la milestone**
-- [ ] Le jeu est **jouable de bout en bout**, même sans vraie interface.
-- [ ] Un colis ne rapporte qu'une fois ; le chrono et le score sont justes.
+- [x] Le jeu est **jouable de bout en bout**, même sans vraie interface.
+- [x] Un colis ne rapporte qu'une fois ; le chrono et le score sont justes.
 
 **Risques**
 - Trafic qui bloque la voie de droite en permanence → régler la densité dans `config.js`.
 
-**Terminée le** : —
+**Terminée le** : 2026-12-10, en une journée (M3.1 à M3.4). Le trafic ne bloque pas la voie de droite : 9 à 10 voitures à moins de 90 m du joueur, aucune attente de plus de 16 s à un carrefour.
 
 ---
 

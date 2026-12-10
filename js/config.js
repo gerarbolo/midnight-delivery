@@ -74,8 +74,16 @@ export const CONFIG = {
     rayonRecyclage: 130,    // m : une voiture plus loin du joueur est replacée ailleurs, dans le brouillard
     margeBrouillard: 8,     // m : on la replace au moins à BROUILLARD.fin + cette marge du joueur
     distanceDepartMin: 25,  // m : au départ de la partie, aucune voiture plus près du joueur
-    penaliteChoc: 5,        // s retirées au chrono par un choc (F-041)
-    dureeInvincibilite: 1.5, // s de clignotement après un choc
+  },
+
+  // --- Chocs (F-041, F-065) : contre une voiture ou un plot ---
+  CHOCS: {
+    penalite: 5,            // s retirées au chrono par un choc
+    dureeInvincibilite: 1.5, // s pendant lesquelles un nouveau choc ne compte pas ; le scooter clignote
+    clignotements: 8,       // par seconde (8 Hz) pendant l'invincibilité
+    tolerance: 0.15,        // m : le scooter est un peu plus petit pour les chocs qu'à l'écran
+                            //   (un frôlement à quelques centimètres ne compte pas)
+    dureeAnnonce: 0.8,      // s : « -5 s » monte et s'efface
   },
 
   // --- Plots de chantier (F-042) : sur la voie du milieu, au milieu de certaines rues ---

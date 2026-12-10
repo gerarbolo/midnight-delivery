@@ -4,14 +4,15 @@
 // Une partie dure PARTIE.duree secondes réelles (120 s), pendant lesquelles l'heure
 // du jeu va de 23:00 à minuit : une minute de jeu = 2 s réelles.
 // On compte le temps qui RESTE : c'est ce qui compte pour le joueur, et un choc
-// (−5 s, M3.4) n'aura qu'à le diminuer.
+// (−5 s, F-041) n'a qu'à le diminuer.
 // =========================================================
 
 import { CONFIG } from './config.js';
 
 /**
  * Crée le chrono, plein au départ.
- * @returns {{ avancer: (delta: number) => void, finie: () => boolean, heure: () => number }}
+ * @returns {{ avancer: (delta: number) => void, retirer: (secondes: number) => void,
+ *             finie: () => boolean, heure: () => number }}
  */
 export function creerChrono() {
   const P = CONFIG.PARTIE;
@@ -21,6 +22,10 @@ export function creerChrono() {
     /** Fait passer `delta` secondes ; s'arrête à 0, minuit pile. */
     avancer(delta) {
       reste = Math.max(0, reste - delta);
+    },
+    /** Un choc : le temps restant baisse d'un coup (jusqu'à minuit au plus). */
+    retirer(secondes) {
+      reste = Math.max(0, reste - secondes);
     },
     finie: () => reste === 0,
     /** L'heure du jeu en minutes depuis 0:00, sans les secondes (23 h 42 → 1422). */

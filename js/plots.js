@@ -16,11 +16,15 @@ import { MATERIAUX, colorerSommets } from './chargement.js';
 import { DIRECTIONS, noeudEn } from './ville.js';
 import { creerHasard } from './hasard.js';
 
+// Largeur du socle, en part de la hauteur du plot : c'est aussi la taille du plot pour les chocs.
+const SOCLE = 0.55;
+
 /**
  * Place et dessine tous les plots.
  * @param {{ graphe: Object, dimensions: Object }} ville  ce que renvoie creerVille()
- * @returns {{ rue: number, position: number, x: number, z: number }[]}  chaque plot : sa rue,
- *   sa position dans la rue (m depuis rue.a) et sa place dans la ville (pour les chocs en M3.4)
+ * @returns {{ rue: number, position: number, x: number, z: number, demiTaille: number }[]}  chaque plot :
+ *   sa rue, sa position dans la rue (m depuis rue.a), sa place dans la ville et la moitié de
+ *   la largeur de son socle (m), pour les chocs
  */
 export function creerPlots(scene, ville) {
   const plots = placerPlots(ville);
@@ -58,7 +62,7 @@ function placerPlots(ville) {
     const d = DIRECTIONS[rue.direction];
     for (let k = 0; k < P.parChantier; k++) {
       const position = rue.longueur / 2 + (k - (P.parChantier - 1) / 2) * P.espacement; // m depuis a
-      plots.push({ rue: rue.id, position, x: a.x + d.dx * position, z: a.z + d.dz * position });
+      plots.push({ rue: rue.id, position, x: a.x + d.dx * position, z: a.z + d.dz * position, demiTaille: (SOCLE * P.hauteur) / 2 });
     }
   }
   return plots;
@@ -72,7 +76,7 @@ function placerPlots(ville) {
 function fabriquerPlot() {
   const h = CONFIG.PLOTS.hauteur;
   const C = CONFIG.COULEURS;
-  const socle = new THREE.BoxGeometry(0.55 * h, 0.05 * h, 0.55 * h).translate(0, 0.025 * h, 0);
+  const socle = new THREE.BoxGeometry(SOCLE * h, 0.05 * h, SOCLE * h).translate(0, 0.025 * h, 0);
   colorerSommets(socle, new THREE.Color(C.soclePlot));
   // Un cône à 8 côtés, presque pointu (un cylindre au rayon du haut presque nul).
   const cone = new THREE.CylinderGeometry(0.04 * h, 0.22 * h, 0.95 * h, 8).translate(0, 0.525 * h, 0);

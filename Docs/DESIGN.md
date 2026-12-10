@@ -193,7 +193,11 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 
 ### Trafic
 - 20 voitures, les 5 modèles à tour de rôle, toujours sur la voie de droite de leur sens : dans la rue du joueur, celles d'en face passent à sa gauche. Phares et feux arrière allumés (pièces lumineuses), aucune lumière projetée au sol.
-- Elles ne penchent pas dans les virages. Elles freinent derrière une voiture ou devant un carrefour occupé, et repartent en douceur.
+- Elles ne penchent pas dans les virages. Elles freinent derrière une voiture, derrière le scooter ou devant un carrefour occupé, et repartent en douceur.
+
+### Chocs (provisoire, M3.4)
+- « -5 s » en Lato Heavy italique 28 px, `--danger` (rose), juste sous l'heure en haut à droite : il apparaît, monte de 24 px et s'efface en 0,8 s.
+- Le scooter clignote 1,5 s à 8 Hz (visible, caché…) : on voit qu'un nouveau choc ne compterait pas. Il passe au travers de l'obstacle, sans rebond.
 
 ### Plots de chantier
 Fabriqués dans le code (`js/plots.js`), aucun modèle : socle carré `--pantalon` (`#1C2230`), cône orange `#FF6B1A` à 8 côtés, et à mi-hauteur une bande blanche `#F4F1E8` qui brille (matériau des lumières, comme une bande réfléchissante dans les phares). 0,9 m de haut, un peu plus qu'un vrai plot, pour se voir de loin. Par 4, espacés de 2,5 m, au milieu de la rue sur la voie du milieu, dans une rue sur 5 environ (toujours les mêmes).

@@ -17,15 +17,15 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 6 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 5 |
-| Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 3 |
+| Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 4 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
-| Interface en partie | 9 | 6 | 2 | 1 | 0 | 0 |
+| Interface en partie | 9 | 6 | 2 | 1 | 0 | 1 |
 | Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
 | Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **25** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **27** |
 
 ---
 
@@ -89,8 +89,8 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
 | F-040 | Des voitures (5 modèles) circulent sur les voies de gauche et de droite, chacune dans son sens | 🔴 | ✅ | M3 | Fait en M3.3 : 20 voitures réutilisées autour du joueur |
-| F-041 | Un choc avec un véhicule retire 5 s, suivi d'une courte invincibilité (le scooter clignote) | 🔴 | 📝 | M3 | Un choc ne casse pas le combo |
-| F-042 | Des plots de chantier bloquent par endroits la voie du milieu | 🔴 | ✅ | M3 | Placés en M3.3 (1 rue sur 5, toujours les mêmes) ; toucher un plot = choc, -5 s, en M3.4 (décidé le 9 déc.) |
+| F-041 | Un choc avec un véhicule retire 5 s, suivi d'une courte invincibilité (le scooter clignote) | 🔴 | ✅ | M3 | Fait en M3.4 (voitures et plots, 1,5 s d'invincibilité) ; un choc ne casse pas le combo |
+| F-042 | Des plots de chantier bloquent par endroits la voie du milieu | 🔴 | ✅ | M3 | Placés en M3.3 (1 rue sur 5, toujours les mêmes) ; toucher un plot = choc, -5 s, fait en M3.4 (décidé le 9 déc.) |
 | F-043 | Les phares et feux arrière des véhicules sont allumés | 🟠 | ✅ | M3 | Fait en M3.3 ; la voiture de mariage n'a pas de feux arrière |
 | F-044 | Passer très près d'un véhicule sans le toucher (« Frôlé ! ») rapporte +10 points | 🟠 | 📝 | M6 | Distance à équilibrer |
 | F-045 | Une voiture de police et un camion de pompiers, plus rapides, gyrophares allumés, circulent comme obstacles | 🟡 | 📝 | M7 | Sirène : F-083 |
@@ -114,7 +114,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-062 | Sous l'heure : les 3 cases de la sacoche, avec la couleur, le symbole et le pourboire de chaque colis | 🔴 | 📝 | M4 | Pourboire affiché dès M6 |
 | F-063 | En haut à droite : une mini-carte (rues, dépôts, adresses, scooter) | 🔴 | 📝 | M4 | |
 | F-064 | Une flèche au-dessus du scooter indique la direction à prendre | 🔴 | 📝 | M4 | Chemin le plus court dans le graphe des rues |
-| F-065 | Un choc affiche « -5 s » en rose | 🔴 | 📝 | M3 | |
+| F-065 | Un choc affiche « -5 s » en rose | 🔴 | ✅ | M3 | Fait en M3.4, sous l'heure |
 | F-066 | À l'approche d'un carrefour, trois flèches en bas au centre montrent où mène chaque voie ; celle conseillée est en jaune | 🟠 | 📝 | M4 | |
 | F-067 | En bas à droite : bouton frein, puis bouton turbo avec sa jauge | 🟠 | 📝 | M4 | Turbo ajouté en M7 |
 | F-068 | Les points gagnés apparaissent brièvement à l'écran (+100, Frôlé ! +10, x2) | 🟡 | 📝 | M6 | |

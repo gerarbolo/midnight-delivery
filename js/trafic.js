@@ -7,7 +7,8 @@
 // À chaque carrefour, une voiture choisit sa sortie au hasard (jamais de demi-tour).
 //
 // Pour qu'aucune voiture n'en traverse une autre :
-//   - dans une rue, chacune règle sa vitesse sur la place libre devant elle ;
+//   - dans une rue, chacune règle sa vitesse sur la place libre devant elle (jusqu'à la
+//     voiture de devant, ou jusqu'au scooter s'il roule devant elle dans sa voie) ;
 //   - un carrefour n'accueille qu'une voiture à la fois : les autres attendent au bord.
 // Les voitures sont créées une fois pour toutes. Celle qui s'éloigne trop du joueur est
 // replacée ailleurs, toujours cachée par le brouillard : on ne la voit ni disparaître ni apparaître.
@@ -28,7 +29,7 @@ const INVERSE = { est: 'ouest', sud: 'nord' };
  * @param {{ graphe: Object, dimensions: Object }} ville  ce que renvoie creerVille()
  * @param {Object} modeles  ce que renvoie chargerModeles()
  * @param {() => number} [hasard]  tirage entre 0 et 1 (Math.random : un trafic différent à chaque partie)
- * @returns {{ avancer: (delta: number, x: number, z: number) => void,
+ * @returns {{ avancer: (delta: number, scooter: THREE.Object3D) => void,
  *             dessiner: (camera: THREE.Camera) => void, voitures: () => Object[] }}
  */
 export function creerTrafic(scene, ville, modeles, hasard = Math.random) {
@@ -40,6 +41,8 @@ export function creerTrafic(scene, ville, modeles, hasard = Math.random) {
     occupes: new Map(),                               // numéro du carrefour → la voiture qui y passe
     demiRoute: ville.dimensions.largeurRoute / 2,     // m du centre au bord d'un carrefour
     ecart: ((CONFIG.VILLE.voies - 1) / 2) * CONFIG.VILLE.largeurVoie, // m : la voie de droite
+    scooter: null,                                    // l'objet du joueur, donné à chaque image
+    demiScooter: modeles.scooter.taille.clone().multiplyScalar(0.5), // m : demi-largeur (x), demi-longueur (z)
   };
   let premiereImage = true;
   // Pour chaque modèle : 2 dessins (corps et lumières) pour toutes ses voitures.
@@ -51,9 +54,12 @@ export function creerTrafic(scene, ville, modeles, hasard = Math.random) {
   return {
     /**
      * À chaque image, après le scooter.
-     * @param {number} x  position du joueur (m), pour savoir quelles voitures replacer
+     * @param {THREE.Object3D} scooter  l'objet du joueur : les voitures freinent derrière lui,
+     *   et celles trop loin de lui sont replacées
      */
-    avancer(delta, x, z) {
+    avancer(delta, scooter) {
+      monde.scooter = scooter;
+      const { x, z } = scooter.position;
       // À la toute première image, l'écran n'a encore rien montré : les voitures peuvent être
       // posées près du joueur. Ensuite, seulement dans le brouillard.
       const distanceMin = premiereImage ? T.distanceDepartMin : CONFIG.BROUILLARD.fin + T.margeBrouillard;
@@ -65,7 +71,7 @@ export function creerTrafic(scene, ville, modeles, hasard = Math.random) {
     },
     /** Après la caméra : envoie à l'écran les voitures qu'elle peut voir. */
     dessiner: (camera) => dessinerVoitures(dessins, monde.voitures, camera),
-    /** Les voitures (position dans voiture.repere) : pour les vérifications, et les chocs en M3.4. */
+    /** Les voitures (position dans voiture.repere, taille) : pour les chocs (chocs.js). */
     voitures: () => monde.voitures,
   };
 }
@@ -79,6 +85,7 @@ function creerVoitures(modeles, hasard) {
     voitures.push({
       nom,
       demiLongueur: modeles[nom].taille.z / 2,        // m du centre à l'avant (le modèle regarde vers +z)
+      demiLargeur: modeles[nom].taille.x / 2,         // m du centre au côté
       vitesseMax: T.vitesse * (1 + T.ecartVitesse * (2 * hasard() - 1)), // m/s
       vitesse: 0,                                     // m/s
       noeud: null,                                    // le carrefour quitté (null : pas encore placée)
@@ -100,13 +107,11 @@ function creerVoitures(modeles, hasard) {
 /** Règle la vitesse sur la place libre devant, avance, et libère le carrefour une fois sortie. */
 function avancerVoiture(voiture, monde, delta) {
   const T = CONFIG.TRAFIC;
-  // En ligne droite, plus la place devant est petite, plus on roule lentement : on s'arrête
-  // à distanceSecurite de l'obstacle. Dans un virage, la place a été vérifiée avant d'entrer.
-  let cible = voiture.vitesseMax;
-  if (!voiture.virage) {
-    const place = placeDevant(voiture, monde);
-    cible = Math.min(cible, Math.max(0, place - T.distanceSecurite) / T.tempsSuivi);
-  }
+  // Plus la place devant est petite, plus on roule lentement : on s'arrête à distanceSecurite
+  // de l'obstacle. Dans un virage, la place a été vérifiée avant d'entrer dans le carrefour :
+  // seul le scooter, qui ne demande rien, peut s'y trouver devant la voiture.
+  const place = voiture.virage ? placeJusquAuScooter(voiture, monde) : placeDevant(voiture, monde);
+  const cible = Math.min(voiture.vitesseMax, Math.max(0, place - T.distanceSecurite) / T.tempsSuivi);
   // On freine tout de suite (jamais de choc), mais on accélère progressivement.
   voiture.vitesse = Math.min(cible, voiture.vitesse + T.acceleration * delta);
 
@@ -133,8 +138,26 @@ function placeDevant(voiture, monde) {
   // Seule la première voiture de la file demande le carrefour : si la deuxième le réservait,
   // elle attendrait que la première avance, et la première attendrait le carrefour (blocage).
   if (placeVoiture === Infinity) demanderSiProche(voiture, monde);
-  if (voiture.reserve === carrefourSuivant(voiture, monde)) return placeVoiture;
-  return Math.min(placeVoiture, bordDevant(voiture, monde));
+  const place = Math.min(placeVoiture, placeJusquAuScooter(voiture, monde));
+  if (voiture.reserve === carrefourSuivant(voiture, monde)) return place;
+  return Math.min(place, bordDevant(voiture, monde));
+}
+
+/**
+ * La place jusqu'à l'arrière du scooter s'il roule devant la voiture, dans sa voie et dans son
+ * sens (Infinity sinon) : une voiture ne percute jamais le joueur par derrière.
+ */
+function placeJusquAuScooter(voiture, monde) {
+  const { position, rotation } = monde.scooter;
+  const angle = voiture.repere.rotation.y;
+  const dx = position.x - voiture.repere.position.x;
+  const dz = position.z - voiture.repere.position.z;
+  const avant = dx * Math.sin(angle) + dz * Math.cos(angle); // m devant la voiture
+  const cote = dx * Math.cos(angle) - dz * Math.sin(angle);  // m sur le côté
+  const memeSens = Math.cos(rotation.y - angle) > 0.5;        // moins de 60° d'écart entre les deux
+  const dansSaVoie = Math.abs(cote) < voiture.demiLargeur + monde.demiScooter.x;
+  if (!memeSens || !dansSaVoie || avant <= 0) return Infinity;
+  return avant - voiture.demiLongueur - monde.demiScooter.z;
 }
 
 /** La place jusqu'à l'arrière de la voiture de devant, dans la même rue et le même sens (Infinity s'il n'y en a pas). */
