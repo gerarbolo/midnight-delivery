@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M3 terminée, M4.3 faite (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/trafic.js`, `js/plots.js`, `js/chocs.js`, `js/hasard.js`, `js/guidage.js`, `js/minicarte.js`, `js/symboles.js`, `js/interface.js` (provisoire), `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M4 terminée, M5.1 faite (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/trafic.js`, `js/plots.js`, `js/chocs.js`, `js/hasard.js`, `js/guidage.js`, `js/minicarte.js`, `js/symboles.js`, `js/partie.js`, `js/ecrans.js`, `js/interface.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -45,7 +45,8 @@ Jeux/
 ├── css/
 │   └── style.css           # HUD, écrans, boutons, couleurs de l'interface
 ├── js/
-│   ├── main.js             # point d'entrée : démarrage, boucle de jeu, états
+│   ├── main.js             # point d'entrée : démarrage, boucle de jeu, enchaînement des écrans
+│   ├── partie.js           # le décor (une fois) ; une partie neuve, son image, son retrait
 │   ├── config.js           # TOUS les réglages (vitesses, durées, points, couleurs)
 │   ├── textes.js           # TOUS les textes affichés (français)
 │   ├── chargement.js       # chargement des .glb, barre de progression, échelle, fusion
@@ -71,7 +72,8 @@ Jeux/
 │   ├── symboles.js         # les formes ● ▲ ■ ◆, pour les colonnes et la mini-carte
 │   ├── guidage.js          # chemin le plus court, flèche, flèches de carrefour, destination choisie
 │   ├── minicarte.js        # mini-carte en canvas 2D, toucher un colis pour le viser
-│   ├── interface.js        # HUD, écrans (accueil, pause, résultat…)
+│   ├── interface.js        # HUD (heure, sacoche, score, frein, flèches des voies, « -5 s »)
+│   ├── ecrans.js           # chargement, accueil, pause, résultat (médaille), portrait
 │   ├── audio.js            # musique, effets, sirènes (M8)
 │   ├── effets.js           # tremblement, traînée, particules, ville qui s'éteint (M8)
 │   └── sauvegarde.js       # lecture/écriture localStorage
@@ -109,13 +111,14 @@ Correspondance précise de chaque voiture (familiale, break, 4x4, ancienne, mari
 ## Modules
 
 ### main.js — chef d'orchestre
-- **Rôle** : lance le chargement, crée la scène, fait tourner la boucle de jeu (`requestAnimationFrame`) et gère les états du jeu.
+- **Rôle** : lance le chargement, crée la scène, fait tourner la boucle de jeu (`requestAnimationFrame`) et enchaîne les états du jeu (`jeu.etat` : `'chargement'`, `'accueil'`, `'partie'`, `'resultat'` ; la pause est `partie.enPause`).
 - **Fichiers** : `js/main.js`
 - **Dépend de** : tous les modules
 - **Utilisé par** : `index.html`
 - **Points d'attention** : la boucle utilise le temps écoulé réel (`delta`) pour que la vitesse soit la même à 30 et à 60 images/s. `delta` est plafonné (ex. 0,1 s) pour éviter un saut après une pause du téléphone.
-- **Une image de partie** (`jouer(delta, jeu)`) : si minuit est passé, rien ne bouge plus ; les intentions sont lues, et `pause` bascule `jeu.enPause` (en pause, rien d'autre : chrono et trafic figés, glissements oubliés) ; sinon le chrono avance, puis, s'il reste du temps, `bouger()` : les commandes, le scooter, le trafic, les chocs (un choc retire `CHOCS.penalite` au chrono et affiche « -5 s ») et, si le choc n'a pas fini la partie, les livraisons, puis le guidage (`jeu.conseil`, après les livraisons pour que la sacoche soit à jour). Enfin l'interface affiche heure, score, sacoche et flèches des voies, la mini-carte est redessinée, et le message de fin si minuit vient de sonner (le scooter est alors rendu visible, `chocs.finir()`). `jeu` est créé par `creerPartie(scene, canvas, modeles)` (la ville, les bâtiments, les chantiers, le trafic, les colis, le scooter) ; il regroupe `ville`, `batiments`, `chrono`, `commandes`, `joueur`, `trafic`, `chocs`, `missions`, `guidage`, `conseil` (le dernier conseil du guidage), `hud` et `miniCarte`. `demarrer()` y ajoute la caméra, la vue de contrôle et la boucle.
-- **Aujourd'hui** (M3.2) : seul l'état Partie existe ; à minuit, le message de fin s'affiche et toucher l'écran recharge la page. Les autres états arrivent en M5.
+- **`jeu`** : ce qui dure d'une partie à l'autre (`scene`, `camera`, `modeles`, `monde` : le décor, `commandes`, `hud`, `miniCarte`, `ecrans`), `etat`, et `partie` (la partie en cours, voir `partie.js`).
+- **Une image** (`jouer(delta, jeu)`) : les intentions sont toujours lues (hors partie, elles sont oubliées : un geste fait sur l'accueil ne doit pas servir à la partie). En partie : `pause` (bouton, Échap ou P) bascule la pause ; `avancerPartie` fait tout avancer ; un choc affiche « -5 s » ; le HUD et la mini-carte sont redessinés ; à minuit, `finirPartie` montre le résultat (le scooter est rendu visible, `chocs.finir()`). Puis, dans tous les états, la caméra suit le scooter et la scène est dessinée : la ville reste visible derrière les écrans.
+- **Les écrans** : Jouer (`commencer`) lance la partie qui attendait, immobile, derrière l'accueil ; Recommencer et Rejouer (`nouvellePartie`) retirent la partie et en créent une neuve ; Accueil fait de même puis montre l'accueil. `pauseAutomatique` met en pause quand la page est cachée (`visibilitychange` : appli quittée, appel, écran éteint, F-075) ou quand le téléphone passe en portrait (`matchMedia('(orientation: portrait)')`, F-074). La reprise se fait toujours au bouton Reprendre (ou Échap).
 
 États du jeu :
 ```mermaid
@@ -123,12 +126,12 @@ stateDiagram-v2
   [*] --> Chargement
   Chargement --> Accueil
   Accueil --> Partie : Jouer
-  Partie --> Pause : bouton, Échap, appli en arrière-plan
-  Pause --> Partie : Reprendre
-  Pause --> Partie : Recommencer
+  Partie --> Pause : bouton, Échap ou P, appli quittée, portrait
+  Pause --> Partie : Reprendre, Échap ou P
+  Pause --> Partie : Recommencer (partie neuve)
   Partie --> Resultat : minuit
-  Resultat --> Partie : Rejouer
-  Resultat --> Accueil
+  Resultat --> Partie : Rejouer (partie neuve)
+  Resultat --> Accueil : Accueil (partie neuve, en attente)
 ```
 L'écran « Tournez votre téléphone » se superpose à n'importe quel état quand le téléphone est en portrait (et met la partie en pause).
 
@@ -301,11 +304,22 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Dépend de** : `virages.js` (`choisirSortie`, `angleDe`), `camera.js` (`rattrapage`), `config.js` (`GUIDAGE`, `VILLE`, `COULEURS`), et de `joueur` (`objet`, `cap()`, `sortie()`) et `missions` (`sacoche()`, `depots()`) reçus en paramètres.
 - **Points d'attention** : le parcours est refait à chaque image en ligne droite (≈ 4 × nombre de rues états, quelques dixièmes de milliseconde) : plus simple que de détecter quand le refaire ; à mettre en cache si le téléphone ralentit.
 
-### interface.js — HUD et écrans
-- **Rôle** : met à jour les éléments HTML (heure, score, sacoche, boutons, flèches des voies). Affiche les 5 écrans et l'écran portrait. La mini-carte a son propre fichier, `minicarte.js`.
-- **Aujourd'hui (M4.2)** : `creerInterface()` renvoie `afficher({ heure, partRestante, score, sacoche, freine, guidage })` (à chaque image ; `guidage` : le conseil de `guidage.mettreAJour`), `annoncerChoc()` (« -5 s » en rose à droite du scooter, animé avec `element.animate()`), `montrerPause(enPause)` et `montrerFin(livres, score)` (« Minuit ! », bilan ; après `PARTIE.delaiRejouer`, 1,5 s, toucher l'écran recharge la page). Pause et fin sont provisoires : vrais écrans en M5.1. La mini-carte arrive en M4.3.
+### interface.js — le HUD
+- **Rôle** : met à jour les éléments HTML du HUD (heure, score, sacoche, boutons, flèches des voies). Les écrans sont dans `ecrans.js`, la mini-carte dans `minicarte.js`.
+- **Fonction** : `creerInterface()` renvoie `afficher({ heure, partRestante, score, sacoche, freine, guidage })` (à chaque image en partie ; `guidage` : le conseil de `guidage.mettreAJour`) et `annoncerChoc()` (« -5 s » en rose à droite du scooter, animé avec `element.animate()`).
 - **HUD** : HTML dans `index.html` (`#hud`, qui laisse passer le doigt sauf sur ses boutons), style dans `css/style.css`. Les textes fixes (titres, FREIN, symboles des cases) sont écrits une seule fois au départ (`ecrireTextesFixes`). À chaque image (`mettreAJourHud`) : l'heure et le score ne sont réécrits que s'ils changent ; la barre de temps (`transform: scaleX`) que tous les `HUD.pasBarre` (0,5 %) ; ses couleurs et l'état des cases et du frein passent par des classes CSS (`bientot`, `derniere`, `chargee`, `destination`, `tenu`). Les flèches des voies (`afficherFlechesVoies`, `#fleches-voies`) : trois `<svg>` dont le tracé (`TRACES`) n'est réécrit que s'il change ; classes `conseillee` et `estompee` ; cachées dans les virages.
 - **Points d'attention** : ne modifier le HTML que si la valeur a changé, pour ne pas ralentir le jeu.
+
+### partie.js — une partie
+- **Rôle** : sépare le décor, créé une fois, de la partie, créée neuve à chaque Jouer / Recommencer / Rejouer (F-004).
+- **Fonctions** : `creerMonde(scene, modeles)` → `{ ville, batiments, plots }` (avec les réverbères) ; `creerPartie(scene, camera, monde, modeles)` → la partie : `groupe` (un `THREE.Group` de la scène, où le scooter, le trafic, les camionnettes, les colonnes et la flèche sont ajoutés), `chrono`, `joueur`, `cameraJoueur`, `trafic`, `chocs`, `missions`, `guidage`, `conseil` (calculé dès la création), `enPause` ; `avancerPartie(partie, delta, intentions, freine)` → `{ choc, finie }` (les commandes, le scooter, le trafic, les chocs, les livraisons, le guidage, dans cet ordre ; rien en pause ni après minuit) ; `retirerPartie(scene, partie)`.
+- **Retirer une partie** : le groupe quitte la scène, puis sa mémoire de carte graphique est libérée : `dispose()` sur les `InstancedMesh`, les formes, les matières et leurs images, sauf les deux matières communes `MATERIAUX` (elles servent aussi aux immeubles). Une forme partagée (celle d'un modèle, le tube des colonnes) libérée ici est renvoyée à la carte graphique par Three.js à sa prochaine utilisation.
+- **Dépend de** : `ville.js`, `batiments.js`, `reverberes.js`, `plots.js`, `joueur.js`, `trafic.js`, `chocs.js`, `missions.js`, `guidage.js`, `chrono.js`, `camera.js`, `chargement.js` (`MATERIAUX`), `config.js` (`CHOCS`)
+
+### ecrans.js — les écrans
+- **Rôle** : chargement (F-070), accueil (F-071), pause (F-072), résultat avec médaille (F-073, F-005) ; l'écran portrait (F-074) ne dépend que du CSS (`@media (orientation: portrait)`).
+- **Fonctions** : `creerEcrans({ jouer, reprendre, recommencer, accueil })` (ce que font les boutons ; Rejouer = recommencer) renvoie `montrer(nom)` (un écran, ou `null` en partie ; règle `body.dataset.ecran`, dont le CSS se sert pour cacher le HUD à l'accueil et le panneau de mesures hors partie ; donne la main du clavier au bouton principal), `progression(part)` (la barre de chargement, de 0 à 1) et `montrerResultat(livres, score)` (médaille, score qui monte en `ECRANS.dureeCompteur`, médaille suivante, Rejouer actif après `PARTIE.delaiRejouer`). `medailleDe(score)` est exportée : `{ medaille, suivante }` d'après `CONFIG.MEDAILLES`.
+- **Dépend de** : `config.js` (`MEDAILLES`, `ECRANS`, `PARTIE`), `textes.js`
 
 ### sauvegarde.js — mémoire du téléphone
 - **Rôle** : lire et écrire dans `localStorage` sous des clés préfixées : `md.record`, `md.cumul`, `md.vehicules`, `md.reglages`.
@@ -321,30 +335,32 @@ flowchart LR
   CFG[config.js] -.-> TOUS((tous))
   MAIN[main.js] --> CH[chargement.js]
   MAIN --> SC[scene.js]
-  MAIN --> V[ville.js]
-  MAIN --> J[joueur.js]
-  MAIN --> CAM[camera.js]
+  MAIN --> PA[partie.js]
+  MAIN --> EC[ecrans.js]
+  PA --> V[ville.js]
+  PA --> J[joueur.js]
+  PA --> CAM[camera.js]
   J -- scooter --> CAM
   L[livreur.js] --> J
   VI[virages.js] --> J
   VE[verrou.js] --> J
-  MAIN --> T[trafic.js]
-  MAIN --> PL[plots.js]
-  MAIN --> CHO[chocs.js]
+  PA --> T[trafic.js]
+  PA --> PL[plots.js]
+  PA --> CHO[chocs.js]
   T -- voitures --> CHO
   PL -- plots --> CHO
   HA[hasard.js] --> PL
   VI --> T
-  MAIN --> M[missions.js]
+  PA --> M[missions.js]
   MAIN --> UI[interface.js]
-  MAIN --> G
+  PA --> G
   J -- cap, sortie --> G
   VI --> G
   MAIN --> MC[minicarte.js]
   SY[symboles.js] --> MC
   SY --> CO[colonnes.js]
   MC -- colis touché --> G
-  MAIN --> CHR[chrono.js]
+  PA --> CHR[chrono.js]
   CHR -- heure --> UI
   CH --> V
   CH --> J
@@ -409,7 +425,7 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | Glissement : la voie change dès le seuil de 30 px passé, une seule fois par doigt | Réaction immédiate, sans attendre que le doigt se lève ; impossible de changer de deux voies sans le vouloir | Changer au lever du doigt (plus lent) ; une voie de plus à chaque nouveau seuil parcouru (risque de doubler) |
 | 2026-12-10 | Livreur fusionné en un seul objet, enfant du scooter | Un seul dessin de plus ; il suit le scooter sans calcul | Un objet par membre (14 dessins), modèle 3D externe (aucun dans les ressources) |
 | 2026-12-10 | Le chrono compte le temps restant, dans son propre fichier | Un choc (M3.4) retire simplement 5 s ; l'heure s'en déduit ; `missions.js` reste centré sur les colis | Compter le temps écoulé (il faudrait l'augmenter au choc, moins parlant) ; chrono dans `missions.js` (fichier plus long, deux sujets) |
-| 2026-12-10 | Rejouer = recharger la page, possible après 1,5 s | Repart d'un état propre sans écrire de remise à zéro ; le délai évite de relancer par un doigt encore posé à minuit | Remettre chaque module à zéro (beaucoup de code, prévu avec l'écran de résultat en M5) ; relancer au premier contact (partie relancée sans le vouloir) |
+| 2026-12-10 | ~~Rejouer = recharger la page, possible après 1,5 s~~ (remplacée en M5.1, voir plus bas) | Repart d'un état propre sans écrire de remise à zéro ; le délai évite de relancer par un doigt encore posé à minuit | Remettre chaque module à zéro (beaucoup de code, prévu avec l'écran de résultat en M5) ; relancer au premier contact (partie relancée sans le vouloir) |
 | 2026-12-10 | HUD provisoire en haut à droite | Ne gêne pas le panneau de mesures en haut à gauche ; remplacé en M4.1 | Disposition finale tout de suite (prévue en M4, avec la mini-carte) |
 | 2026-12-10 | Trafic : un seul véhicule par carrefour, place demandée dans la rue de sortie | Aucune voiture ne peut en traverser une autre, et aucun blocage n'est possible (une voiture entrée peut toujours ressortir) ; vérifié par 6 parties simulées de 10 min | Laisser les voitures se croiser dans les carrefours (elles se traversent) ; feux tricolores (beaucoup plus de code) |
 | 2026-12-10 | Trafic : vitesse = place libre devant ÷ 1 s, plafonnée | Une seule règle pour suivre une voiture et s'arrêter au carrefour ; elle ne peut jamais provoquer de choc (on avance au plus d'un dixième de la place libre par image) | Accélération et freinage calculés (plus de réglages, risque de dépassement) |
@@ -428,6 +444,10 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | Mini-carte qui tourne avec le scooter, centrée sur lui, 250 m autour (choix du développeur) | Gauche sur la carte = gauche dans la rue ; à 250 m, les rues font 6 px et les symboles se touchent au doigt ; un colis plus loin reste visible, collé au bord dans sa direction | Nord en haut, toute la ville (plus simple pour choisir, mais gauche et droite s'inversent en roulant vers le sud) ; toute la ville en tournant (rues de 2 à 3 px, symboles trop serrés pour le doigt) |
 | 2026-12-10 | Mini-carte dans son propre fichier, redessinée à chaque image | `interface.js` reste centré sur le HTML du HUD ; redessiner ~110 traits coûte peu, et la carte tourne sans cesse | Dans `interface.js` (fichier plus long, deux sujets) ; ne redessiner que si le scooter a bougé (il bouge toujours) |
 | 2026-12-10 | Le colis touché reste la destination jusqu'à sa livraison | Le joueur garde la main sur son plan de route ; après la livraison, le guidage reprend le plus proche sans rien demander | Choix oublié au carrefour suivant ; choix gardé pour toute la partie (absurde une fois livré) |
+| 2026-12-10 | Recommencer = retirer la partie et en créer une neuve ; le décor, lui, est créé une seule fois (M5.1) | Tout repart exactement comme au premier lancement, sans liste de choses à remettre à zéro qu'on pourrait oublier (vérifié : partie neuve identique à la première) ; la ville (le plus long à créer) n'est pas refaite | Une fonction de remise à zéro dans chaque module (beaucoup de code, un oubli possible à chaque ajout) ; recharger la page (interdit par le critère de M5.1, et tout est rechargé) |
+| 2026-12-10 | Écrans en HTML par-dessus la 3D, sans flou ; portrait par le CSS seul | La ville de nuit reste visible derrière ; un flou de toute la 3D coûterait cher au téléphone ; le CSS suit l'orientation sans code | Écrans dessinés dans Three.js ; flou d'arrière-plan (`backdrop-filter`) |
+| 2026-12-10 | Le jeu se met en pause tout seul (page cachée, portrait) mais ne reprend jamais tout seul | En revenant dans l'appli, le joueur reprend quand il est prêt, au bouton Reprendre | Reprise automatique (la partie repartirait avant que le joueur ne regarde) |
+| 2026-12-10 | Médailles provisoires : bronze 200, argent 400, or 600 points | Le robot qui suit le guidage livre ~4 colis en 2 minutes : l'argent est à sa portée, l'or demande mieux ; à recalculer en M6 avec les pourboires | Paliers en nombre de colis (le score changera de sens avec les pourboires de M6) |
 | 2026-12-10 | Plots fabriqués dans le code, au milieu des rues | Aucun des 19 modèles n'est un plot ; au milieu de la rue, ils ne gênent jamais le choix de voie à la ligne de verrou | Chantiers près des carrefours (ils forceraient la sortie) |
 
 ## À préciser

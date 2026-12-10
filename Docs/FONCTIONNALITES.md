@@ -13,19 +13,19 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Résumé
 | Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
 |---|---|---|---|---|---|---|
-| Partie et règles | 6 | 4 | 2 | 0 | 0 | 3 |
+| Partie et règles | 6 | 4 | 2 | 0 | 0 | 5 |
 | Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 6 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 6 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 4 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
 | Interface en partie | 9 | 6 | 2 | 1 | 0 | 8 |
-| Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
+| Écrans | 7 | 5 | 2 | 0 | 0 | 4 |
 | Son et vibrations | 5 | 0 | 2 | 3 | 0 | 0 |
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 2 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 2 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **39** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **45** |
 
 ---
 
@@ -34,9 +34,9 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|
 | F-001 | La partie va de 23 h 00 à minuit en 120 secondes réelles ; le chrono tourne pendant tous les déplacements | 🔴 | ✅ | M3 | Durée dans `config.js` (`PARTIE.duree`) ; fait en M3.2 |
 | F-002 | À minuit pile, la partie s'arrête net et aucun colis n'est livré après | 🔴 | ✅ | M3 | Fait en M3.2 : message « Minuit ! » provisoire, toucher l'écran pour rejouer ; 12 coups et ville qui s'éteint en M8 (F-090, F-091) |
-| F-003 | Le joueur peut mettre en pause (bouton en haut à gauche ou Échap) ; le chrono s'arrête | 🔴 | ✅ | M5 | Fait en M4.1, en avance : bouton pause, Échap ou P, toucher l'écran pour reprendre ; l'écran de pause complet (F-072) reste en M5.1 |
-| F-004 | Le joueur peut recommencer depuis la pause ou le résultat ; tout est remis à zéro (positions, sacoche, chrono, score, pénalités) | 🔴 | 📝 | M5 | Test exigé par le dossier initial |
-| F-005 | Le score final donne une médaille bronze, argent ou or | 🟠 | 📝 | M5 | Paliers provisoires en M5, recalculés en M6 |
+| F-003 | Le joueur peut mettre en pause (bouton en haut à gauche ou Échap) ; le chrono s'arrête | 🔴 | ✅ | M5 | Fait en M4.1, en avance : bouton pause, Échap ou P ; depuis M5.1, écran de pause avec Reprendre et Recommencer |
+| F-004 | Le joueur peut recommencer depuis la pause ou le résultat ; tout est remis à zéro (positions, sacoche, chrono, score, pénalités) | 🔴 | ✅ | M5 | Test exigé par le dossier initial. Fait en M5.1 : une partie neuve remplace l'ancienne (`partie.js`), vérifié identique à la première |
+| F-005 | Le score final donne une médaille bronze, argent ou or | 🟠 | ✅ | M5 | Paliers provisoires en M5 (bronze 200, argent 400, or 600), recalculés en M6 |
 | F-006 | La pression monte : +1 voiture à 23 h 30, trafic plus rapide à 23 h 50 | 🟠 | 📝 | M6 | |
 
 ## Conduite et contrôles
@@ -122,12 +122,12 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Écrans
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-070 | Écran de chargement avec une barre de progression | 🔴 | 📝 | M5 | |
-| F-071 | Accueil : titre, règles en 3 lignes, record, bouton Jouer | 🔴 | 📝 | M5 | |
-| F-072 | Pause : Reprendre, Recommencer | 🔴 | 📝 | M5 | |
-| F-073 | Résultat : score, médaille, colis livrés, record, bouton Rejouer | 🔴 | 📝 | M5 | |
-| F-074 | Si le téléphone est tenu en portrait, un écran demande de le tourner | 🔴 | 📝 | M5 | |
-| F-075 | La partie se met en pause toute seule si le joueur quitte l'application (appel, autre appli) | 🟠 | 📝 | M5 | Ajouté le 9 déc. |
+| F-070 | Écran de chargement avec une barre de progression | 🔴 | ✅ | M5 | Fait en M5.1 : la barre suit les 19 modèles chargés |
+| F-071 | Accueil : titre, règles en 3 lignes, record, bouton Jouer | 🔴 | 🚧 | M5 | Fait en M5.1 sauf le record (M5.2) |
+| F-072 | Pause : Reprendre, Recommencer | 🔴 | ✅ | M5 | Fait en M5.1 |
+| F-073 | Résultat : score, médaille, colis livrés, record, bouton Rejouer | 🔴 | 🚧 | M5 | Fait en M5.1 sauf le record (M5.2) ; plus un bouton Accueil |
+| F-074 | Si le téléphone est tenu en portrait, un écran demande de le tourner | 🔴 | ✅ | M5 | Fait en M5.1 : par le CSS seul ; la partie se met en pause |
+| F-075 | La partie se met en pause toute seule si le joueur quitte l'application (appel, autre appli) | 🟠 | ✅ | M5 | Ajouté le 9 déc. Fait en M5.1 (`visibilitychange`) |
 | F-076 | Un écran Crédits liste les auteurs et licences des modèles, sons et musique | 🟠 | 📝 | M5 | Exigé pour le rendu de la formation |
 
 ## Son et vibrations

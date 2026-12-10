@@ -154,16 +154,18 @@ Disposition de la maquette (`Design/maquette-hud.svg`), vérifiée en capture à
 - **Haut centre** : « SCORE » (13 px, `--texte-2`, espacement 0,08 em) au-dessus du nombre (28 px, `--texte`), sans « pts ».
 - **Bas droite** : bouton FREIN rond de 64 px, `--asphalte` ; `--feu-arriere` et réduit à 95 % quand il est tenu.
 - **Haut droite** : la mini-carte (140 px, M4.3) ; dessous, le panneau de mesures provisoire, en 11 px.
-- **Pause** (provisoire) : voile sombre, « Pause » en cyan 48 px, « Toucher l'écran pour reprendre ». **Minuit** (provisoire) : même voile, « Minuit ! », le bilan, « Toucher l'écran pour rejouer ». Vrais écrans en M5.1.
+- **Pause** et **Minuit** : les écrans de M5.1 (voir « Écrans »). Le HUD est caché au chargement et à l'accueil ; le panneau de mesures, hors partie.
 
 ### Écrans
 | Écran | Contenu |
 |---|---|
-| Chargement | Titre, barre de progression cyan, pourcentage |
-| Accueil | « MIDNIGHT » en blanc, « DELIVERY » en cyan (comme le dossier), accroche, règles en 3 lignes, record, bouton Jouer, accès Crédits et son ; choix du véhicule (couche 4) |
-| Pause | Fond flouté sombre, Reprendre, Recommencer, son on/off |
-| Résultat | Médaille, score (compteur qui monte), colis livrés, record, « Nouveau record ! », Rejouer |
-| Portrait | Icône de téléphone qui pivote, « Tournez votre téléphone » |
+| Chargement | Titre, barre de progression cyan (240 × 8 px), pourcentage |
+| Accueil | « MIDNIGHT » en blanc, « DELIVERY » en cyan (comme le dossier), accroche en italique `--texte-2`, règles en 3 lignes (16 px), bouton Jouer ; à venir : record, Crédits (M5.2), son (M8), choix du véhicule (couche 4) |
+| Pause | Voile sombre, « PAUSE » en cyan, Reprendre (principal) et Recommencer (secondaire) côte à côte ; son on/off en M8 |
+| Résultat | « MINUIT ! », la médaille (disque de 64 px de sa couleur, son nom dessous : jamais la couleur seule) à côté du score (48 px, compteur qui monte en 1,2 s) et des colis livrés ; « Encore N points pour : … » ; Rejouer (désactivé 1,5 s) et Accueil ; record et « Nouveau record ! » en M5.2 |
+| Portrait | Contour de téléphone cyan qui se couche d'un quart de tour, « Tournez votre téléphone » ; couvre tout |
+
+Réalisation (M5.1) : les écrans sont des blocs HTML par-dessus la 3D, sur un voile `--nuit` à 78 % (85 % pour le chargement et l'accueil, plus chargés en texte) : la ville de nuit reste visible derrière. Pas de flou : un `backdrop-filter` sur toute la 3D coûterait cher au téléphone. Le titre du jeu va de 40 à 64 px selon la largeur de l'écran. Sur ordinateur, le bouton principal de chaque écran prend la main du clavier (Entrée ou Espace) ; contour blanc au clavier seulement (`:focus-visible`).
 | Crédits | Modèles, sons, musique, police : auteur et licence |
 
 ## Iconographie et images

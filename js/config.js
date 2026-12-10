@@ -12,7 +12,7 @@ export const CONFIG = {
     duree: 120,             // s réelles : de 23:00 à minuit
     heureDebut: 23 * 60,    // minutes depuis 0:00 (23:00)
     heureFin: 24 * 60,      // minutes depuis 0:00 (minuit)
-    delaiRejouer: 1.5,      // s après minuit avant qu'un toucher relance la partie (un pouce encore
+    delaiRejouer: 1.5,      // s après minuit avant que le bouton Rejouer s'active (un pouce encore
                             //   posé pour freiner ne doit pas effacer le bilan aussitôt)
   },
 
@@ -36,6 +36,19 @@ export const CONFIG = {
     agrandiDestination: 1.4, // la destination du guidage est dessinée 1,4 fois plus grande, cerclée de blanc
     rayonToucher: 24,       // px : un toucher choisit le symbole le plus proche à moins de cette distance
     tailleScooter: 9,       // px : demi-longueur de la flèche du scooter, au centre
+  },
+
+  // --- Médailles (F-005) : points à atteindre, du plus petit au plus grand (provisoire :
+  //     un robot qui suit le guidage livre ~4 colis par partie ; recalculés en M6) ---
+  MEDAILLES: {
+    bronze: 200,            // points (2 colis)
+    argent: 400,            // points (4 colis)
+    or: 600,                // points (6 colis)
+  },
+
+  // --- Écrans (F-070 à F-074) ---
+  ECRANS: {
+    dureeCompteur: 1.2,     // s : le score du résultat monte de 0 à sa valeur (DESIGN.md › Animations)
   },
 
   // --- HUD (F-060) : la barre de temps change de couleur à l'approche de minuit ---

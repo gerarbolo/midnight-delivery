@@ -15,6 +15,9 @@
   --asphalte: #263449; /* panneaux et bouton frein */
   --feu-arriere: #E2384D; /* bouton frein tenu */
   --panneau: rgba(17, 24, 39, 0.75); /* fond des cases et boutons : la nuit, un peu transparente */
+  --bronze: #D08A4E;   /* médailles (DESIGN.md) */
+  --argent: #C9D3DF;
+  --or: #FFD34D;
 }
 
 /* La page ne doit jamais défiler ni rebondir : le jeu occupe tout l'écran. */
@@ -226,23 +229,134 @@ body {
   opacity: 0;
 }
 
-/* Voiles par-dessus tout l'écran : pause et message de fin, à minuit. */
-.voile {
+/* =========================================================
+   Écrans (M5.1) : chargement, accueil, pause, résultat, portrait.
+   Par-dessus la 3D, sur un voile nuit : la ville reste visible derrière.
+   ========================================================= */
+.ecran {
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: rgba(17, 24, 39, 0.8);
+  gap: 16px;
+  padding: calc(16px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right))
+           calc(16px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  background: rgba(17, 24, 39, 0.78);
   text-align: center;
 }
-.voile[hidden] { display: none; } /* sinon « display: flex » l'emporterait sur l'attribut hidden */
-#pause-titre,
-#fin-titre { margin: 0; font-size: 48px; font-weight: 900; color: var(--joueur); }
-#fin-bilan { margin: 12px 0; font-size: 24px; font-variant-numeric: tabular-nums; }
-#pause-reprendre,
-#fin-rejouer { margin: 12px 0 0; font-size: 16px; color: var(--texte-2); }
+.ecran[hidden] { display: none; } /* sinon « display: flex » l'emporterait sur l'attribut hidden */
+.ecran p { margin: 0; }
+#ecran-chargement,
+#ecran-accueil { background: rgba(17, 24, 39, 0.85); } /* plus sombre : beaucoup de texte à lire */
+
+/* Le HUD est caché tant que la partie n'a pas commencé (ecrans.js règle data-ecran). */
+body[data-ecran='chargement'] #hud,
+body[data-ecran='accueil'] #hud { display: none; }
+/* Le panneau de mesures (provisoire) ne sert qu'en partie : sur les écrans, il gênerait la lecture. */
+body:not([data-ecran='partie']) #infos { display: none; }
+
+/* « MIDNIGHT » en blanc, « DELIVERY » en cyan, comme sur le dossier. */
+.titre-jeu {
+  margin: 0;
+  font-size: clamp(40px, 8vw, 64px); /* 56 à 72 px dans DESIGN.md ; réduit sur les petits écrans */
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.titre-jeu span:last-child { color: var(--joueur); }
+.titre-ecran { margin: 0; font-size: 36px; font-weight: 900; line-height: 1.1; text-transform: uppercase; color: var(--joueur); }
+
+/* Chargement : barre cyan de 240 × 8 px et pourcentage. */
+.barre-chargement { width: 240px; height: 8px; border-radius: 4px; background: var(--asphalte); overflow: hidden; }
+#chargement-reste { height: 100%; background: var(--joueur); transform: scaleX(0); transform-origin: left; }
+#chargement-pourcentage { font-size: 16px; color: var(--texte-2); font-variant-numeric: tabular-nums; }
+
+/* Accueil : accroche en italique, puis les 3 lignes de règles. */
+#accueil-accroche { font-size: 18px; font-style: italic; color: var(--texte-2); }
+#accueil-regles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 720px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* Boutons d'écran : pilule cyan pleine (principal) ou contour clair (secondaire), 56 px de haut. */
+.bouton-principal,
+.bouton-secondaire {
+  min-width: 180px;
+  min-height: 56px;
+  padding: 0 32px;
+  border-radius: 28px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+.bouton-principal { border: none; background: var(--joueur); color: var(--nuit); }
+.bouton-secondaire { border: 2px solid var(--texte-2); background: transparent; color: var(--texte); }
+.bouton-principal:active,
+.bouton-secondaire:active { transform: scale(0.95); filter: brightness(0.85); } /* appuyé */
+.bouton-principal:disabled { opacity: 0.4; }                                      /* Rejouer, 1,5 s après minuit */
+.bouton-principal:focus-visible,
+.bouton-secondaire:focus-visible { outline: 3px solid var(--texte); outline-offset: 3px; }
+.rangee-boutons { display: flex; gap: 16px; }
+
+/* Résultat : la médaille à gauche, le score à droite. */
+#resultat-bilan { display: flex; align-items: center; gap: 32px; }
+#medaille { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#medaille .disque {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.25);
+  box-sizing: border-box;
+}
+#medaille.or .disque { background: var(--or); }
+#medaille.argent .disque { background: var(--argent); }
+#medaille.bronze .disque { background: var(--bronze); }
+#medaille.aucune .disque { border: 3px dashed var(--texte-2); }
+#medaille-nom { font-size: 16px; font-weight: 900; }
+#resultat-score { font-size: 48px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+#resultat-livres { font-size: 16px; color: var(--texte-2); margin-top: 6px; }
+#resultat-palier { font-size: 13px; color: var(--texte-2); }
+
+/* Portrait (F-074) : caché en paysage ; en portrait, il couvre tout, même les autres écrans. */
+#ecran-portrait {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: var(--nuit);
+  font-size: 20px;
+  font-weight: 900;
+}
+@media (orientation: portrait) {
+  #ecran-portrait { display: flex; }
+}
+#ecran-portrait svg {
+  width: 72px;
+  height: 72px;
+  fill: none;
+  stroke: var(--joueur);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: pivoter 2s ease-in-out infinite;
+}
+/* Le téléphone dessiné se couche (un quart de tour), attend, puis se redresse. */
+@keyframes pivoter {
+  0%, 20% { transform: rotate(0deg); }
+  50%, 80% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
 
 /* Zone d'erreurs : visible seulement s'il y a une erreur. */
 #erreurs {

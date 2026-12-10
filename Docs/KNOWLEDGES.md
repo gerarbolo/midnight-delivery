@@ -14,6 +14,7 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 | K-004 | L'heure du jeu passe à la minute suivante une image trop tard | `chrono.js` | 2026-12-10 |
 | K-005 | Deux voitures s'attendent l'une l'autre à un carrefour, pour toujours | `trafic.js` | 2026-12-10 |
 | K-006 | Une voiture percute le scooter par derrière à la sortie d'un carrefour | `trafic.js` | 2026-12-10 |
+| K-007 | Un essai en plusieurs étapes reste bloqué dans Chrome sans fenêtre | vérifications | 2026-12-10 |
 
 ---
 
@@ -94,6 +95,19 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 - Dans un virage aussi, la voiture règle sa vitesse sur la place jusqu'au scooter (`placeJusquAuScooter`) ; elle peut s'arrêter au milieu du carrefour, puisqu'elle l'a réservé et que le scooter ne s'arrête jamais. Résultat : 0 choc par derrière sur 6 parties de 10 minutes.
 
 ---
+
+### K-007 — Un essai en plusieurs étapes reste bloqué dans Chrome sans fenêtre
+**Date** : 2026-12-10 · **Module** : vérifications (Chrome sans fenêtre) · **Mots-clés** : headless, virtual-time-budget, requestAnimationFrame, temps virtuel, parcours, CDP
+
+**Symptômes**
+- En M5.1, le parcours accueil → partie → pause → reprise → minuit, lancé avec `--virtual-time-budget`, s'arrêtait au hasard (l'heure du jeu ne bougeait plus après « Reprendre », ou la pause n'arrivait jamais). Aucune erreur affichée.
+
+**Causes**
+- Avec `--virtual-time-budget`, Chrome fait avancer une horloge **virtuelle** : les minuteries (`setTimeout`) du script d'essai avancent vite, mais les images (`requestAnimationFrame`) du jeu arrivent rarement et irrégulièrement (≈ 1 par seconde avec le rendu logiciel). Le script d'essai attendait des images qui ne venaient pas. Ce n'était pas un bug du jeu.
+
+**Remèdes**
+- Pour un essai en plusieurs étapes, lancer Chrome sans fenêtre **en temps réel**, avec `--remote-debugging-port`, et le piloter depuis Node par le protocole de débogage (DevTools Protocol : ouvrir la page, lire une expression, prendre une capture, simuler un téléphone en portrait). Une capture simple garde `--virtual-time-budget`.
+- Raccourcir la partie par l'adresse (`?PARTIE.duree=8`) plutôt que d'accélérer le temps.
 
 ## Pièges connus d'avance (pas encore rencontrés dans ce projet)
 Problèmes classiques de ce type de projet (Three.js, navigateur mobile, PWA). Ils ne sont pas encore arrivés ici. Quand l'un d'eux se produit, le transformer en entrée `K-xxx` avec la date et l'endroit du correctif.

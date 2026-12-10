@@ -3,8 +3,8 @@
 //
 // Le HUD (M4.1) : en haut à gauche l'heure, la barre de temps et la sacoche ; en haut
 // au centre le score ; en bas au centre les flèches des voies (M4.2) ; en bas à droite
-// le bouton frein. Plus « -5 s » après un choc,
-// la pause et le message de minuit (provisoires : vrais écrans en M5.1).
+// le bouton frein. Plus « -5 s » après un choc. Les écrans (accueil, pause, résultat)
+// sont dans ecrans.js.
 // Les éléments sont dans index.html, leur style dans css/style.css. Les boutons, eux,
 // sont écoutés par commandes.js : ici, on ne fait qu'afficher.
 // =========================================================
@@ -24,8 +24,7 @@ const TRACES = {
 
 /**
  * Prépare l'affichage et écrit les textes qui ne changent jamais.
- * @returns {{ afficher: (etat: Object) => void, annoncerChoc: () => void,
- *             montrerPause: (enPause: boolean) => void, montrerFin: (livres: number, score: number) => void }}
+ * @returns {{ afficher: (etat: Object) => void, annoncerChoc: () => void }}
  */
 export function creerInterface() {
   const el = (id) => document.getElementById(id);
@@ -39,8 +38,6 @@ export function creerInterface() {
     flechesVoies: el('fleches-voies'),
     fleches: [...document.querySelectorAll('#fleches-voies svg')],
     annonce: el('annonce-choc'),
-    pause: el('pause'),
-    fin: el('fin'),
     partAffichee: null, // la longueur de la barre de temps à l'écran
   };
   ecrireTextesFixes(zones);
@@ -61,19 +58,6 @@ export function creerInterface() {
         [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-24px)' }],
         { duration: CONFIG.CHOCS.dureeAnnonce * 1000, easing: 'ease-out' }, // durée en millisecondes
       );
-    },
-    /** Montre ou cache le voile de pause. */
-    montrerPause(enPause) {
-      zones.pause.hidden = !enPause;
-    },
-    /** Le bilan à minuit. Après PARTIE.delaiRejouer, toucher l'écran recharge la page pour rejouer. */
-    montrerFin(livres, score) {
-      if (!zones.fin.hidden) return; // déjà affiché
-      el('fin-bilan').textContent = TEXTES.fin.bilan(livres, score);
-      zones.fin.hidden = false;
-      setTimeout(() => {
-        zones.fin.addEventListener('pointerup', () => location.reload());
-      }, CONFIG.PARTIE.delaiRejouer * 1000); // setTimeout compte en millisecondes
     },
   };
 }
@@ -127,10 +111,6 @@ function ecrireTextesFixes(zones) {
   el('bouton-pause').setAttribute('aria-label', TEXTES.hud.pause);
   zones.annonce.textContent = TEXTES.hud.choc(CONFIG.CHOCS.penalite);
   zones.cases.forEach((c, k) => { c.textContent = TEXTES.symboles[CONFIG.SYMBOLES.colis[k]]; });
-  el('pause-titre').textContent = TEXTES.pause.titre;
-  el('pause-reprendre').textContent = TEXTES.pause.reprendre;
-  el('fin-titre').textContent = TEXTES.fin.titre;
-  el('fin-rejouer').textContent = TEXTES.fin.rejouer;
 }
 
 /** Change le texte d'un élément seulement s'il est différent. */

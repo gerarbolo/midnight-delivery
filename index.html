@@ -74,17 +74,53 @@
     <p id="annonce-choc"></p>
   </div>
 
-  <!-- Pause (provisoire : le vrai écran de pause arrive en M5.1). -->
-  <div id="pause" class="voile" hidden>
-    <p id="pause-titre"></p>
-    <p id="pause-reprendre"></p>
+  <!--
+    Les écrans (F-070 à F-074), par-dessus la 3D : un seul à la fois, montré par js/ecrans.js.
+    Tous les textes sont écrits par ecrans.js (ils sont dans js/textes.js).
+  -->
+  <!-- Chargement : visible dès l'ouverture de la page, avant même que le jeu ne démarre. -->
+  <div id="ecran-chargement" class="ecran">
+    <h1 class="titre-jeu"><span></span> <span></span></h1>
+    <div class="barre-chargement"><div id="chargement-reste"></div></div>
+    <p id="chargement-pourcentage"></p>
   </div>
 
-  <!-- Message de fin, à minuit (provisoire : écran de résultat en M5.1). -->
-  <div id="fin" class="voile" hidden>
-    <p id="fin-titre"></p>
-    <p id="fin-bilan"></p>
-    <p id="fin-rejouer"></p>
+  <div id="ecran-accueil" class="ecran" hidden>
+    <h1 class="titre-jeu"><span></span> <span></span></h1>
+    <p id="accueil-accroche"></p>
+    <ul id="accueil-regles"><li></li><li></li><li></li></ul>
+    <button id="bouton-jouer" class="bouton-principal" type="button"></button>
+  </div>
+
+  <div id="ecran-pause" class="ecran" hidden>
+    <h2 id="pause-titre" class="titre-ecran"></h2>
+    <div class="rangee-boutons">
+      <button id="bouton-reprendre" class="bouton-principal" type="button"></button>
+      <button id="bouton-recommencer" class="bouton-secondaire" type="button"></button>
+    </div>
+  </div>
+
+  <!-- Résultat : la médaille (un disque de sa couleur, et son nom) à côté du score. -->
+  <div id="ecran-resultat" class="ecran" hidden>
+    <h2 id="resultat-titre" class="titre-ecran"></h2>
+    <div id="resultat-bilan">
+      <div id="medaille"><div class="disque"></div><p id="medaille-nom"></p></div>
+      <div>
+        <p id="resultat-score"></p>
+        <p id="resultat-livres"></p>
+      </div>
+    </div>
+    <p id="resultat-palier"></p>
+    <div class="rangee-boutons">
+      <button id="bouton-rejouer" class="bouton-principal" type="button"></button>
+      <button id="bouton-accueil" class="bouton-secondaire" type="button"></button>
+    </div>
+  </div>
+
+  <!-- En portrait, cet écran couvre tout (le CSS seul le montre) ; le téléphone dessiné pivote. -->
+  <div id="ecran-portrait">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="6" width="16" height="36" rx="3"></rect><line x1="21" y1="37" x2="27" y2="37"></line></svg>
+    <p id="portrait-texte"></p>
   </div>
 
   <!-- Si une erreur arrive, elle s'affiche ici : pratique sur téléphone, où l'on ne voit pas la console. -->

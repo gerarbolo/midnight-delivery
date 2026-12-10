@@ -4,12 +4,22 @@
 // =========================================================
 
 export const TEXTES = {
-  titre: 'Midnight Delivery',
 
   chargement: {
-    enCours: 'Chargement…',
-    progression: (charges, total) => `Chargement des modèles : ${charges} / ${total}`,
+    pourcentage: (p) => `${p} %`,
     erreur: (fichier) => `Impossible de charger ${fichier}`,
+  },
+
+  // L'accueil (F-071) : le titre en deux mots (le 2e en cyan), l'accroche du dossier, 3 lignes de règles
+  accueil: {
+    titre: ['Midnight', 'Delivery'],
+    accroche: 'La ville dort. Les colis n\'attendent pas.',
+    regles: [
+      'Glisse le pouce (ou ← →) pour changer de voie : ta voie choisit où tu tournes.',
+      'Passe devant le dépôt ◆ pour charger 3 colis, puis devant leurs adresses ● ▲ ■.',
+      'Livre un maximum de colis avant minuit. Chaque choc coûte 5 secondes.',
+    ],
+    jouer: 'Jouer',
   },
 
   infos: {
@@ -43,18 +53,25 @@ export const TEXTES = {
     pause: 'Pause', // lu par les lecteurs d'écran : le bouton ne montre que deux barres
   },
 
-  // La pause (provisoire : le vrai écran de pause, avec Recommencer, arrive en M5.1)
+  // La pause (F-072)
   pause: {
     titre: 'Pause',
-    reprendre: 'Toucher l\'écran pour reprendre',
+    reprendre: 'Reprendre',
+    recommencer: 'Recommencer',
   },
 
-  // Message de fin, à minuit (provisoire : écran de résultat en M5.1)
-  fin: {
+  // Le résultat, à minuit (F-073) ; le record arrive en M5.2
+  resultat: {
     titre: 'Minuit !',
-    bilan: (livres, points) => `${livres} colis livré${livres > 1 ? 's' : ''} · ${points.toLocaleString('fr-FR')} points`,
-    rejouer: 'Toucher l\'écran pour rejouer',
+    medailles: { or: 'Or', argent: 'Argent', bronze: 'Bronze', aucune: 'Pas de médaille' },
+    livres: (n) => `${n} colis livré${n > 1 ? 's' : ''}`,
+    palier: (points, medaille) => `Encore ${points.toLocaleString('fr-FR')} points pour : ${medaille}`,
+    rejouer: 'Rejouer',
+    accueil: 'Accueil',
   },
+
+  // En portrait (F-074)
+  portrait: 'Tournez votre téléphone',
 
   // Les symboles des couleurs de jeu, écrits comme du texte (CONFIG.SYMBOLES)
   symboles: { losange: '◆', rond: '●', triangle: '▲', carre: '■' },

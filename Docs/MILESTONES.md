@@ -12,7 +12,7 @@ Dernière mise à jour : 2026-12-10
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 4/4 | | ✅ |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 4/4 | | ✅ |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 3/3 | | 🚧 |
-| M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
+| M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 1/4 | 🔍 | 🚧 |
 | M6 | Le sel (couche 2) | F-006, F-035, F-044, F-052, F-068 | 0/4 | | 📝 |
 | M7 | La profondeur (couche 3) | F-018, F-026, F-037, F-038, F-045, F-055 | 0/4 | | 📝 |
 | M8 | La signature (couche 4) | F-053, F-054, F-080 à F-084, F-090 à F-093, F-105, F-112 | 0/5 | 🔍 | 📝 |
@@ -272,15 +272,15 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 **Dépend de** : M4
 **Fonctionnalités** : F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104
 
-### M5.1 — Écrans et états du jeu · 📝
+### M5.1 — Écrans et états du jeu · ✅
 - **Fonctionnalités** : F-003, F-004, F-005, F-070, F-071, F-072, F-073, F-074, F-075
 - **Tâches** :
-  - [ ] Chargement (barre réelle), accueil (règles en 3 lignes), pause, résultat avec médaille (paliers provisoires)
-  - [ ] Écran « tournez votre téléphone » en portrait
-  - [ ] Pause automatique quand l'appli passe en arrière-plan
-  - [ ] Recommencer remet tout à zéro
+  - [x] Chargement (barre réelle), accueil (règles en 3 lignes), pause, résultat avec médaille (paliers provisoires)
+  - [x] Écran « tournez votre téléphone » en portrait
+  - [x] Pause automatique quand l'appli passe en arrière-plan
+  - [x] Recommencer remet tout à zéro
 - **Critère de fin** : on enchaîne accueil → partie → pause → reprise → résultat → rejouer sans recharger la page.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. Parcours complet joué dans Chrome sans fenêtre, en temps réel (partie raccourcie à 8 s par `?PARTIE.duree=8`) : accueil → Jouer → Échap (pause, chrono figé 2 s) → Reprendre → minuit (Rejouer d'abord désactivé, médaille, colis) → Rejouer (23:00, 0 point) → bouton pause → Recommencer → minuit → Accueil, sans recharger la page ni la moindre erreur. Pause automatique vérifiée : page cachée (appli quittée) et passage en portrait (l'écran « Tournez votre téléphone » couvre tout, disparaît en paysage, la partie reste en pause). Recommencer (test Node) : après 60 s de jeu, une partie neuve est **identique** à la première (position, cap, heure, score, sacoche, vitesse, sortie, conseil) ; la scène revient exactement au décor + 1 groupe, même après 10 parties. Médailles provisoires : bronze 200, argent 400, or 600 points. Captures à 844 × 390 des 5 écrans. Chocs 18, commandes 28, missions 9, chrono 8, robot de guidage : tout passe. Record (F-071, F-073) : en M5.2.
 
 ### M5.2 — Record, crédits et installation · 📝
 - **Fonctionnalités** : F-051, F-056, F-076, F-103, F-104
