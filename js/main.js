@@ -1,7 +1,6 @@
 // =========================================================
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
-// M1 : charge les 19 modèles et affiche la ville avec ses bâtiments (vues de contrôle).
-// Avec ?vitrine ou ?modele=nom dans l'adresse : la vitrine des modèles.
+// M1 : charge les 19 modèles et affiche la ville de nuit (vues de contrôle de debogage.js).
 // =========================================================
 
 import * as THREE from 'three';
@@ -9,7 +8,6 @@ import { TEXTES } from './textes.js';
 import { CONFIG } from './config.js';
 import { creerScene } from './scene.js';
 import { chargerModeles } from './chargement.js';
-import { creerVitrine } from './vitrine.js';
 import { creerVille } from './ville.js';
 import { creerBatiments } from './batiments.js';
 import { creerReverberes } from './reverberes.js';
@@ -56,27 +54,11 @@ async function demarrer() {
     zoneInfos.textContent = TEXTES.chargement.progression(charges, total);
   });
 
-  // Ce qu'on affiche : la vitrine des modèles, ou la ville avec ses vues de contrôle.
-  // Les deux donnent la même chose : animer(delta), la caméra à utiliser et une légende.
-  const parametres = new URLSearchParams(location.search);
-  let affichage;
-  if (parametres.has('vitrine') || parametres.has('modele')) {
-    const animerVitrine = creerVitrine(scene, camera, modeles);
-    affichage = { animer: animerVitrine, camera: () => camera, legende: () => TEXTES.infos.vitrine };
-  } else {
-    const ville = creerVille(scene);
-    const batiments = creerBatiments(scene, ville, modeles);
-    creerReverberes(scene, ville);
-    const vues = creerVuesDebogage(scene, camera, ville);
-    affichage = {
-      animer(delta) {
-        vues.animer(delta);
-        batiments.mettreAJour(vues.camera()); // une fois la caméra placée : on garde les immeubles qu'elle voit
-      },
-      camera: vues.camera,
-      legende: () => TEXTES.infos.vue(vues.nomVue()),
-    };
-  }
+  // La ville de nuit et les vues de contrôle (provisoires, remplacées par la caméra du joueur en M2).
+  const ville = creerVille(scene);
+  const batiments = creerBatiments(scene, ville, modeles);
+  creerReverberes(scene, ville);
+  const vues = creerVuesDebogage(scene, camera, ville);
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---
   let tempsPrecedent = performance.now();
@@ -85,9 +67,10 @@ async function demarrer() {
     const delta = Math.min((maintenant - tempsPrecedent) / 1000, CONFIG.PERF.deltaMax);
     tempsPrecedent = maintenant;
 
-    affichage.animer(delta);
-    renderer.render(scene, affichage.camera());
-    mettreAJourInfos(renderer, delta, affichage.legende());
+    vues.animer(delta);
+    batiments.mettreAJour(vues.camera()); // une fois la caméra placée : on garde les immeubles qu'elle voit
+    renderer.render(scene, vues.camera());
+    mettreAJourInfos(renderer, delta, TEXTES.infos.vue(vues.nomVue()));
 
     requestAnimationFrame(boucle);
   }

@@ -8,7 +8,7 @@ Dernière mise à jour : 2026-12-09
 | Milestone | Objectif | Fonctionnalités | Avancement | Audit | Statut |
 |---|---|---|---|---|---|
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 reporté à la fin de M1 | ✅ |
-| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 2/3 | 🔍 (avec M0) | 🚧 |
+| M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 à lancer (avec M0) | ✅ |
 | M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 0/4 | | 📝 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
@@ -103,26 +103,26 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : la ville est entière, identique à chaque rechargement, campanile visible depuis le bord.
 - **Terminée le** : 2026-12-09 (vérifié sur ordinateur : 462 bâtiments, aucun sur une route, aucune façade traversée, même ville à chaque tirage ; au niveau de la rue 17 à 19 dessins et 70 000 à 95 000 triangles ; rues passées de 40 à 50 m, choix du développeur, car les immeubles ne tenaient pas dans les pâtés)
 
-### M1.3 — Ambiance de nuit et performance · 🚧
+### M1.3 — Ambiance de nuit et performance · ✅
 - **Fonctionnalités** : F-022, F-101
 - **Tâches** :
   - [x] Lumières de nuit, réverbères (lumière simulée, pas de vraies lampes), fenêtres allumées (`js/reverberes.js` : 224 réverbères, 3 dessins)
   - [x] Brouillard bleu nuit réglé avec la distance de vue (de 20 à 90 m : on voit le carrefour suivant ; campanile recouvert à 60 % au plus)
   - [x] Compteur d'images/s et de dessins ; densité de pixels plafonnée (depuis M0)
-  - [ ] Mesurer sur Android et sur iPhone, dans la vue « rue »
+  - [x] Mesurer sur Android et sur iPhone, dans la vue « rue »
 - **Critère de fin** : sur le téléphone, en survolant la ville au niveau de la rue : au moins 30 images/s, moins de ~150 dessins par image.
-- **Terminée le** : — (sur ordinateur, 9 déc. : 22 dessins et 157 000 à 172 000 triangles au niveau de la rue ; reste la mesure sur téléphone)
+- **Terminée le** : 2026-12-10 (vue « rue » : 22 dessins et 157 000 à 172 000 triangles ; **Android 60 images/s, iPhone 30 images/s**, mesurés par le développeur. L'iPhone est pile au seuil : à surveiller quand le scooter et le trafic arriveront)
 
 **Critères de fin de la milestone**
-- [ ] Ville 8 × 8 de nuit, fluide sur un téléphone réel (sinon : réduire la taille et le noter dans KNOWLEDGES.md).
-- [ ] `js/vitrine.js` supprimé (la vitrine reste accessible avec `?vitrine` ou `?modele=nom` jusque-là, pour vérifier les bâtiments en M1.2).
+- [x] Ville 8 × 8 de nuit, fluide sur un téléphone réel (sinon : réduire la taille et le noter dans KNOWLEDGES.md).
+- [x] `js/vitrine.js` supprimé (le 10 déc.).
 
 🔍 **Audit de code en fin de milestone** (skill `code-audit`), reporté de M0 le 9 déc. : il couvre M0 et M1.
 
 **Risques**
 - Performance sur iPhone ancien ou Android d'entrée de gamme → repli : ville 6 × 6 ou 4 × 4, brouillard plus proche.
 
-**Terminée le** : —
+**Terminée le** : 2026-12-10 (audit 🔍 de M0 et M1 à lancer)
 
 ---
 

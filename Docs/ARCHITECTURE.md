@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M1.3 en cours (9 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/debogage.js` (provisoire), `js/vitrine.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M1 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -49,7 +49,6 @@ Jeux/
 │   ├── config.js           # TOUS les réglages (vitesses, durées, points, couleurs)
 │   ├── textes.js           # TOUS les textes affichés (français)
 │   ├── chargement.js       # chargement des .glb, barre de progression, échelle, fusion
-│   ├── vitrine.js          # PROVISOIRE (M0.2-M1) : les 19 modèles alignés (?vitrine), supprimé en fin de M1
 │   ├── debogage.js         # PROVISOIRE (M1) : vues de contrôle « dessus » et « rue », remplacé par la caméra du joueur en M2
 │   ├── scene.js            # moteur de rendu, caméra 3e personne, lumières, brouillard
 │   ├── ville.js            # grille 8×8, graphe des rues, routes, trottoirs, marquages
@@ -130,16 +129,12 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
   1. les couleurs des matériaux sont recopiées dans les sommets (les modèles n'ont aucune texture, seulement 6 à 83 matériaux de couleur unie) ;
   2. tous les morceaux sont fusionnés en **un seul objet** avec un seul matériau ;
   3. les pièces lumineuses sont fusionnées à part, avec un matériau qui brille, pour pouvoir les allumer et les éteindre. Elles sont listées **par leur nom exact, modèle par modèle**, dans `CONFIG.MODELES` (aucune règle automatique : voir DESIGN.md › Pièces lumineuses).
-- **Fonctions** : `chargerModeles(surProgression)` renvoie les modèles préparés par nom (`modeles.scooter`…), chacun avec `geometrieCorps`, `geometrieLumieres`, `taille` (m) et `triangles` ; `creerObjet(modele)` fabrique un objet affichable qui partage les géométries (pas de copie en mémoire).
+- **Fonctions** : `chargerModeles(surProgression)` renvoie les modèles préparés par nom (`modeles.scooter`…), chacun avec `geometrieCorps`, `geometrieLumieres`, `taille` (m) et `triangles` ; `creerObjet(modele)` fabrique un objet affichable qui partage les géométries (pas de copie en mémoire). Depuis la suppression de la vitrine (10 déc.), `creerObjet` n'est plus appelé : il servira au scooter (M2.1) et aux véhicules.
 - **Matériaux** : deux seulement pour tout le jeu (`MATERIAUX.corps` en Lambert, `MATERIAUX.lumieres` en Basic, qui ignore l'éclairage). Éteindre les fenêtres de toute la ville = changer un seul matériau.
 - **Mise en place** : chaque modèle est posé au sol (y = 0), centré, puis mis à l'échelle (`echelle` dans `config.js`). Tous les modèles sont déjà en mètres et regardent vers **+z** (l'avant des véhicules, la façade principale des bâtiments).
 - **Dépend de** : `three`, `GLTFLoader`, `BufferGeometryUtils`, `config.js`, `textes.js`
 - **Utilisé par** : `ville.js`, `joueur.js`, `trafic.js`, `missions.js`
 - **Points d'attention** : un immeuble passe de ~35 dessins par image à 2 (corps + fenêtres). Sans cela, 8 × 8 carrefours dépassent largement ce qu'un téléphone supporte. Les pièces en miroir (échelle négative) ont leurs triangles remis à l'endroit après fusion. Une pièce lumineuse introuvable affiche un avertissement dans la console.
-
-### vitrine.js — scène de contrôle (provisoire)
-- **Rôle** : aligne les 11 véhicules devant les 8 bâtiments et fait tourner la caméra autour. S'affiche avec `?vitrine` ; `?modele=police` (ou tout autre nom de `CONFIG.MODELES`) montre un seul modèle en gros plan.
-- **Durée de vie** : gardée pendant M1 pour vérifier les bâtiments ; supprimée en fin de M1, avant l'audit.
 
 ### debogage.js — vues de contrôle (provisoire)
 - **Rôle** : deux vues de la ville, sans joueur. « dessus » : caméra orthographique (sans perspective) qui cadre toute la ville, brouillard coupé. « rue » : la caméra du jeu roule au milieu de la rue centrale à la vitesse du scooter, avec le brouillard. Toucher l'écran ou la touche V change de vue ; `?vue=rue` démarre dans la rue.
@@ -287,4 +282,4 @@ Une image de jeu (environ 1/60 s) :
 - Copie de Lato en local (`assets/polices/`) ou police système en repli.
 - **Deux lignes de verrou par rue** (une par sens), à 19,5 m l'une de l'autre avec des rues de 50 m : en roulant, on croise d'abord celle de l'autre sens. À trancher en M2.3 en conduisant : n'éclairer que la prochaine ligne utile, la dessiner en dents de requin tournées vers le joueur, ou allonger les rues.
 - **Pub très fréquent** : le pub (`immeuble5`, le plus étroit) sert souvent à combler la fin des rangées : 112 pubs sur 462 bâtiments. À équilibrer si la ville paraît répétitive (poids par immeuble dans `config.js`).
-- **Mesure sur téléphone** (M1.3) : images/s dans la vue « rue » sur Android et iPhone. Si moins de 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.
+- **iPhone à 30 images/s** (Android à 60) dans la vue « rue », mesuré le 10 déc. : pile au seuil. Vérifier d'abord que le mode « Économie d'énergie » de l'iPhone est coupé (il bloque Safari à 30 images/s). Si le scooter et le trafic le font passer sous 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.

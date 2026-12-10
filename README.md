@@ -5,7 +5,7 @@ Jeu d'arcade 3D pour téléphone, à jouer en paysage dans le navigateur. Il est
 > **État** : en développement. La version en ligne montre pour l'instant la ville de nuit (vue de dessus et vue au niveau de la rue), sans scooter ni partie.
 
 ## Jouer
-- **En ligne** : https://gerarbolo.github.io/midnight-delivery/ (toucher l'écran ou touche V pour passer de la vue de dessus à la vue « rue » ; ajouter `?vitrine` pour voir les 19 modèles, `?modele=police`, `?modele=scooter`… pour un seul modèle).
+- **En ligne** : https://gerarbolo.github.io/midnight-delivery/ (toucher l'écran ou touche V pour passer de la vue de dessus à la vue « rue » ; ajouter `?vue=rue` pour commencer au niveau de la rue).
 - **Sur son ordinateur** : depuis ce dossier, lancer un petit serveur local puis ouvrir http://localhost:8080 :
   ```
   python3 -m http.server 8080

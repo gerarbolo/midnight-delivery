@@ -19,7 +19,7 @@ Lire `Docs/ARCHITECTURE.md`, `Docs/MILESTONES.md` et `js/config.js` avant de cod
 - **Pas d'outil de compilation** : modules ES natifs, Three.js r180 copié dans `lib/three/` (ne pas changer de version, ne rien charger depuis Internet).
 - **Pièces lumineuses des modèles** : listées par leur **nom exact** dans `CONFIG.MODELES`, jamais par une règle automatique. Three.js retire les points des noms (pièges P-10 et P-11 de `Docs/KNOWLEDGES.md`).
 - **Budget téléphone** : moins de ~150 dessins et ~300 000 triangles par image au niveau de la rue. Les objets répétés sont des `InstancedMesh` ; les immeubles sont triés à chaque image (piège P-12).
-- **Fichiers provisoires** : `js/vitrine.js` (à supprimer en fin de M1) et `js/debogage.js` (remplacé par la caméra du joueur en M2).
+- **Fichier provisoire** : `js/debogage.js` (vues « dessus » et « rue », remplacé par la caméra du joueur en M2).
 
 ## Vérifier son travail
 - **Serveur local**, depuis le dossier `Jeux` : `python3 -m http.server 8080`. Ouvrir `index.html` en double-clic ne marche pas.
@@ -27,7 +27,7 @@ Lire `Docs/ARCHITECTURE.md`, `Docs/MILESTONES.md` et `js/config.js` avant de cod
 - **Sans téléphone** : Chrome sans fenêtre sur un serveur local, par exemple
   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1280,640 --virtual-time-budget=20000 --screenshot=capture.png "http://127.0.0.1:8080/?vue=rue"`.
   Le panneau en haut à gauche donne images/s, dessins et triangles ; `--dump-dom` montre les erreurs (`#erreurs`).
-- **Adresses utiles** : `?vue=rue` (vue au niveau de la rue), `?vitrine` (les 19 modèles), `?modele=police` (un seul modèle).
+- **Adresse utile** : `?vue=rue` (démarrer au niveau de la rue).
 - Les fichiers temporaires de test vont dans le dossier de brouillon de la session, jamais dans le projet.
 
 ## Git et publication
@@ -47,4 +47,4 @@ Lire `Docs/ARCHITECTURE.md`, `Docs/MILESTONES.md` et `js/config.js` avant de cod
 - `KNOWLEDGES.md` : chaque bug ou piège rencontré (symptômes, causes, remèdes).
 - `DESIGN.md` : couleurs, modèles 3D, composants visuels.
 
-L'audit de code de M0, reporté, se fait à la fin de M1 (skill `code-audit`), une fois `js/vitrine.js` supprimé.
+L'audit de code de M0 et M1 (skill `code-audit`) est à lancer avant M2.
