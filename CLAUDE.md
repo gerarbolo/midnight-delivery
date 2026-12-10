@@ -27,7 +27,7 @@ Lire `Docs/ARCHITECTURE.md`, `Docs/MILESTONES.md` et `js/config.js` avant de cod
 - **Sans téléphone** : Chrome sans fenêtre sur un serveur local, par exemple
   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1280,640 --virtual-time-budget=20000 --screenshot=capture.png "http://127.0.0.1:8080/"`.
   Le panneau en haut à gauche donne images/s, dessins et triangles ; `--dump-dom` montre les erreurs (`#erreurs`).
-- **Adresse utile** : `?vue=dessus` (démarrer avec la ville vue d'avion ; la touche V change de vue).
+- **Adresses utiles** : `?vue=dessus` (démarrer avec la ville vue d'avion ; la touche V change de vue) ; réglages d'essai `?SECTION.reglage=valeur` (ex. `?JOUEUR.vitesse=14`), pour régler sur téléphone sans toucher au code.
 - Les fichiers temporaires de test vont dans le dossier de brouillon de la session, jamais dans le projet.
 
 ## Git et publication

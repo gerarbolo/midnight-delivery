@@ -10,6 +10,7 @@
 // vers la nouvelle voie en 0,18 s, vite au début puis en ralentissant.
 // La voie occupée en passant la ligne de verrou fixe la sortie du carrefour suivant ;
 // le virage lui-même est calculé par virages.js.
+// Frein tenu : la vitesse baisse vite jusqu'à vitesseFrein ; lâché, elle remonte plus doucement.
 // =========================================================
 
 import { CONFIG } from './config.js';
@@ -26,8 +27,8 @@ const VOIE_BORD = (CONFIG.VILLE.voies - 1) / 2;
  * Crée le scooter et son livreur, et les pose au carrefour de départ.
  * @param {{ graphe: Object, dimensions: Object }} ville  ce que renvoie creerVille()
  * @param {Object} modeles  ce que renvoie chargerModeles()
- * @returns {{ objet: THREE.Group, avancer: (delta: number) => void,
- *             changerVoie: (sens: number) => void, sortie: () => string|null }}
+ * @returns {{ objet: THREE.Group, avancer: (delta: number, freine: boolean) => void,
+ *             changerVoie: (sens: number) => void, sortie: () => string|null, vitesse: () => number }}
  */
 export function creerJoueur(scene, ville, modeles) {
   const etat = etatDeDepart(ville);
@@ -54,13 +55,18 @@ export function creerJoueur(scene, ville, modeles) {
       etat.voie = nouvelle;
       etat.avancement = 0;
     },
-    avancer(delta) {
+    /**
+     * @param {number} delta  durée de l'image en s
+     * @param {boolean} freine  vrai si le joueur tient le frein
+     */
+    avancer(delta, freine) {
+      etat.vitesse = changerDeVitesse(etat.vitesse, freine, delta);
       etat.avancement = Math.min(1, etat.avancement + delta / CONFIG.JOUEUR.dureeChangementVoie);
       etat.ecartVoies = etat.departGlissement + (etat.voie - etat.departGlissement) * ralentirEnFin(etat.avancement);
 
       // Le trajet de cette image peut enjamber plusieurs étapes (fin de ligne droite, puis début
       // du virage…) : chaque fonction avance jusqu'à la fin de son étape et rend ce qui reste à parcourir.
-      let reste = CONFIG.JOUEUR.vitesse * delta; // m
+      let reste = etat.vitesse * delta; // m
       while (reste > 0) {
         reste = etat.virage ? avancerDansVirage(etat, monde, reste) : avancerEnLigneDroite(etat, monde, reste);
       }
@@ -68,6 +74,8 @@ export function creerJoueur(scene, ville, modeles) {
     },
     /** La sortie choisie au prochain carrefour ('gauche', 'toutDroit'…), ou null avant la ligne de verrou. */
     sortie: () => etat.sortie?.sorte ?? null,
+    /** La vitesse du moment, en m/s. */
+    vitesse: () => etat.vitesse,
   };
 }
 
@@ -78,6 +86,7 @@ function etatDeDepart(ville) {
     noeud: noeudEn(ville, i, j), // le carrefour qu'on vient de quitter
     direction,                   // 'nord', 'est', 'sud' ou 'ouest'
     distance: 0,                 // m parcourus depuis ce carrefour
+    vitesse: CONFIG.JOUEUR.vitesse, // m/s
     voie: 0,                     // voie visée : -1 gauche, 0 milieu, +1 droite
     // Le glissement d'une voie à l'autre :
     ecartVoies: 0,               // position de côté, comptée en voies (0,4 = presque à mi-chemin de la voie de droite)
@@ -179,6 +188,17 @@ function placer(objet, etat) {
   );
   objet.rotation.y = angleDe(etat.direction); // le modèle regarde vers +z : on le tourne vers sa direction
   objet.rotation.z = 0;                       // droit, hors des virages
+}
+
+/**
+ * La vitesse rejoint celle visée (vitesseFrein si le frein est tenu, sinon vitesse), en ligne
+ * droite : `freinage` m/s perdus par seconde en freinant, `reprise` m/s regagnés par seconde ensuite.
+ * @returns {number}  la nouvelle vitesse en m/s
+ */
+function changerDeVitesse(vitesse, freine, delta) {
+  const J = CONFIG.JOUEUR;
+  if (freine) return Math.max(J.vitesseFrein, vitesse - J.freinage * delta);
+  return Math.min(J.vitesse, vitesse + J.reprise * delta);
 }
 
 /**

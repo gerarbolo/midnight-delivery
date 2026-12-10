@@ -48,6 +48,8 @@ export const CONFIG = {
                             //   tourne sur 3,5 m de moins, l'extérieure sur 3,5 m de plus (provisoire)
     inclinaisonVirage: 0.2, // radians (≈ 11°) : le scooter penche vers l'intérieur au milieu du virage
     vitesseFrein: 5,        // m/s en freinant (provisoire)
+    freinage: 15,           // m/s² : perte de vitesse en freinant (de 12 à 5 m/s en ~0,5 s)
+    reprise: 6,             // m/s² : regain de vitesse au lâcher du frein (de 5 à 12 m/s en ~1,2 s)
   },
 
   // --- Commandes (F-011, F-012) ---

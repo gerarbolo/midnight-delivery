@@ -158,11 +158,12 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : on peut rejoindre n'importe quel carrefour choisi ; esquiver après la ligne ne change pas la route.
 - **Terminée le** : 2026-12-10. Un « robot pilote » a conduit 20 minutes simulées : il choisit sa voie avant chaque ligne pour rejoindre des carrefours tirés au hasard, et esquive au hasard après la ligne et dans les virages. Résultat : 45 carrefours atteints sur 45 (le plus long trajet : 45 s), 294 rues (88 virages à gauche, 42 à droite, 154 tout droit, 10 demi-tours), **0 sortie changée par une esquive**, aucune image hors de la route, aucun saut hors des glissements de voie. Images vérifiées au milieu d'un virage à gauche, à droite et d'un demi-tour (le scooter penche vers l'intérieur). Choix du développeur : la prochaine ligne de verrou du joueur s'allume en cyan ; épaissie à 1,2 m après capture (à 0,5 m, le cyan ne se voyait pas de loin). Vue du joueur : 26 dessins, ~165 000 triangles, sans erreur ; ville identique à la référence.
 
-### M2.4 — Frein et réglage du ressenti · 📝
+### M2.4 — Frein et réglage du ressenti · 🚧
 - **Fonctionnalités** : F-017
 - **Tâches** :
-  - [ ] Frein au clavier (flèche bas / S) et zone tactile provisoire
-  - [ ] Régler vitesse, rayon des virages et caméra dans `config.js` en jouant sur téléphone
+  - [x] Frein au clavier (flèche bas / S) et zone tactile provisoire (un doigt posé sur la moitié droite)
+  - [ ] Régler vitesse, rayon des virages et caméra dans `config.js` en jouant sur téléphone (outil prêt : réglages d'essai dans l'adresse, voir `debogage.js`)
+- **Avancement (2026-12-10)** : frein fait et vérifié. 24 cas sur `commandes.js` (dont 12 pour le frein : touches, Maj appuyée entre-temps, fenêtre quittée, doigt à droite qui glisse sans changer de voie, frein et glissement en même temps). Freinage : de 12 à 5 m/s en 0,48 s ; reprise jusqu'à 12 m/s en 1,2 s. Robot pilote de M2.3 : toujours 45 carrefours sur 45, 0 sortie changée. Le panneau affiche la vitesse en km/h. Reste le réglage sur téléphone.
 - **Critère de fin** : 2 minutes de conduite sur téléphone sans frustration (avis du développeur et d'un testeur).
 - **Terminée le** : —
 

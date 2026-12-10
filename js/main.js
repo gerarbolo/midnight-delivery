@@ -15,7 +15,7 @@ import { creerReverberes } from './reverberes.js';
 import { creerJoueur } from './joueur.js';
 import { creerCommandes } from './commandes.js';
 import { creerCameraJoueur } from './camera.js';
-import { creerVueDessus } from './debogage.js';
+import { creerVueDessus, essayerReglages } from './debogage.js';
 
 // --- Afficher les erreurs à l'écran (sur téléphone, on ne voit pas la console) ---
 const zoneErreurs = document.getElementById('erreurs');
@@ -53,6 +53,7 @@ function mettreAJourInfos(renderer, maintenant, legende) {
 
 // --- Démarrage ---
 async function demarrer() {
+  const reglagesEssayes = essayerReglages(); // avant tout le reste : ils changent CONFIG
   const canvas = document.getElementById('jeu');
   const { renderer, scene, camera } = creerScene(canvas);
 
@@ -84,12 +85,15 @@ async function demarrer() {
       if (intention === 'voieGauche') joueur.changerVoie(-1);
       if (intention === 'voieDroite') joueur.changerVoie(+1);
     }
-    joueur.avancer(delta);
+    joueur.avancer(delta, commandes.freine());
     cameraJoueur.suivre(delta); // après le scooter : la caméra le suit là où il vient d'arriver
     const cameraActive = vueDessus.active() ? vueDessus.camera : camera;
     batiments.mettreAJour(cameraActive); // une fois la caméra placée : on garde les immeubles qu'elle voit
     renderer.render(scene, cameraActive);
-    mettreAJourInfos(renderer, maintenant, TEXTES.infos.vue(vueDessus.active()) + '\n' + TEXTES.infos.sortie(joueur.sortie()));
+    const kmh = Math.round(joueur.vitesse() * 3.6); // 1 m/s = 3,6 km/h
+    const lignes = [TEXTES.infos.vitesse(kmh), TEXTES.infos.sortie(joueur.sortie()), TEXTES.infos.vue(vueDessus.active())];
+    if (reglagesEssayes.length > 0) lignes.push(TEXTES.infos.essais(reglagesEssayes));
+    mettreAJourInfos(renderer, maintenant, lignes.join('\n'));
 
     requestAnimationFrame(boucle);
   }

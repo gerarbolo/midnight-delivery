@@ -49,7 +49,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-014 | Après la ligne de verrou, le joueur peut encore esquiver sans changer la route choisie | 🔴 | ✅ | M2 | M2.3 : esquive possible jusque dans le virage (pas pendant un demi-tour) |
 | F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | ✅ | M2 | M2.3 : demi-cercle au centre du carrefour, quand ni la rue choisie ni la rue tout droit n'existent |
 | F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | 🚧 | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg`. `camera.js` (M2.1) : basse, angle amorti en 0,4 s ; virages en arc depuis M2.3. À régler sur téléphone (M2.4) |
-| F-017 | Le joueur freine en maintenant le bouton de droite (flèche bas ou S) | 🟠 | 📝 | M2 | Bouton tactile en M4 |
+| F-017 | Le joueur freine en maintenant le bouton de droite (flèche bas ou S) | 🟠 | 🚧 | M2 | M2.4 : clavier fait ; sur téléphone, zone provisoire (un doigt posé sur la moitié droite) en attendant le bouton tactile de M4 |
 | F-018 | Le joueur déclenche le turbo (bouton à droite, flèche haut ou Z) qui accélère le scooter | 🟡 | 📝 | M7 | Jauge : F-055 |
 
 ### F-013 — Verrou de virage
@@ -152,7 +152,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|
 | F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | ✅ | M0 | https://gerarbolo.github.io/midnight-delivery/ (vérifié le 9 déc.) |
 | F-101 | Le jeu reste fluide sur un téléphone de milieu de gamme (viser 60 images/s, jamais sous 30) | 🔴 | 🚧 | M1 | Vérifié à chaque milestone. Fin de M1 : Android 60, iPhone 30 images/s (ville seule) |
-| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | 🚧 | M2 | Changer de voie : fait (M2.2). Frein : M2.4 ; pause : M5 |
+| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | 🚧 | M2 | Changer de voie (M2.2) et frein (M2.4) : faits. Pause : M5 |
 | F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 📝 | M5 | |
 | F-104 | L'interface évite l'encoche et les bords arrondis de l'écran | 🟠 | 📝 | M5 | |
 | F-105 | Une fois installé, le jeu fonctionne sans connexion | 🟡 | 📝 | M8 | |

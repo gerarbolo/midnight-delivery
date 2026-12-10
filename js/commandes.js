@@ -2,12 +2,13 @@
 // commandes.js — traduit le doigt et le clavier en « intentions » (F-011, F-012).
 //
 // Le reste du jeu ne sait pas si le joueur a glissé le pouce ou appuyé sur
-// une touche : il reçoit seulement des intentions, ici 'voieGauche' et 'voieDroite'.
+// une touche : il reçoit seulement des intentions ('voieGauche', 'voieDroite'),
+// et sait si le frein est tenu.
 //   - Téléphone : glisser le pouce vers la gauche ou la droite sur la MOITIÉ GAUCHE
-//     de l'écran (la moitié droite est gardée pour les boutons, M4).
-//     Un glissement = une voie : il faut lever le doigt pour changer encore.
+//     de l'écran. Un glissement = une voie : il faut lever le doigt pour changer encore.
+//     PROVISOIRE (jusqu'au bouton de M4) : un doigt posé sur la MOITIÉ DROITE freine.
 //   - Ordinateur : flèches gauche / droite, ou Q / D. Garder la touche enfoncée
-//     ne change qu'une fois de voie.
+//     ne change qu'une fois de voie. Flèche bas ou S, tenue : frein.
 // =========================================================
 
 import { CONFIG } from './config.js';
@@ -20,23 +21,50 @@ const TOUCHES = {
   d: 'voieDroite',
   D: 'voieDroite',
 };
+// En minuscules : on compare e.key.toLowerCase(), pour que « s » enfoncé puis « S » relâché
+// (Maj appuyée entre-temps) soient bien la même touche.
+const TOUCHES_FREIN = ['arrowdown', 's'];
 
 /**
  * Commence à écouter le doigt et le clavier.
  * @param {HTMLElement} zone  l'élément qu'on touche pour jouer (le canvas)
- * @returns {{ prendre: () => string[] }}  prendre() rend les intentions arrivées depuis
- *   l'image précédente, dans l'ordre, puis vide la liste.
+ * @returns {{ prendre: () => string[], freine: () => boolean }}  prendre() rend les intentions
+ *   arrivées depuis l'image précédente, dans l'ordre, puis vide la liste ; freine() dit si
+ *   le frein est tenu en ce moment.
  */
 export function creerCommandes(zone) {
-  let intentions = [];
+  // Ce que notent les écouteurs, et que le jeu vient lire à chaque image.
+  const notes = {
+    intentions: [],         // 'voieGauche' ou 'voieDroite', dans l'ordre d'arrivée
+    doigtsFrein: new Set(), // pointerId des doigts posés sur la moitié droite
+    touchesFrein: new Set(), // touches de frein enfoncées
+  };
+  ecouterDoigts(zone, notes);
+  ecouterClavier(notes);
+  bloquerGestesDeLaPage();
 
-  // --- Glissements du pouce ---
-  // Un doigt posé sur la moitié gauche est suivi jusqu'à ce qu'il se lève.
-  // Chaque doigt a son numéro (pointerId) : un 2e doigt sur un bouton ne dérange pas le 1er.
-  const doigts = new Map(); // pointerId → { x, y, aServi }
+  return {
+    prendre() {
+      const arrivees = notes.intentions;
+      notes.intentions = [];
+      return arrivees;
+    },
+    freine: () => notes.doigtsFrein.size > 0 || notes.touchesFrein.size > 0,
+  };
+}
+
+/**
+ * Le doigt : glissement sur la moitié gauche, frein sur la moitié droite.
+ * Chaque doigt a son numéro (pointerId) : on peut freiner d'une main et changer de voie de l'autre.
+ */
+function ecouterDoigts(zone, notes) {
+  const doigts = new Map(); // doigts posés sur la moitié gauche : pointerId → { x, y, aServi }
 
   zone.addEventListener('pointerdown', (e) => {
-    if (e.clientX > window.innerWidth / 2) return; // moitié droite : boutons (M4)
+    if (e.clientX > window.innerWidth / 2) {
+      notes.doigtsFrein.add(e.pointerId); // moitié droite : frein, tant que le doigt reste posé
+      return;
+    }
     doigts.set(e.pointerId, { x: e.clientX, y: e.clientY, aServi: false });
   });
 
@@ -47,32 +75,36 @@ export function creerCommandes(zone) {
     const dy = e.clientY - doigt.y;
     // Assez loin sur le côté, et plus de côté que vers le haut ou le bas.
     if (Math.abs(dx) >= CONFIG.COMMANDES.seuilGlissement && Math.abs(dx) > Math.abs(dy)) {
-      intentions.push(dx < 0 ? 'voieGauche' : 'voieDroite');
+      notes.intentions.push(dx < 0 ? 'voieGauche' : 'voieDroite');
       doigt.aServi = true; // la voie change dès le seuil passé, sans attendre que le doigt se lève
     }
   });
 
-  const leverDoigt = (e) => doigts.delete(e.pointerId);
+  const leverDoigt = (e) => {
+    doigts.delete(e.pointerId);
+    notes.doigtsFrein.delete(e.pointerId);
+  };
   window.addEventListener('pointerup', leverDoigt);
   window.addEventListener('pointercancel', leverDoigt);
+}
 
-  // --- Clavier ---
+/** Le clavier : flèches et Q / D pour changer de voie, flèche bas ou S tenue pour freiner. */
+function ecouterClavier(notes) {
   window.addEventListener('keydown', (e) => {
+    const nom = e.key.toLowerCase();
+    if (TOUCHES_FREIN.includes(nom)) {
+      e.preventDefault();
+      notes.touchesFrein.add(nom);
+      return;
+    }
     const intention = TOUCHES[e.key];
     if (!intention) return;
     e.preventDefault();
-    if (!e.repeat) intentions.push(intention); // touche gardée enfoncée : une seule fois
+    if (!e.repeat) notes.intentions.push(intention); // touche gardée enfoncée : une seule fois
   });
-
-  bloquerGestesDeLaPage();
-
-  return {
-    prendre() {
-      const arrivees = intentions;
-      intentions = [];
-      return arrivees;
-    },
-  };
+  window.addEventListener('keyup', (e) => notes.touchesFrein.delete(e.key.toLowerCase()));
+  // Si la fenêtre perd la main pendant qu'on freine, la touche relâchée ne serait jamais vue.
+  window.addEventListener('blur', () => notes.touchesFrein.clear());
 }
 
 /**

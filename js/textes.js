@@ -17,6 +17,8 @@ export const TEXTES = {
     ligne: (revision, ips, dessins, triangles) =>
       `Three.js r${revision} · ${ips} images/s · ${dessins} dessins · ${triangles} triangles`,
     vue: (dessus) => `Vue : ${dessus ? 'dessus' : 'joueur'} (touche V pour changer)`,
+    vitesse: (kmh) => `${kmh} km/h · frein : flèche bas, S, ou un doigt sur la moitié droite`,
+    essais: (liste) => `Réglages d'essai : ${liste.join(', ')}`,
     // La sortie fixée à la ligne de verrou (null : la ligne cyan n'est pas encore passée)
     sortie: (sorte) => `Prochain carrefour : ${{
       gauche: 'à gauche',

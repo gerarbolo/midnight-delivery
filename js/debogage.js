@@ -1,16 +1,37 @@
 // =========================================================
-// debogage.js — vue de contrôle PROVISOIRE : toute la ville vue d'avion,
-// à plat et sans brouillard, avec le scooter qui roule.
-// La touche V passe de la caméra du joueur à cette vue, et inversement.
-// Ajouter ?vue=dessus à l'adresse pour commencer vue d'avion.
-// Fichier à supprimer pour le rendu (M5).
+// debogage.js — outils de contrôle PROVISOIRES, à supprimer pour le rendu (M5).
+//   - Vue de dessus : toute la ville vue d'avion, à plat et sans brouillard.
+//     La touche V passe de la caméra du joueur à cette vue, et inversement.
+//     Ajouter ?vue=dessus à l'adresse pour commencer vue d'avion.
+//   - Réglages d'essai : changer un réglage de config.js depuis l'adresse, pour
+//     l'essayer sur téléphone sans toucher au code (M2.4), par exemple
+//     ?JOUEUR.vitesse=14&JOUEUR.rayonVirage=8
 // =========================================================
 
 import * as THREE from 'three';
+import { CONFIG } from './config.js';
 
 // Réglages propres à la vue de contrôle (provisoires, donc gardés ici plutôt que dans config.js)
 const HAUTEUR_DESSUS = 500;  // m : altitude de la caméra vue de dessus
 const MARGE_DESSUS = 1.05;   // la ville occupe 95 % de l'écran
+
+/**
+ * Applique les réglages d'essai écrits dans l'adresse, sous la forme SECTION.reglage=valeur.
+ * Seuls les réglages qui existent déjà et sont des nombres peuvent être changés.
+ * À appeler tout au début, avant de créer quoi que ce soit.
+ * @returns {string[]}  les réglages changés, pour les afficher (ex. « JOUEUR.vitesse = 14 »)
+ */
+export function essayerReglages() {
+  const changes = [];
+  for (const [nom, texte] of new URLSearchParams(location.search)) {
+    const [section, reglage] = nom.split('.');
+    const valeur = Number(texte);
+    if (typeof CONFIG[section]?.[reglage] !== 'number' || texte === '' || Number.isNaN(valeur)) continue;
+    CONFIG[section][reglage] = valeur;
+    changes.push(`${nom} = ${valeur}`);
+  }
+  return changes;
+}
 
 /**
  * Installe la vue de dessus.
