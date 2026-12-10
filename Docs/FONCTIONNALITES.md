@@ -15,9 +15,9 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|---|
 | Partie et règles | 6 | 4 | 2 | 0 | 0 | 2 |
 | Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 7 |
-| Ville | 7 | 4 | 2 | 1 | 0 | 5 |
+| Ville | 7 | 4 | 2 | 1 | 0 | 6 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 5 |
-| Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 0 |
+| Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 3 |
 | Score et progression | 7 | 2 | 1 | 4 | 0 | 1 |
 | Interface en partie | 9 | 6 | 2 | 1 | 0 | 0 |
 | Écrans | 7 | 5 | 2 | 0 | 0 | 0 |
@@ -25,7 +25,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **21** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **25** |
 
 ---
 
@@ -65,7 +65,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
 | F-020 | La ville est une grille de 8 × 8 carrefours, avec des pâtés de maisons européens bâtis à partir des modèles | 🔴 | ✅ | M1 | Taille dans `config.js` (repli possible en 4 × 4). Rues de 50 m, 462 bâtiments tirés avec une graine fixe (M1.2) |
-| F-021 | Chaque rue a 3 voies : à droite le trafic dans son sens, à gauche le trafic d'en face, au milieu des plots de chantier par endroits | 🔴 | 🚧 | M1 | 3 voies et marquages faits (M1.1) ; plots ajoutés en M3 |
+| F-021 | Chaque rue a 3 voies : à droite le trafic dans son sens, à gauche le trafic d'en face, au milieu des plots de chantier par endroits | 🔴 | ✅ | M1 | 3 voies et marquages faits (M1.1) ; trafic et plots ajoutés en M3.3 |
 | F-022 | La ville est plongée dans la nuit : brouillard bleu nuit, réverbères chauds, fenêtres allumées | 🔴 | ✅ | M1 | Le brouillard (20 à 90 m) cache aussi les rues lointaines (performance). Réverbères en lumière simulée (M1.3) |
 | F-023 | Un livreur en blocs, fabriqué dans le code, conduit le scooter | 🔴 | ✅ | M2 | `livreur.js` (M2.1) : 14 pavés fusionnés, un seul dessin. Penche avec le scooter dans les virages (M2.3) |
 | F-024 | Un campanile de 42 m au centre sert de repère visible de partout | 🟠 | ✅ | M1 | `Building 3.glb`, sur une place au centre, sans brouillard pour rester visible (M1.2) |
@@ -88,10 +88,10 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 ## Trafic et dangers
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
-| F-040 | Des voitures (5 modèles) circulent sur les voies de gauche et de droite, chacune dans son sens | 🔴 | 📝 | M3 | |
+| F-040 | Des voitures (5 modèles) circulent sur les voies de gauche et de droite, chacune dans son sens | 🔴 | ✅ | M3 | Fait en M3.3 : 20 voitures réutilisées autour du joueur |
 | F-041 | Un choc avec un véhicule retire 5 s, suivi d'une courte invincibilité (le scooter clignote) | 🔴 | 📝 | M3 | Un choc ne casse pas le combo |
-| F-042 | Des plots de chantier bloquent par endroits la voie du milieu | 🔴 | 📝 | M3 | Toucher un plot = choc, -5 s (décidé le 9 déc.) |
-| F-043 | Les phares et feux arrière des véhicules sont allumés | 🟠 | 📝 | M3 | Pièces nommées « headlamp », « tail » |
+| F-042 | Des plots de chantier bloquent par endroits la voie du milieu | 🔴 | ✅ | M3 | Placés en M3.3 (1 rue sur 5, toujours les mêmes) ; toucher un plot = choc, -5 s, en M3.4 (décidé le 9 déc.) |
+| F-043 | Les phares et feux arrière des véhicules sont allumés | 🟠 | ✅ | M3 | Fait en M3.3 ; la voiture de mariage n'a pas de feux arrière |
 | F-044 | Passer très près d'un véhicule sans le toucher (« Frôlé ! ») rapporte +10 points | 🟠 | 📝 | M6 | Distance à équilibrer |
 | F-045 | Une voiture de police et un camion de pompiers, plus rapides, gyrophares allumés, circulent comme obstacles | 🟡 | 📝 | M7 | Sirène : F-083 |
 

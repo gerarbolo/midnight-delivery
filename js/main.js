@@ -2,7 +2,7 @@
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
 // M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt ;
 // le joueur change de voie au doigt ou au clavier, et choisit ainsi où tourner.
-// M3 : dépôts, sacoche, livraisons, chrono de 23:00 à minuit et score.
+// M3 : dépôts, sacoche, livraisons, chrono de 23:00 à minuit, score, trafic et chantiers.
 // =========================================================
 
 import * as THREE from 'three';
@@ -14,6 +14,8 @@ import { creerVille } from './ville.js';
 import { creerBatiments } from './batiments.js';
 import { creerReverberes } from './reverberes.js';
 import { creerJoueur } from './joueur.js';
+import { creerTrafic } from './trafic.js';
+import { creerPlots } from './plots.js';
 import { creerCommandes } from './commandes.js';
 import { creerMissions } from './missions.js';
 import { creerChrono } from './chrono.js';
@@ -68,10 +70,10 @@ function legende(joueur, vueDessus, reglagesEssayes) {
 }
 
 /**
- * Une image de partie : le chrono, les commandes, le scooter, les livraisons, l'affichage.
+ * Une image de partie : le chrono, les commandes, le scooter, le trafic, les livraisons, l'affichage.
  * À minuit pile, plus rien ne bouge et plus rien n'est livré (F-002) : le bilan s'affiche.
  */
-function jouer(delta, { chrono, commandes, joueur, missions, hud }) {
+function jouer(delta, { chrono, commandes, joueur, trafic, missions, hud }) {
   if (chrono.finie()) return;
   chrono.avancer(delta);
   if (!chrono.finie()) {
@@ -81,7 +83,9 @@ function jouer(delta, { chrono, commandes, joueur, missions, hud }) {
       if (intention === 'voieDroite') joueur.changerVoie(+1);
     }
     joueur.avancer(delta, commandes.freine());
-    missions.mettreAJour(joueur.situation(), joueur.objet.position.x, joueur.objet.position.z);
+    const { x, z } = joueur.objet.position;
+    trafic.avancer(delta, x, z);
+    missions.mettreAJour(joueur.situation(), x, z);
   }
   hud.afficher(chrono.heure(), missions.score(), missions.sacoche());
   if (chrono.finie()) hud.montrerFin(missions.livres(), missions.score());
@@ -98,16 +102,18 @@ async function demarrer() {
     zoneInfos.textContent = TEXTES.chargement.progression(charges, total);
   });
 
-  // La ville de nuit, le scooter, la caméra qui le suit, et la vue de contrôle (provisoire).
+  // La ville de nuit et ses chantiers, le trafic, le scooter, la caméra qui le suit, et la vue de contrôle (provisoire).
   const ville = creerVille(scene);
   const batiments = creerBatiments(scene, ville, modeles);
   creerReverberes(scene, ville);
+  creerPlots(scene, ville);
+  const trafic = creerTrafic(scene, ville, modeles);
   const missions = creerMissions(scene, ville, batiments.placements, modeles);
   const joueur = creerJoueur(scene, ville, modeles);
   const cameraJoueur = creerCameraJoueur(camera, joueur);
   const commandes = creerCommandes(canvas);
   const vueDessus = creerVueDessus(scene, ville);
-  const jeu = { chrono: creerChrono(), commandes, joueur, missions, hud: creerInterface() };
+  const jeu = { chrono: creerChrono(), commandes, joueur, trafic, missions, hud: creerInterface() };
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---
   let tempsPrecedent = performance.now();
@@ -122,6 +128,7 @@ async function demarrer() {
     cameraJoueur.suivre(delta); // après le scooter : la caméra le suit là où il vient d'arriver
     const cameraActive = vueDessus.active() ? vueDessus.camera : camera;
     batiments.mettreAJour(cameraActive); // une fois la caméra placée : on garde les immeubles qu'elle voit
+    trafic.dessiner(cameraActive);       // et les voitures assez proches pour sortir du brouillard
     renderer.render(scene, cameraActive);
     mettreAJourInfos(renderer, maintenant, legende(joueur, vueDessus, reglagesEssayes));
 

@@ -15,9 +15,10 @@
 
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
-import { MATERIAUX } from './chargement.js';
+import { MATERIAUX, creerExemplaires, garderExemplaires } from './chargement.js';
 import { DIRECTIONS, listerPates } from './ville.js';
 import { reglerBrouillard } from './scene.js';
+import { creerHasard } from './hasard.js';
 
 // Angle (autour de l'axe vertical) qui tourne la façade d'un modèle (+z) vers chaque direction.
 const ANGLES = { nord: Math.PI, est: Math.PI / 2, sud: 0, ouest: -Math.PI / 2 };
@@ -193,23 +194,6 @@ function tirer(liste, sauf, hasard) {
   return choix[Math.floor(hasard() * choix.length)];
 }
 
-/**
- * Générateur de hasard « mulberry32 » : pour une même graine, il donne
- * toujours la même suite de nombres entre 0 et 1. Math.random() changerait à chaque partie.
- * C'est un algorithme public recopié tel quel : ne pas modifier ces calculs (décalages de bits) ;
- * pour obtenir une autre ville, on change seulement VILLE.graine dans config.js.
- */
-function creerHasard(graine) {
-  let etat = graine >>> 0;
-  return function hasard() {
-    etat = (etat + 0x6D2B79F5) >>> 0;
-    let t = etat;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // ---------------------------------------------------------
 // 2. Dessin
 // ---------------------------------------------------------
@@ -244,28 +228,20 @@ function creerCampanile(modele, p) {
 function creerGroupes(scene, modeles, placements) {
   const groupes = [];
   for (const nom of new Set(placements.map((p) => p.nom))) {
-    const exemplaires = placements.filter((p) => p.nom === nom);
+    const places = placements.filter((p) => p.nom === nom);
     const modele = modeles[nom];
-    const nombre = exemplaires.length;
+    const nombre = places.length;
 
-    const corps = new THREE.InstancedMesh(modele.geometrieCorps, MATERIAUX.corps, nombre);
-    const lumieres = modele.geometrieLumieres ? new THREE.InstancedMesh(modele.geometrieLumieres, MATERIAUX.lumieres, nombre) : null;
-    if (lumieres) lumieres.instanceMatrix = corps.instanceMatrix; // mêmes positions, envoyées une seule fois
-    for (const mesh of [corps, lumieres]) {
-      if (!mesh) continue;
-      mesh.name = nom;
-      mesh.frustumCulled = false; // le tri est fait par trierVisibles()
-      scene.add(mesh);
-    }
+    const exemplaires = creerExemplaires(scene, modele, nombre); // triés par trierVisibles()
 
     // Toutes les matrices, rangées à la suite ; et une sphère qui englobe chaque exemplaire.
     const matrices = new Float32Array(nombre * 16);
-    const spheres = exemplaires.map((p, k) => {
+    const spheres = places.map((p, k) => {
       matriceDe(p).toArray(matrices, k * 16);
       return new THREE.Sphere(new THREE.Vector3(p.x, modele.taille.y * p.echelle / 2, p.z), modele.taille.length() * p.echelle / 2);
     });
 
-    groupes.push({ corps, lumieres, matrices, spheres });
+    groupes.push({ exemplaires, matrices, spheres });
   }
   return groupes;
 }
@@ -283,8 +259,8 @@ function trierVisibles(groupes, camera) {
   champDeVue.setFromProjectionMatrix(matriceVue);
   const distanceMax = camera.isOrthographicCamera ? Infinity : CONFIG.BROUILLARD.fin;
 
-  for (const { corps, lumieres, matrices, spheres } of groupes) {
-    const tableau = corps.instanceMatrix.array;
+  for (const { exemplaires, matrices, spheres } of groupes) {
+    const tableau = exemplaires.corps.instanceMatrix.array;
     let visibles = 0;
     for (let k = 0; k < spheres.length; k++) {
       const sphere = spheres[k];
@@ -294,12 +270,6 @@ function trierVisibles(groupes, camera) {
       tableau.set(matrices.subarray(k * 16, k * 16 + 16), visibles * 16);
       visibles++;
     }
-    corps.count = visibles;
-    corps.visible = visibles > 0;
-    corps.instanceMatrix.needsUpdate = true;
-    if (lumieres) {
-      lumieres.count = visibles;
-      lumieres.visible = visibles > 0;
-    }
+    garderExemplaires(exemplaires, visibles);
   }
 }

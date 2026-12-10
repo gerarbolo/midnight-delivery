@@ -191,6 +191,13 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - **Véhicules** : phares en blanc chaud `#FFF1D0`, feux arrière en `--feu-arriere`, gyrophares dans leur couleur d'origine (bleus pour la police, rouges pour les pompiers). La voiture de mariage n'a pas de feux arrière.
 - **Pièges** : une règle du type « tout ce qui contient *light* ou commence par *windows* » se trompe : `body_brick_red_light` est une brique *claire*, et `windows` de la camionnette sont ses vitres noires. Three.js retire aussi les points des noms (`scooter.headlight.lens` devient `scooterheadlightlens`).
 
+### Trafic
+- 20 voitures, les 5 modèles à tour de rôle, toujours sur la voie de droite de leur sens : dans la rue du joueur, celles d'en face passent à sa gauche. Phares et feux arrière allumés (pièces lumineuses), aucune lumière projetée au sol.
+- Elles ne penchent pas dans les virages. Elles freinent derrière une voiture ou devant un carrefour occupé, et repartent en douceur.
+
+### Plots de chantier
+Fabriqués dans le code (`js/plots.js`), aucun modèle : socle carré `--pantalon` (`#1C2230`), cône orange `#FF6B1A` à 8 côtés, et à mi-hauteur une bande blanche `#F4F1E8` qui brille (matériau des lumières, comme une bande réfléchissante dans les phares). 0,9 m de haut, un peu plus qu'un vrai plot, pour se voir de loin. Par 4, espacés de 2,5 m, au milieu de la rue sur la voie du milieu, dans une rue sur 5 environ (toujours les mêmes).
+
 ### Livreur
 Personnage en blocs (cubes) fabriqué dans le code (`js/livreur.js`) : casque `--joueur` (cyan), veste `--veste`, pantalon `--pantalon`, visage `--peau`. Assis sur la selle, buste penché de 17° vers l'avant, bras tendus jusqu'aux poignées, pieds sur le plancher. Vu de derrière, on voit surtout le casque cyan au-dessus du coffre de livraison : c'est le repère du joueur. Il penche avec le scooter vers l'intérieur des virages, jusqu'à 11° au milieu du virage (M2.3).
 

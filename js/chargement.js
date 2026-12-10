@@ -72,6 +72,42 @@ export function creerObjet(modele) {
   return groupe;
 }
 
+/**
+ * Crée `nombre` exemplaires d'un modèle dessinés en 2 dessins seulement (InstancedMesh) :
+ * le corps et les lumières, qui partagent la même liste de positions (envoyée une seule fois).
+ * Three.js ne sait pas trier les exemplaires un par un (piège P-12) : c'est à celui qui les
+ * utilise de ne garder que ceux qui se voient, avec garderExemplaires().
+ * @returns {{ corps: THREE.InstancedMesh, lumieres: THREE.InstancedMesh|null }}
+ */
+export function creerExemplaires(scene, modele, nombre) {
+  const corps = new THREE.InstancedMesh(modele.geometrieCorps, MATERIAUX.corps, nombre);
+  const lumieres = modele.geometrieLumieres
+    ? new THREE.InstancedMesh(modele.geometrieLumieres, MATERIAUX.lumieres, nombre)
+    : null;
+  if (lumieres) lumieres.instanceMatrix = corps.instanceMatrix; // mêmes positions
+  for (const mesh of [corps, lumieres]) {
+    if (!mesh) continue;
+    mesh.name = modele.nom;
+    mesh.frustumCulled = false; // le tri est fait par celui qui les utilise
+    scene.add(mesh);
+  }
+  return { corps, lumieres };
+}
+
+/**
+ * Après avoir recopié les matrices des exemplaires visibles au début de la liste :
+ * n'en dessine que `nombre`, et rien du tout s'il n'y en a aucun.
+ * @param {{ corps: THREE.InstancedMesh, lumieres: THREE.InstancedMesh|null }} exemplaires
+ */
+export function garderExemplaires({ corps, lumieres }, nombre) {
+  for (const mesh of [corps, lumieres]) {
+    if (!mesh) continue;
+    mesh.count = nombre;
+    mesh.visible = nombre > 0;
+  }
+  corps.instanceMatrix.needsUpdate = true; // une seule liste pour les deux
+}
+
 // ---------------------------------------------------------
 // Préparation d'un modèle (étapes 1 à 3 décrites en haut du fichier)
 // ---------------------------------------------------------

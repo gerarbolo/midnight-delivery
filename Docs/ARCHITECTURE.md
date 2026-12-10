@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M3.2 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/interface.js` (provisoire), `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M3.3 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/missions.js`, `js/adresses.js`, `js/colonnes.js`, `js/chrono.js`, `js/trafic.js`, `js/plots.js`, `js/hasard.js`, `js/interface.js` (provisoire), `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -60,7 +60,9 @@ Jeux/
 │   ├── verrou.js           # la prochaine ligne de verrou du joueur, allumée en cyan
 │   ├── livreur.js          # personnage en blocs fabriqué dans le code
 │   ├── commandes.js        # glissement du pouce, boutons tactiles, clavier
-│   ├── trafic.js           # voitures, police, pompiers, plots, chocs, Frôlé !
+│   ├── trafic.js           # voitures sur le graphe ; chocs (M3.4), police, pompiers, Frôlé !
+│   ├── plots.js            # plots de chantier fabriqués dans le code, sur la voie du milieu
+│   ├── hasard.js           # hasard à graine (ville et chantiers toujours les mêmes)
 │   ├── missions.js         # dépôts, sacoche, livraisons, score ; pourboires et combo (M6)
 │   ├── chrono.js           # temps restant et heure du jeu (23:00 → 00:00)
 │   ├── adresses.js         # le point de la rue devant chaque bâtiment, choix des dépôts
@@ -137,7 +139,7 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
   1. les couleurs des matériaux sont recopiées dans les sommets (les modèles n'ont aucune texture, seulement 6 à 83 matériaux de couleur unie) ;
   2. tous les morceaux sont fusionnés en **un seul objet** avec un seul matériau ;
   3. les pièces lumineuses sont fusionnées à part, avec un matériau qui brille, pour pouvoir les allumer et les éteindre. Elles sont listées **par leur nom exact, modèle par modèle**, dans `CONFIG.MODELES` (aucune règle automatique : voir DESIGN.md › Pièces lumineuses).
-- **Fonctions** : `chargerModeles(surProgression)` renvoie les modèles préparés par nom (`modeles.scooter`…), chacun avec `geometrieCorps`, `geometrieLumieres` et `taille` (m) ; `creerObjet(modele)` fabrique un objet affichable qui partage les géométries (pas de copie en mémoire). Depuis la suppression de la vitrine (10 déc.), `creerObjet` n'est plus appelé : il servira au scooter (M2.1) et aux véhicules.
+- **Fonctions** : `chargerModeles(surProgression)` renvoie les modèles préparés par nom (`modeles.scooter`…), chacun avec `geometrieCorps`, `geometrieLumieres` et `taille` (m) ; `creerObjet(modele)` fabrique un objet affichable qui partage les géométries (pas de copie en mémoire) : scooter, camionnettes des dépôts. `creerExemplaires(scene, modele, nombre)` crée deux `InstancedMesh` (corps et lumières) qui partagent la même liste de positions ; `garderExemplaires(exemplaires, nombre)` ne dessine que les `nombre` premiers (ceux qu'on a gardés visibles) : immeubles et voitures (FAC-01 de l'audit n°01).
 - **Matériaux** : deux seulement pour tout le jeu (`MATERIAUX.corps` en Lambert, `MATERIAUX.lumieres` en Basic, qui ignore l'éclairage). Éteindre les fenêtres de toute la ville = changer un seul matériau.
 - **Mise en place** : chaque modèle est posé au sol (y = 0), centré, puis mis à l'échelle (`echelle` dans `config.js`). Tous les modèles sont déjà en mètres et regardent vers **+z** (l'avant des véhicules, la façade principale des bâtiments).
 - **Dépend de** : `three`, `GLTFLoader`, `BufferGeometryUtils`, `config.js`, `textes.js`
@@ -230,8 +232,21 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : `touch-action: none` (CSS) et `user-scalable=no` (viewport) bloquent déjà défilement et zoom ; `commandes.js` ajoute `preventDefault()` sur `touchmove` (écouteur `{ passive: false }`) et sur `gesturestart` (pincement de Safari), piège P-04.
 
 ### trafic.js — véhicules et dangers
-- **Rôle** : fait rouler les voitures sur le graphe (voie de droite dans le sens du joueur, voie de gauche en sens inverse), place les plots, détecte chocs et « Frôlé ! ».
-- **Points d'attention** : collisions par simple distance sur la même voie (pas de physique). Un nombre fixe de voitures est créé au départ puis réutilisé, jamais recréé.
+- **Rôle** : fait rouler les voitures sur le graphe, toujours sur la voie de droite de leur sens (dans la rue du joueur : à sa droite dans son sens, à sa gauche en face). À venir : chocs (M3.4), « Frôlé ! » (M6), police et pompiers (M7).
+- **Fonction** : `creerTrafic(scene, ville, modeles, hasard = Math.random)` renvoie `avancer(delta, x, z)` (à chaque image, après le scooter, avec sa position), `dessiner(camera)` (après la caméra) et `voitures()` (chaque voiture, sa position dans `voiture.repere`).
+- **Rouler** : même trajectoire que le scooter (`virages.js` : arcs autour d'un pivot), voie de droite gardée ; la sortie est tirée au hasard en entrant dans la rue, sans demi-tour. Vitesse : `vitesseMax` (8 m/s ± 15 %) ou moins, `place libre devant / tempsSuivi`, pour s'arrêter à `distanceSecurite` (2 m) de l'obstacle ; freinage immédiat, accélération de 4 m/s².
+- **Carrefours** : un seul véhicule à la fois (`occupes`). La première voiture de la file le demande à 12 m du bord ; elle l'obtient s'il est libre et s'il reste 15 m libres au début de la rue de sortie (sinon blocage possible, K-005). Elle le libère quand son arrière en est sorti.
+- **Réutilisation** : 20 voitures créées au départ, jamais recréées. Une voiture à plus de `rayonRecyclage` (130 m) du joueur est reposée dans une rue tirée au hasard, entre 98 et 125 m de lui : toujours dans le brouillard (90 m), on ne la voit ni disparaître ni apparaître. À la première image seulement, elles peuvent être posées dès 25 m.
+- **Dessin** : 2 dessins par modèle (10 en tout) ; seules les voitures plus proches de la caméra que la fin du brouillard sont envoyées (P-12).
+- **Dépend de** : `chargement.js` (`creerExemplaires`), `ville.js` (`DIRECTIONS`), `virages.js`, `config.js` (`TRAFIC`)
+
+### plots.js — plots de chantier
+- **Rôle** : `creerPlots(scene, ville)` tire les rues en chantier (`PLOTS.partRues`, 1 sur 5, avec la graine de la ville + 1 : toujours les mêmes) et y aligne 4 plots au milieu de la rue, sur la voie du milieu (loin des lignes de verrou des deux sens). Jamais dans la rue de départ du joueur. Renvoie la liste des plots `{ rue, position, x, z }` (pour les chocs en M3.4).
+- **Dessin** : un plot fabriqué en blocs (socle, cône, bande), 2 dessins pour tous (le plastique, la bande qui brille).
+- **Dépend de** : `chargement.js` (`MATERIAUX`, `colorerSommets`), `ville.js`, `hasard.js`, `config.js` (`PLOTS`, `COULEURS`)
+
+### hasard.js — hasard à graine
+- **Rôle** : `creerHasard(graine)` renvoie une fonction qui donne toujours la même suite de nombres entre 0 et 1 pour une même graine (algorithme public « mulberry32 »). Sorti de `batiments.js` en M3.3 pour servir aussi aux chantiers.
 
 ### missions.js — livraisons et score
 - **Rôle** : dépôts, sacoche (3 cases), tirage des adresses (M3.1), livraison et score (M3.2) ; à venir : pourboires, combo (M6), colis fragiles/express (M7), médaille (M5).
@@ -287,6 +302,9 @@ flowchart LR
   VI[virages.js] --> J
   VE[verrou.js] --> J
   MAIN --> T[trafic.js]
+  MAIN --> PL[plots.js]
+  HA[hasard.js] --> PL
+  VI --> T
   MAIN --> M[missions.js]
   MAIN --> UI[interface.js]
   MAIN --> CHR[chrono.js]
@@ -313,7 +331,7 @@ flowchart LR
 Une image de jeu (environ 1/60 s) :
 1. `commandes.js` a noté les intentions du doigt ou du clavier ; `main.js` les prend et les transmet à `joueur.js` (`changerVoie`).
 2. `joueur.js` avance le scooter sur sa rue ou dans son virage, applique le changement de voie, fixe la sortie au passage de la ligne de verrou, tourne au carrefour (`virages.js`).
-3. `trafic.js` avance les véhicules, teste chocs et frôlés avec la position du joueur → événements.
+3. `trafic.js` avance les voitures (et replace celles trop loin du joueur) ; en M3.4, il testera les chocs avec la position du joueur → événements.
 4. `missions.js` reçoit la situation du scooter (rue, position) : devant un dépôt, la sacoche se complète ; devant une adresse → livraison, score. Plus tard, il fera baisser les pourboires et traitera les événements (+10 ; le −5 s ira au chrono).
 5. `guidage.js` recalcule le chemin si la destination ou le segment a changé.
 6. `interface.js` met à jour le HUD et la mini-carte ; `scene.js` place la caméra et dessine.
@@ -356,6 +374,11 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-10 | Le chrono compte le temps restant, dans son propre fichier | Un choc (M3.4) retire simplement 5 s ; l'heure s'en déduit ; `missions.js` reste centré sur les colis | Compter le temps écoulé (il faudrait l'augmenter au choc, moins parlant) ; chrono dans `missions.js` (fichier plus long, deux sujets) |
 | 2026-12-10 | Rejouer = recharger la page, possible après 1,5 s | Repart d'un état propre sans écrire de remise à zéro ; le délai évite de relancer par un doigt encore posé à minuit | Remettre chaque module à zéro (beaucoup de code, prévu avec l'écran de résultat en M5) ; relancer au premier contact (partie relancée sans le vouloir) |
 | 2026-12-10 | HUD provisoire en haut à droite | Ne gêne pas le panneau de mesures en haut à gauche ; remplacé en M4.1 | Disposition finale tout de suite (prévue en M4, avec la mini-carte) |
+| 2026-12-10 | Trafic : un seul véhicule par carrefour, place demandée dans la rue de sortie | Aucune voiture ne peut en traverser une autre, et aucun blocage n'est possible (une voiture entrée peut toujours ressortir) ; vérifié par 6 parties simulées de 10 min | Laisser les voitures se croiser dans les carrefours (elles se traversent) ; feux tricolores (beaucoup plus de code) |
+| 2026-12-10 | Trafic : vitesse = place libre devant ÷ 1 s, plafonnée | Une seule règle pour suivre une voiture et s'arrêter au carrefour ; elle ne peut jamais provoquer de choc (on avance au plus d'un dixième de la place libre par image) | Accélération et freinage calculés (plus de réglages, risque de dépassement) |
+| 2026-12-10 | Trafic : 20 voitures autour du joueur, replacées dans le brouillard | 9 à 10 voitures à moins de 90 m pour le prix de 20 ; jamais d'apparition à l'écran | Voitures réparties dans toute la ville (2 fois moins autour du joueur pour le même coût) ; créer et supprimer des voitures (mémoire, saccades) |
+| 2026-12-10 | Les voitures ignorent le joueur (M3.3) | Les chocs arrivent en M3.4 : on décidera alors si une voiture freine derrière le scooter | Les faire freiner dès maintenant derrière lui |
+| 2026-12-10 | Plots fabriqués dans le code, au milieu des rues | Aucun des 19 modèles n'est un plot ; au milieu de la rue, ils ne gênent jamais le choix de voie à la ligne de verrou | Chantiers près des carrefours (ils forceraient la sortie) |
 
 ## À préciser
 - Vespa : 14 696 triangles, trois fois plus que le scooter ; à alléger si le téléphone ralentit avec elle.

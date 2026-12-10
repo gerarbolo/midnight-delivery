@@ -12,6 +12,7 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 | K-002 | Les modèles chargés arrivent dans un ordre qui change à chaque fois | `chargement.js` | 2026-12-10 |
 | K-003 | Une capture de test montre l'ancienne version d'un fichier | vérifications | 2026-12-10 |
 | K-004 | L'heure du jeu passe à la minute suivante une image trop tard | `chrono.js` | 2026-12-10 |
+| K-005 | Deux voitures s'attendent l'une l'autre à un carrefour, pour toujours | `trafic.js` | 2026-12-10 |
 
 ---
 
@@ -64,6 +65,19 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 
 **Remèdes**
 - `heure()` ajoute une marge minuscule (`1e-6` minute, soit 0,06 ms) avant d'arrondir vers le bas. Règle générale : ne jamais comparer ou arrondir vers le bas un nombre obtenu par des additions répétées sans une petite marge.
+
+### K-005 — Deux voitures s'attendent l'une l'autre à un carrefour, pour toujours
+**Date** : 2026-12-10 · **Module** : `js/trafic.js` (`placeDevant`, `demanderCarrefour`) · **Mots-clés** : trafic, blocage, interblocage, file, carrefour, réservation
+
+**Symptômes**
+- En simulant 10 minutes de trafic (M3.3), une file de voitures restait arrêtée près de 2 minutes devant un carrefour vide.
+
+**Causes**
+- Une voiture demande le carrefour quand elle arrive à 12 m de son bord. Dans une file serrée, la **deuxième** voiture y arrivait aussi et pouvait le réserver la première. Elle attendait alors que la voiture de devant avance, et celle de devant attendait le carrefour réservé : chacune attendait l'autre.
+
+**Remèdes**
+- Seule la première voiture de la file (sans voiture devant elle dans la rue) peut demander le carrefour.
+- Les autres blocages sont évités dès la conception : une voiture n'entre dans un carrefour que s'il reste `TRAFIC.placeSortie` (15 m) libres au début de la rue de sortie, et ce qui est devant elle ne peut qu'avancer : une fois entrée, elle peut toujours en ressortir. Le test (`aucune voiture bloquée plus de 20 s`) est à relancer après toute modification du trafic.
 
 ---
 

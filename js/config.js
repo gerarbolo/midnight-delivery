@@ -62,10 +62,28 @@ export const CONFIG = {
 
   // --- Trafic et chocs (F-040 à F-045) ---
   TRAFIC: {
-    nombreVoitures: 20,     // voitures créées au départ puis réutilisées (provisoire)
-    vitesse: 8,             // m/s (provisoire)
+    modeles: ['voiture1', 'voiture2', 'voiture3', 'voiture4', 'voiture5'], // à tour de rôle
+    nombreVoitures: 20,     // voitures créées au départ puis réutilisées, jamais recréées
+    vitesse: 8,             // m/s : vitesse moyenne (le scooter roule à 12)
+    ecartVitesse: 0.15,     // chaque voiture roule entre 85 % et 115 % de la vitesse moyenne
+    acceleration: 4,        // m/s gagnés par seconde au démarrage (le freinage, lui, est immédiat)
+    distanceSecurite: 2,    // m laissés devant une voiture : jusqu'à celle de devant, ou jusqu'au carrefour
+    tempsSuivi: 1,          // s : une voiture roule à (place libre devant / tempsSuivi), sans dépasser sa vitesse
+    distanceDemande: 12,    // m avant le bord d'un carrefour : la voiture demande à y entrer
+    placeSortie: 15,        // m libres demandés au début de la rue de sortie pour entrer dans un carrefour
+    rayonRecyclage: 130,    // m : une voiture plus loin du joueur est replacée ailleurs, dans le brouillard
+    margeBrouillard: 8,     // m : on la replace au moins à BROUILLARD.fin + cette marge du joueur
+    distanceDepartMin: 25,  // m : au départ de la partie, aucune voiture plus près du joueur
     penaliteChoc: 5,        // s retirées au chrono par un choc (F-041)
     dureeInvincibilite: 1.5, // s de clignotement après un choc
+  },
+
+  // --- Plots de chantier (F-042) : sur la voie du milieu, au milieu de certaines rues ---
+  PLOTS: {
+    partRues: 0.2,          // part des rues qui ont un chantier (tirées avec la graine : toujours les mêmes)
+    parChantier: 4,         // plots par chantier, alignés au milieu de la rue
+    espacement: 2.5,        // m entre deux plots
+    hauteur: 0.9,           // m (un vrai plot fait 0,5 à 0,75 m : un peu plus grand pour se voir de loin)
   },
 
   // --- Score (F-050, F-035, F-052) ---
@@ -114,6 +132,9 @@ export const CONFIG = {
     fenetre: '#FFC56B',     // fenêtres allumées, lanternes, réverbères (--lumiere)
     phare: '#FFF1D0',       // phares, blanc chaud
     feuArriere: '#E2384D',  // feux arrière (--feu-arriere)
+    plot: '#FF6B1A',        // plots de chantier, orange
+    bandePlot: '#F4F1E8',   // bande réfléchissante des plots : elle brille comme une lumière
+    soclePlot: '#1C2230',   // socle noir des plots
     poteau: '#2A3242',      // poteaux des réverbères (à confirmer)
     // Livreur (le casque prend la couleur « joueur ») :
     veste: '#2E3A52',       // veste sombre du livreur (--veste)
