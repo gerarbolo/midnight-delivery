@@ -26,6 +26,18 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 - Le compteur mesure le **temps réel** à partir de l'heure donnée par `requestAnimationFrame` (`maintenant`). Le `delta` plafonné reste réservé à la logique du jeu. Corrigé le 2026-12-10 : Chrome sans carte graphique affiche maintenant 2 à 3 images/s, ce qui est la vérité.
 - Même correctif : le `delta` est aussi plafonné à 0 par le bas, car l'heure de la toute première image peut être un peu plus ancienne que le moment du démarrage (BUG-01).
 
+### K-003 — Une capture de test montre l'ancienne version d'un fichier
+**Date** : 2026-12-10 · **Module** : vérifications (Chrome sans fenêtre) · **Mots-clés** : cache, capture, headless, user-data-dir, ancienne version, module
+
+**Symptômes**
+- En M2.3, après avoir épaissi la ligne cyan dans `config.js`, la nouvelle capture était identique à l'ancienne.
+
+**Causes**
+- Chrome était lancé avec un dossier de profil gardé d'une fois sur l'autre (`--user-data-dir`) : il réutilisait les fichiers `.js` de son cache au lieu de les redemander au serveur local. Même famille que le piège P-09 (cache de GitHub Pages).
+
+**Remèdes**
+- Pour les captures, ne pas garder de profil (la commande de `CLAUDE.md` n'en donne pas : Chrome en crée un neuf à chaque fois), ou effacer le dossier du profil avant de capturer.
+
 ### K-002 — Les modèles chargés arrivent dans un ordre qui change à chaque fois
 **Date** : 2026-12-10 · **Module** : `js/chargement.js` (`chargerModeles`) · **Mots-clés** : ordre, Object.keys, Promise.all, graine, hasard, ville différente
 

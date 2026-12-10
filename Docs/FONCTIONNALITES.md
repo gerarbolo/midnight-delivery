@@ -14,7 +14,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Thème | Nb | 🔴 | 🟠 | 🟡 | ⚪ | ✅ |
 |---|---|---|---|---|---|---|
 | Partie et règles | 6 | 4 | 2 | 0 | 0 | 0 |
-| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 3 |
+| Conduite et contrôles | 9 | 7 | 1 | 1 | 0 | 6 |
 | Ville | 7 | 4 | 2 | 1 | 0 | 5 |
 | Livraisons et colis | 9 | 5 | 2 | 2 | 0 | 0 |
 | Trafic et dangers | 6 | 3 | 2 | 1 | 0 | 0 |
@@ -25,7 +25,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | Ambiance et effets | 4 | 0 | 0 | 4 | 0 | 0 |
 | Plateforme et performance | 9 | 3 | 2 | 1 | 3 | 1 |
 | Accessibilité et réglages | 4 | 0 | 2 | 1 | 1 | 0 |
-| **Total** | **82** | **39** | **20** | **19** | **4** | **9** |
+| **Total** | **82** | **39** | **20** | **19** | **4** | **12** |
 
 ---
 
@@ -45,20 +45,20 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-010 | Le scooter avance seul le long des rues (conduite sur rails) | 🔴 | ✅ | M2 | `joueur.js` (M2.1) : 12 m/s, au milieu de la route. Virages en arc en M2.3 |
 | F-011 | Le joueur change de voie en glissant le pouce gauche vers la gauche ou la droite (3 voies) | 🔴 | ✅ | M2 | Un glissement = une voie. `commandes.js` (M2.2) : seuil de 30 px, moitié gauche de l'écran, glissement de 0,18 s |
 | F-012 | Sur ordinateur, le joueur change de voie avec les flèches gauche/droite ou Q/D | 🔴 | ✅ | M2 | Pour tester. Touche gardée enfoncée = une seule voie (M2.2) |
-| F-013 | La voie occupée en passant la ligne de verrou, 10 m avant le carrefour, fixe la direction : gauche, droite, ou tout droit au milieu | 🔴 | 📝 | M2 | |
-| F-014 | Après la ligne de verrou, le joueur peut encore esquiver sans changer la route choisie | 🔴 | 📝 | M2 | |
-| F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | 📝 | M2 | |
-| F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | 🚧 | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg`. `camera.js` (M2.1) : basse, angle amorti en 0,4 s. À valider avec les virages en arc (M2.3) et à régler sur téléphone (M2.4) |
+| F-013 | La voie occupée en passant la ligne de verrou, 10 m avant le carrefour, fixe la direction : gauche, droite, ou tout droit au milieu | 🔴 | ✅ | M2 | M2.3 : la prochaine ligne du joueur s'allume en cyan ; la voie visée compte, même en plein glissement |
+| F-014 | Après la ligne de verrou, le joueur peut encore esquiver sans changer la route choisie | 🔴 | ✅ | M2 | M2.3 : esquive possible jusque dans le virage (pas pendant un demi-tour) |
+| F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | ✅ | M2 | M2.3 : demi-cercle au centre du carrefour, quand ni la rue choisie ni la rue tout droit n'existent |
+| F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | 🚧 | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg`. `camera.js` (M2.1) : basse, angle amorti en 0,4 s ; virages en arc depuis M2.3. À régler sur téléphone (M2.4) |
 | F-017 | Le joueur freine en maintenant le bouton de droite (flèche bas ou S) | 🟠 | 📝 | M2 | Bouton tactile en M4 |
 | F-018 | Le joueur déclenche le turbo (bouton à droite, flèche haut ou Z) qui accélère le scooter | 🟡 | 📝 | M7 | Jauge : F-055 |
 
 ### F-013 — Verrou de virage
 - **En tant que** joueur **je veux** que ma direction au carrefour soit fixée 10 m avant **afin de** ne pas tourner par erreur en esquivant une voiture.
 - **Critères d'acceptation** :
-  - [ ] Une ligne au sol est visible 10 m avant chaque carrefour.
-  - [ ] Voie de gauche en la passant = tourner à gauche ; droite = à droite ; milieu = tout droit.
-  - [ ] Changer de voie après la ligne ne modifie plus la direction.
-  - [ ] Si la direction choisie n'existe pas (rue absente en bord de ville), le scooter va tout droit, ou fait demi-tour s'il n'y a pas d'autre rue.
+  - [x] Une ligne au sol est visible 10 m avant chaque carrefour.
+  - [x] Voie de gauche en la passant = tourner à gauche ; droite = à droite ; milieu = tout droit.
+  - [x] Changer de voie après la ligne ne modifie plus la direction.
+  - [x] Si la direction choisie n'existe pas (rue absente en bord de ville), le scooter va tout droit, ou fait demi-tour s'il n'y a pas d'autre rue.
 - **Cas limites** : glissement pendant le passage exact de la ligne ; carrefour en T ; coin de la ville.
 
 ## Ville
@@ -67,7 +67,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-020 | La ville est une grille de 8 × 8 carrefours, avec des pâtés de maisons européens bâtis à partir des modèles | 🔴 | ✅ | M1 | Taille dans `config.js` (repli possible en 4 × 4). Rues de 50 m, 462 bâtiments tirés avec une graine fixe (M1.2) |
 | F-021 | Chaque rue a 3 voies : à droite le trafic dans son sens, à gauche le trafic d'en face, au milieu des plots de chantier par endroits | 🔴 | 🚧 | M1 | 3 voies et marquages faits (M1.1) ; plots ajoutés en M3 |
 | F-022 | La ville est plongée dans la nuit : brouillard bleu nuit, réverbères chauds, fenêtres allumées | 🔴 | ✅ | M1 | Le brouillard (20 à 90 m) cache aussi les rues lointaines (performance). Réverbères en lumière simulée (M1.3) |
-| F-023 | Un livreur en blocs, fabriqué dans le code, conduit le scooter | 🔴 | ✅ | M2 | `livreur.js` (M2.1) : 14 pavés fusionnés, un seul dessin. Penché dans les virages : avec les virages en arc (M2.3) |
+| F-023 | Un livreur en blocs, fabriqué dans le code, conduit le scooter | 🔴 | ✅ | M2 | `livreur.js` (M2.1) : 14 pavés fusionnés, un seul dessin. Penche avec le scooter dans les virages (M2.3) |
 | F-024 | Un campanile de 42 m au centre sert de repère visible de partout | 🟠 | ✅ | M1 | `Building 3.glb`, sur une place au centre, sans brouillard pour rester visible (M1.2) |
 | F-025 | Des cafés d'angle occupent des coins de rue | 🟠 | ✅ | M1 | `Building 5 (corner).glb`, un coin de pâté sur quatre en moyenne, et les 4 coins de la place (M1.2) |
 | F-026 | Des raccourcis secrets (ruelles, parcs) ne laissent passer que le scooter | 🟡 | 📝 | M7 | |

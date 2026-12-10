@@ -35,6 +35,8 @@ export const CONFIG = {
     espaceTiret: 4,         // m entre deux tirets
     largeurLigne: 0.15,     // m : largeur des tirets
     epaisseurVerrou: 0.5,   // m : épaisseur de la ligne de verrou (en travers de la rue)
+    epaisseurRepere: 1.2,   // m : épaisseur de la prochaine ligne du joueur, allumée en cyan :
+                            //   plus épaisse, pour se voir de loin avec la caméra basse
   },
 
   // --- Joueur (F-010 à F-018) ---
@@ -42,6 +44,9 @@ export const CONFIG = {
     vitesse: 12,            // m/s (≈ 43 km/h, provisoire)
     depart: { i: 0, j: 4, direction: 'est' }, // carrefour de départ (colonne, ligne) et direction (provisoire : dépôts en M3)
     dureeChangementVoie: 0.18, // s (DESIGN.md › Animations)
+    rayonVirage: 7,         // m : rayon des virages, mesuré au milieu de la route. La voie intérieure
+                            //   tourne sur 3,5 m de moins, l'extérieure sur 3,5 m de plus (provisoire)
+    inclinaisonVirage: 0.2, // radians (≈ 11°) : le scooter penche vers l'intérieur au milieu du virage
     vitesseFrein: 5,        // m/s en freinant (provisoire)
   },
 
@@ -73,7 +78,8 @@ export const CONFIG = {
     sol: '#263449',         // asphalte (--asphalte)
     trottoir: '#3B475C',    // trottoirs et pâtés de maisons (--trottoir, à confirmer)
     marquage: '#8A97AB',    // tirets entre les voies (--marquage)
-    verrou: '#D5DEEA',      // ligne de verrou, plus claire que les tirets (--verrou, à confirmer)
+    verrou: '#8A97AB',      // lignes de verrou, discrètes comme les tirets (--verrou) ; la prochaine
+                            //   ligne du joueur s'allume en plus dans sa couleur (--joueur)
     joueur: '#4DE3DC',      // cyan : moi et mes dépôts (--joueur)
     colis: ['#FCD27B', '#FFA552', '#C6E95B'], // jaune ●, orange ▲, vert-jaune ■
     danger: '#F472A6',      // rose : chocs (--danger)

@@ -9,7 +9,7 @@ Dernière mise à jour : 2026-12-09
 |---|---|---|---|---|---|
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 fait avec M1 ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
-| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 2/4 | | 🚧 |
+| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 3/4 | | 🚧 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
@@ -149,14 +149,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 - **Critère de fin** : sur téléphone, un glissement = une voie, sans rater ni doubler ; même chose au clavier.
 - **Terminée le** : 2026-12-10. 12 cas vérifiés sur `commandes.js` avec de faux doigts et de fausses touches : glissement de 40 px = 1 voie ; long glissement aller-retour sans lever = 1 voie ; 29 px ou glissement vertical = rien ; moitié droite ignorée ; 2e doigt à droite sans effet sur le 1er ; touche gardée enfoncée = 1 voie ; Q, D et flèches reconnues ; défilement et pincement bloqués. Glissement mesuré : 3,5 m en 0,18 s, sans dépasser ; contre la voie du bord, rien ne se passe ; un 2e glissement pendant le 1er repart sans saut. Caméra : retard sur les côtés réglé à 0,08 s après comparaison d'images (0,15 s faisait frôler le bord de l'écran au scooter). Vue du joueur : 25 dessins, ~170 000 triangles, sans erreur. Provisoire jusqu'à M2.3 : au carrefour, un scooter sur une voie de côté fait un saut de quelques mètres en tournant. Test au doigt sur téléphone : à faire.
 
-### M2.3 — Verrou de virage et carrefours · 📝
+### M2.3 — Verrou de virage et carrefours · ✅
 - **Fonctionnalités** : F-013, F-014, F-015
 - **Tâches** :
-  - [ ] Enregistrer la direction au passage de la ligne de verrou, l'appliquer au carrefour
-  - [ ] Virage en arc de cercle, tout droit, cas des rues absentes
-  - [ ] Demi-tour automatique en bord de ville
+  - [x] Enregistrer la direction au passage de la ligne de verrou, l'appliquer au carrefour
+  - [x] Virage en arc de cercle, tout droit, cas des rues absentes
+  - [x] Demi-tour automatique en bord de ville
 - **Critère de fin** : on peut rejoindre n'importe quel carrefour choisi ; esquiver après la ligne ne change pas la route.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. Un « robot pilote » a conduit 20 minutes simulées : il choisit sa voie avant chaque ligne pour rejoindre des carrefours tirés au hasard, et esquive au hasard après la ligne et dans les virages. Résultat : 45 carrefours atteints sur 45 (le plus long trajet : 45 s), 294 rues (88 virages à gauche, 42 à droite, 154 tout droit, 10 demi-tours), **0 sortie changée par une esquive**, aucune image hors de la route, aucun saut hors des glissements de voie. Images vérifiées au milieu d'un virage à gauche, à droite et d'un demi-tour (le scooter penche vers l'intérieur). Choix du développeur : la prochaine ligne de verrou du joueur s'allume en cyan ; épaissie à 1,2 m après capture (à 0,5 m, le cyan ne se voyait pas de loin). Vue du joueur : 26 dessins, ~165 000 triangles, sans erreur ; ville identique à la référence.
 
 ### M2.4 — Frein et réglage du ressenti · 📝
 - **Fonctionnalités** : F-017

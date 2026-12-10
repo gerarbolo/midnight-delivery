@@ -1,7 +1,7 @@
 // =========================================================
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
 // M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt ;
-// le joueur change de voie au doigt ou au clavier.
+// le joueur change de voie au doigt ou au clavier, et choisit ainsi où tourner.
 // =========================================================
 
 import * as THREE from 'three';
@@ -89,7 +89,7 @@ async function demarrer() {
     const cameraActive = vueDessus.active() ? vueDessus.camera : camera;
     batiments.mettreAJour(cameraActive); // une fois la caméra placée : on garde les immeubles qu'elle voit
     renderer.render(scene, cameraActive);
-    mettreAJourInfos(renderer, maintenant, TEXTES.infos.vue(vueDessus.active()));
+    mettreAJourInfos(renderer, maintenant, TEXTES.infos.vue(vueDessus.active()) + '\n' + TEXTES.infos.sortie(joueur.sortie()));
 
     requestAnimationFrame(boucle);
   }

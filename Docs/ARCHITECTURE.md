@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M2.2 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M2.3 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/virages.js`, `js/verrou.js`, `js/livreur.js`, `js/camera.js`, `js/commandes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -56,6 +56,8 @@ Jeux/
 │   ├── batiments.js        # placement des immeubles (graine fixe), campanile, cafés, tri des immeubles visibles
 │   ├── reverberes.js       # réverbères fabriqués dans le code, lumière simulée au sol
 │   ├── joueur.js           # scooter sur rails, voies, verrou de virage, demi-tour, turbo
+│   ├── virages.js          # sortie choisie à la ligne de verrou, virages en arc et demi-tour
+│   ├── verrou.js           # la prochaine ligne de verrou du joueur, allumée en cyan
 │   ├── livreur.js          # personnage en blocs fabriqué dans le code
 │   ├── commandes.js        # glissement du pouce, boutons tactiles, clavier
 │   ├── trafic.js           # voitures, police, pompiers, plots, chocs, Frôlé !
@@ -181,13 +183,25 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : les immeubles identiques sont dessinés en une fois (`InstancedMesh`). La disposition est tirée au hasard avec une graine fixe, pour que la ville soit la même à chaque partie (on apprend la carte).
 
 ### joueur.js — scooter sur rails
-- **Rôle** : position du scooter sur le graphe, avance automatique, changement de voie en douceur ; à venir : verrou de virage et demi-tour en bord de ville (M2.3), frein (M2.4), turbo (M7).
+- **Rôle** : position du scooter sur le graphe, avance automatique, changement de voie en douceur, verrou de virage, virages et demi-tours (calculés par `virages.js`) ; à venir : frein (M2.4), turbo (M7).
 - **Changement de voie** : `voie` est la voie visée (entier), `ecartVoies` la position de côté réelle, comptée en voies (nombre à virgule). Le glissement dure `JOUEUR.dureeChangementVoie` (0,18 s) sur une courbe « ease-out » (`ralentirEnFin`) : rapide au début, doux à l'arrivée. Un 2e changement pendant un glissement repart de la position du moment, sans saut. Vers l'extérieur de la voie du bord : rien ne se passe.
-- **Position** : le carrefour qu'on vient de quitter, la direction prise (`nord`, `est`, `sud`, `ouest`), la distance parcourue depuis ce carrefour (m) et la voie (-1 gauche, 0 milieu, +1 droite). Le scooter est placé au milieu de la route, décalé de `voie × largeurVoie` vers sa droite, et tourné vers sa direction (le modèle regarde vers +z).
-- **Fonction** : `creerJoueur(scene, ville, modeles)` renvoie `objet` (le scooter, avec le livreur en enfant), `changerVoie(sens)` (-1 à gauche, +1 à droite) et `avancer(delta)`.
-- **Provisoire (M2.1)** : au carrefour, `choisirDirection` prend tout droit, sinon à droite, sinon à gauche, sinon demi-tour : le scooter fait le tour de la ville. Le virage est instantané (un quart de tour d'un coup) ; l'arc de cercle arrive en M2.3.
-- **Dépend de** : `ville.js` (`DIRECTIONS`, `noeudEn`), `chargement.js` (`creerObjet`), `livreur.js`, `config.js` (`JOUEUR`, `VILLE.voies`, `VILLE.largeurVoie`). Ne lit pas `commandes.js` : c'est `main.js` qui lui transmet les intentions.
-- **Points d'attention** : la direction est enregistrée au passage de la ligne de verrou, puis appliquée au carrefour, quelle que soit la voie à ce moment-là (M2.3). Au carrefour, la distance qui dépasse est reportée sur la rue suivante (`while` : une image très lente peut faire passer deux carrefours).
+- **Position** : en ligne droite, le carrefour qu'on vient de quitter, la direction prise (`nord`, `est`, `sud`, `ouest`), la distance parcourue depuis ce carrefour (m) et la voie (-1 gauche, 0 milieu, +1 droite). Le scooter est placé au milieu de la route, décalé de `ecartVoies × largeurVoie` vers sa droite, et tourné vers sa direction (le modèle regarde vers +z). Dans un carrefour, `etat.virage` décrit l'arc en cours (voir `virages.js`).
+- **Étapes** : `avancer(delta)` répète `avancerEnLigneDroite` ou `avancerDansVirage` ; chacune avance jusqu'au bout de son étape et rend les mètres qui restent. En ligne droite : la ligne de verrou (34,75 m) fixe `etat.sortie` ; le virage commence à `rayonVirage` m avant le centre du carrefour (tout droit et demi-tour : au centre). À la fin d'un virage, on entre dans la rue de sortie à `rayonVirage` m du carrefour (0 après un demi-tour) et sa ligne de verrou s'allume (`entrerDansLaRue`).
+- **Fonction** : `creerJoueur(scene, ville, modeles)` renvoie `objet` (le scooter, avec le livreur en enfant), `changerVoie(sens)` (-1 à gauche, +1 à droite ; sans effet pendant un demi-tour), `avancer(delta)` et `sortie()` (la sortie fixée, ou `null` avant la ligne ; affichée dans le panneau de contrôle).
+- **Dépend de** : `ville.js` (`DIRECTIONS`, `noeudEn`), `virages.js`, `verrou.js`, `chargement.js` (`creerObjet`), `livreur.js`, `config.js` (`JOUEUR`, `VILLE`). Ne lit pas `commandes.js` : c'est `main.js` qui lui transmet les intentions.
+- **Points d'attention** : la sortie est fixée au passage de la ligne de verrou avec la voie **visée** (même si le glissement n'est pas fini), puis appliquée au carrefour, quelle que soit la voie à ce moment-là (F-014). La distance qui dépasse d'une étape est reportée sur la suivante : une image très lente peut enjamber plusieurs étapes. L'angle du scooter peut dépasser ±180° après un demi-tour ; seule son orientation compte (la caméra prend toujours le plus court chemin).
+
+### virages.js — sorties et virages
+- **Rôle** : décide de la sortie à la ligne de verrou et calcule la trajectoire dans le carrefour. Fonctions pures (aucun état), testables seules.
+- **Sortie** : `choisirSortie(carrefour, direction, voie)` → `{ sorte, direction }`. Voie de gauche = à gauche, milieu = tout droit, droite = à droite. Si cette rue n'existe pas : tout droit, et s'il n'y en a pas non plus : demi-tour (F-013, F-015). Le demi-tour n'arrive donc qu'en bord de ville.
+- **Virage à gauche ou à droite** : un quart de cercle autour d'un pivot fixe, de rayon `rayonVirage` (7 m) au milieu de la route. La voie est gardée : la voie intérieure tourne sur 3,5 m, l'extérieure sur 10,5 m. On peut changer de voie pendant le virage : la distance au pivot suit.
+- **Demi-tour** : un demi-cercle autour d'un pivot au centre du carrefour. Depuis la voie de droite ou du milieu, il tourne par la gauche et arrive sur la voie de droite ; depuis la voie de gauche, par la droite, et arrive sur la voie de gauche. Diamètre : d'une à deux largeurs de voie (il tient dans le carrefour).
+- **Fonctions** : `angleDe(direction)`, `choisirSortie(…)`, `commencerVirage(carrefour, direction, sortie, ecart)` (renvoie le virage : pivot, sens, rayon, longueur), `placerDansVirage(objet, virage, ecart)` (place, oriente, et penche le scooter vers l'intérieur jusqu'à `inclinaisonVirage` au milieu du virage).
+- **Points d'attention** : l'objet du scooter a `rotation.order = 'YXZ'` (dans `joueur.js`) : il est d'abord tourné vers sa direction, puis penché autour de son propre axe.
+
+### verrou.js — la ligne de verrou du joueur
+- **Rôle** : chaque rue a deux lignes de verrou (une par sens) et on croise d'abord celle de l'autre sens. La prochaine ligne **du joueur** s'allume donc en cyan (`--joueur`), plus épaisse (`epaisseurRepere`, 1,2 m), 1 cm au-dessus des marquages ; elle s'éteint une fois franchie. Les lignes du sol restent discrètes (`--verrou`, comme les tirets).
+- **Fonctions** : `distanceDuVerrou(ville)` (34,75 m depuis le carrefour quitté) ; `creerRepereVerrou(scene, ville)` renvoie `montrer(noeud, direction)` et `cacher()`. Un seul objet, déplacé : un dessin de plus.
 
 ### livreur.js — le livreur en blocs
 - **Rôle** : fabrique le livreur dans le code : 14 pavés colorés (bassin, buste penché, tête, casque cyan, cuisses, tibias, chaussures, bras tendus jusqu'aux poignées, gants), fusionnés en un seul objet avec des couleurs de sommets (un seul dessin, matériau `MATERIAUX.corps`).
@@ -241,6 +255,8 @@ flowchart LR
   MAIN --> CAM[camera.js]
   J -- scooter --> CAM
   L[livreur.js] --> J
+  VI[virages.js] --> J
+  VE[verrou.js] --> J
   MAIN --> T[trafic.js]
   MAIN --> M[missions.js]
   MAIN --> UI[interface.js]
@@ -265,7 +281,7 @@ flowchart LR
 ## Flux de données
 Une image de jeu (environ 1/60 s) :
 1. `commandes.js` a noté les intentions du doigt ou du clavier ; `main.js` les prend et les transmet à `joueur.js` (`changerVoie`).
-2. `joueur.js` avance le scooter sur son segment, applique le changement de voie, enregistre la direction au passage de la ligne de verrou, choisit le segment suivant au carrefour.
+2. `joueur.js` avance le scooter sur sa rue ou dans son virage, applique le changement de voie, fixe la sortie au passage de la ligne de verrou, tourne au carrefour (`virages.js`).
 3. `trafic.js` avance les véhicules, teste chocs et frôlés avec la position du joueur → événements.
 4. `missions.js` fait baisser chrono et pourboires, traite les événements (−5 s, +10), détecte dépôt et adresses → chargement, livraison, score.
 5. `guidage.js` recalcule le chemin si la destination ou le segment a changé.
@@ -296,16 +312,18 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-09 | Tri des immeubles visibles fait par le jeu, à chaque image | Un `InstancedMesh` est dessiné en entier dès qu'un exemplaire est visible (2 millions de triangles) | Découper la ville en quartiers fusionnés (beaucoup plus de mémoire) |
 | 2026-12-10 | Caméra : l'angle est amorti, la position suit le scooter sans retard dans le sens de la marche | En ligne droite, la caméra reste exactement à la même place derrière le scooter (pas de flottement) ; dans un virage, elle tourne en ~0,4 s | Amortir aussi la position vers l'avant (le scooter s'éloigne puis se rapproche à chaque freinage) ; caméra rigide (virages brutaux, mal de mer) |
 | 2026-12-10 | Caméra : léger retard sur les côtés (0,08 s) | Avec une caméra collée au scooter, c'est la ville qui glisse et le changement de voie se lit mal ; avec ce retard, on voit le scooter s'écarter puis la caméra le recentrer | 0,15 s (le scooter frôlait le bord de l'écran) ; aucun retard |
+| 2026-12-10 | La prochaine ligne de verrou du joueur s'allume en cyan (choix du développeur) | Chaque rue a deux lignes (une par sens) et on croise d'abord celle de l'autre sens : il faut savoir laquelle compte | Dents de requin tournées vers le conducteur (plus de géométrie, moins visibles de loin) ; allonger les rues |
+| 2026-12-10 | Virages en arc autour d'un pivot fixe, la voie gardée pendant le virage | Trajectoire continue, sans saut, et esquive possible dans le carrefour ; la voie intérieure tourne serré, l'extérieure large | Rejoindre la voie du milieu avant de tourner (on perd l'esquive) ; courbe de Bézier (plus dure à expliquer) |
+| 2026-12-10 | La voie **visée** compte au verrou, pas la position du moment | Un glissement lancé juste avant la ligne compte : le joueur n'est pas puni de 0,18 s d'animation | La voie la plus proche de la position réelle (un glissement tardif serait perdu) |
 | 2026-12-10 | Glissement : la voie change dès le seuil de 30 px passé, une seule fois par doigt | Réaction immédiate, sans attendre que le doigt se lève ; impossible de changer de deux voies sans le vouloir | Changer au lever du doigt (plus lent) ; une voie de plus à chaque nouveau seuil parcouru (risque de doubler) |
 | 2026-12-10 | Livreur fusionné en un seul objet, enfant du scooter | Un seul dessin de plus ; il suit le scooter sans calcul | Un objet par membre (14 dessins), modèle 3D externe (aucun dans les ressources) |
 
 ## À préciser
-- Vitesse du scooter (12 m/s) et réglages de la caméra : à régler en jouant sur téléphone en M2.4.
+- Vitesse du scooter (12 m/s), rayon des virages (7 m) et réglages de la caméra : à régler en jouant sur téléphone en M2.4.
 - Vespa : 14 696 triangles, trois fois plus que le scooter ; à alléger si le téléphone ralentit avec elle.
 - Le scooter du joueur mesure 0,74 × 1,45 × 2,20 m (mesuré en M0.2, fanion compris) et regarde vers +z comme les autres. Le fanion peut être gardé (repère visuel) ou masqué (`masquer` dans `config.js`).
 - `Building 2` (palais vénitien) contient un morceau de canal et des poteaux d'amarrage (`canal`, `mooring_poles`) : à masquer ou à placer en bord d'eau.
 - Budget visé sur téléphone : moins de ~150 dessins et ~300 000 triangles par image (à confirmer par mesure en M1).
 - Copie de Lato en local (`assets/polices/`) ou police système en repli.
-- **Deux lignes de verrou par rue** (une par sens), à 19,5 m l'une de l'autre avec des rues de 50 m : en roulant, on croise d'abord celle de l'autre sens. À trancher en M2.3 en conduisant : n'éclairer que la prochaine ligne utile, la dessiner en dents de requin tournées vers le joueur, ou allonger les rues.
 - **Pub très fréquent** : le pub (`immeuble5`, le plus étroit) sert souvent à combler la fin des rangées : 112 pubs sur 462 bâtiments. À équilibrer si la ville paraît répétitive (poids par immeuble dans `config.js`).
 - **iPhone à 30 images/s** (Android à 60) au niveau de la rue, mesuré le 10 déc. (avant le scooter) : pile au seuil. Vérifier d'abord que le mode « Économie d'énergie » de l'iPhone est coupé (il bloque Safari à 30 images/s). Si le scooter et le trafic le font passer sous 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.

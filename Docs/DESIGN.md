@@ -45,7 +45,7 @@ Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été *
 | `--brouillard` | `#0D1730` | Brouillard (à ajuster en 3D pour la profondeur) |
 | `--asphalte` | `#263449` | Routes, panneaux du HUD |
 | `--marquage` | `#8A97AB` | Tirets entre les voies |
-| `--verrou` | `#D5DEEA` | Ligne de verrou, plus claire que les tirets (choisie en M1.1, à confirmer) |
+| `--verrou` | `#8A97AB` | Lignes de verrou au sol, discrètes comme les tirets (M2.3 ; d'abord `#D5DEEA` en M1.1). La prochaine ligne du joueur s'allume en plus en `--joueur`, 1,2 m d'épaisseur |
 | `--trottoir` | `#3B475C` | Trottoirs et pâtés de maisons, un peu plus clairs que l'asphalte (choisie en M1.1, à confirmer) |
 | `--poteau` | `#2A3242` | Poteaux des réverbères (choisie en M1.3, à confirmer) |
 | `--veste` | `#2E3A52` | Veste du livreur (choisie en M2.1, à confirmer) |
@@ -183,7 +183,7 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - **Pièges** : une règle du type « tout ce qui contient *light* ou commence par *windows* » se trompe : `body_brick_red_light` est une brique *claire*, et `windows` de la camionnette sont ses vitres noires. Three.js retire aussi les points des noms (`scooter.headlight.lens` devient `scooterheadlightlens`).
 
 ### Livreur
-Personnage en blocs (cubes) fabriqué dans le code (`js/livreur.js`) : casque `--joueur` (cyan), veste `--veste`, pantalon `--pantalon`, visage `--peau`. Assis sur la selle, buste penché de 17° vers l'avant, bras tendus jusqu'aux poignées, pieds sur le plancher. Vu de derrière, on voit surtout le casque cyan au-dessus du coffre de livraison : c'est le repère du joueur. Il penchera légèrement dans les virages (M2.3).
+Personnage en blocs (cubes) fabriqué dans le code (`js/livreur.js`) : casque `--joueur` (cyan), veste `--veste`, pantalon `--pantalon`, visage `--peau`. Assis sur la selle, buste penché de 17° vers l'avant, bras tendus jusqu'aux poignées, pieds sur le plancher. Vu de derrière, on voit surtout le casque cyan au-dessus du coffre de livraison : c'est le repère du joueur. Il penche avec le scooter vers l'intérieur des virages, jusqu'à 11° au milieu du virage (M2.3).
 
 ### Caméra
 Basse, juste derrière le scooter, comme dans la référence `Design/reference-camera-3e-personne.jpg` : 2,2 m de haut, 4,5 m derrière, elle vise un point à 1 m de haut, 8 m devant. Le scooter occupe le bas de l'écran, au centre, et laisse voir la rue loin devant. Quand il change de voie, la caméra le suit avec un léger retard : il s'écarte du centre (1,5 m au plus) puis revient au centre en 0,4 s, ce qui rend le glissement lisible. Réglages dans `CONFIG.CAMERA`.
