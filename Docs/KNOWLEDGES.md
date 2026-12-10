@@ -15,6 +15,7 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 | K-005 | Deux voitures s'attendent l'une l'autre à un carrefour, pour toujours | `trafic.js` | 2026-12-10 |
 | K-006 | Une voiture percute le scooter par derrière à la sortie d'un carrefour | `trafic.js` | 2026-12-10 |
 | K-007 | Un essai en plusieurs étapes reste bloqué dans Chrome sans fenêtre | vérifications | 2026-12-10 |
+| K-008 | Un bouton du HUD ignore sa classe : pas de bord jaune, et il répond au doigt alors qu'il est effacé | `css/style.css` | 2026-12-10 |
 
 ---
 
@@ -95,6 +96,18 @@ Chaque entrée : symptômes (ce qu'on voit, message exact), causes (le pourquoi,
 - Dans un virage aussi, la voiture règle sa vitesse sur la place jusqu'au scooter (`placeJusquAuScooter`) ; elle peut s'arrêter au milieu du carrefour, puisqu'elle l'a réservé et que le scooter ne s'arrête jamais. Résultat : 0 choc par derrière sur 6 parties de 10 minutes.
 
 ---
+
+### K-008 — Un bouton du HUD ignore sa classe : pas de bord jaune, et il répond au doigt alors qu'il est effacé
+**Date** : 2026-12-10 · **Module** : `css/style.css` (clignotants ↰ ↱) · **Mots-clés** : CSS, spécificité, priorité, pointer-events, border, #hud button
+
+**Symptômes**
+- En M5.3, le clignotant conseillé n'était pas cerclé de jaune, et un clignotant effacé (opacité 25 %) s'allumait quand même au clic. L'opacité et le clignotement, eux, marchaient.
+
+**Causes**
+- Quand deux règles CSS donnent une valeur à la même propriété, la plus **précise** gagne : un `#id` compte plus que n'importe quel nombre de `.classe`. La règle générale `#hud button { border: none; color: …; pointer-events: auto }` (un id + une balise) l'emportait sur `.clignotant.conseille` et `.clignotant.inutile` (deux classes) pour `border`, `color` et `pointer-events`. L'opacité et l'animation passaient, car `#hud button` ne les donne pas.
+
+**Remèdes**
+- Faire commencer les règles des boutons du HUD par `#hud` (`#hud .clignotant.inutile`), pour qu'elles soient plus précises que `#hud button`. Vérifier dans Chrome par un vrai clic (et pas seulement en lisant les classes).
 
 ### K-007 — Un essai en plusieurs étapes reste bloqué dans Chrome sans fenêtre
 **Date** : 2026-12-10 · **Module** : vérifications (Chrome sans fenêtre) · **Mots-clés** : headless, virtual-time-budget, requestAnimationFrame, temps virtuel, parcours, CDP

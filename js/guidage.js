@@ -4,13 +4,13 @@
 // La destination : celle que le joueur a touchée sur la mini-carte (F-036), jusqu'à sa livraison ;
 // sinon, parmi les colis de la sacoche (ou les dépôts si elle est vide), celui qu'on atteint
 // par le plus court trajet EN SUIVANT LES RUES.
-// Le trajet n'utilise que ce que le scooter sait faire : à chaque carrefour, une sortie
-// par voie (choisirSortie de virages.js : gauche, tout droit, droite, ou demi-tour au
+// Le trajet n'utilise que ce que le scooter sait faire : à chaque carrefour, les trois
+// choix du clignotant (choisirSortie de virages.js : gauche, tout droit, droite, ou demi-tour au
 // bord de la ville). On le cherche « en largeur » : d'abord toutes les rues à 1 carrefour,
 // puis à 2, etc. La première fois qu'on atteint une rue, c'est par le plus court chemin.
 // Ce qui sert au joueur : la sortie à prendre au prochain carrefour. Elle est montrée par
 //   - une flèche cyan au-dessus du scooter, qui pointe vers la rue à prendre ;
-//   - les trois flèches des voies en bas de l'écran (interface.js).
+//   - le bouton ↰ ou ↱ à prendre, cerclé de jaune (interface.js).
 // =========================================================
 
 import * as THREE from 'three';
@@ -18,7 +18,7 @@ import { CONFIG } from './config.js';
 import { angleDe, choisirSortie } from './virages.js';
 import { rattrapage } from './camera.js';
 
-const VOIES = [-1, 0, 1]; // gauche, milieu, droite
+const CHOIX = [-1, 0, 1]; // tourner à gauche, tout droit, tourner à droite
 
 /**
  * @param {{ graphe: Object }} ville  ce que renvoie creerVille()
@@ -31,17 +31,17 @@ export function creerGuidage(scene, ville, joueur, missions) {
   scene.add(fleche.racine);
   let destination = null;  // l'adresse visée
   let choix = null;        // l'adresse touchée sur la mini-carte (null : la plus proche)
-  let conseil = null;      // ce que montrent les flèches des voies (null dans un virage)
+  let conseil = null;      // ce que montrent les boutons ↰ ↱ (le dernier calculé hors d'un virage)
   let angleVise = joueur.objet.rotation.y; // radians : où la flèche doit pointer
   let angleFleche = angleVise;              // où elle pointe, en rattrapant angleVise en douceur
 
   return {
     /**
      * À chaque image, après les livraisons (la sacoche est à jour).
-     * @returns {{ voies: string[]|null, conseillee: string|null, choisie: string|null, cible: Object|null, destination: number }}
-     *   voies : ce que donne chaque voie au prochain carrefour (null dans un virage) ;
+     * @returns {{ sorties: string[]|null, conseillee: string|null, choisie: string|null, cible: Object|null, destination: number }}
+     *   sorties : ce que donne chaque choix (gauche, tout droit, droite) au prochain carrefour (null dans un virage) ;
      *   conseillee : la sortie qui mène à la destination (null si elle est dans cette rue, devant) ;
-     *   choisie : la sortie fixée à la ligne de verrou ; cible : l'adresse visée (pour la mini-carte) ;
+     *   choisie : la sortie fixée au point de virage (null avant) ; cible : l'adresse visée (pour la mini-carte) ;
      *   destination : sa case dans la sacoche (-1 : un dépôt)
      */
     mettreAJour(delta) {
@@ -57,7 +57,7 @@ export function creerGuidage(scene, ville, joueur, missions) {
       angleFleche += ecartAngle(angleVise, angleFleche) * rattrapage(delta, CONFIG.GUIDAGE.amorti);
       placerFleche(fleche, joueur.objet, angleFleche);
       return {
-        voies: cap ? conseil.voies : null,
+        sorties: cap ? conseil.sorties : null,
         conseillee: conseil.sortie?.sorte ?? null,
         choisie: joueur.sortie(),
         cible: destination,
@@ -93,7 +93,7 @@ function ciblesDe(missions) {
  * @param {Object[]} cibles  les adresses possibles (colis de la sacoche, ou dépôts)
  * @param {Object|null} actuelle  la destination de l'image précédente : on la garde si une autre
  *   n'est pas plus proche d'au moins GUIDAGE.margeDestination (sinon la flèche hésiterait entre deux)
- * @returns {{ cible: Object, sortie: Object|null, voies: string[] }}
+ * @returns {{ cible: Object, sortie: Object|null, sorties: string[] }}
  */
 function planifier(ville, cap, cibles, actuelle) {
   const { graphe } = ville;
@@ -110,7 +110,7 @@ function planifier(ville, cap, cibles, actuelle) {
   return {
     cible: meilleur.cible,
     sortie: meilleur.sortie,
-    voies: VOIES.map((voie) => choisirSortie(carrefour, cap.direction, voie).sorte),
+    sorties: CHOIX.map((choix) => choisirSortie(carrefour, cap.direction, choix).sorte),
   };
 }
 
@@ -156,15 +156,15 @@ function cheminsDepuis(graphe, carrefour, direction) {
     rues.get(rue).push({ depuis: noeud, rang, premiere });
     file.push({ noeud, dir, rang, premiere });
   };
-  for (const voie of VOIES) {
-    const sortie = choisirSortie(carrefour, direction, voie);
+  for (const choix of CHOIX) {
+    const sortie = choisirSortie(carrefour, direction, choix);
     ajouter(carrefour, sortie.direction, 0, sortie);
   }
   // La file grandit pendant qu'on la parcourt : chaque pas ajoute ceux du carrefour suivant.
   for (let k = 0; k < file.length; k++) {
     const { noeud, dir, rang, premiere } = file[k];
     const suivant = graphe.noeuds[noeud.voisins[dir]];
-    for (const voie of VOIES) ajouter(suivant, choisirSortie(suivant, dir, voie).direction, rang + 1, premiere);
+    for (const choix of CHOIX) ajouter(suivant, choisirSortie(suivant, dir, choix).direction, rang + 1, premiere);
   }
   return rues;
 }

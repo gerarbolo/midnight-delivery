@@ -6,10 +6,13 @@
 //   - le carrefour qu'il vient de quitter et la direction prise ;
 //   - la distance parcourue depuis ce carrefour (m) ;
 //   - sa voie : -1 à gauche, 0 au milieu, +1 à droite.
-// Il avance tout seul. Le joueur change de voie (changerVoie) : le scooter glisse
-// vers la nouvelle voie en 0,18 s, vite au début puis en ralentissant.
-// La voie occupée en passant la ligne de verrou fixe la sortie du carrefour suivant ;
-// le virage lui-même est calculé par virages.js.
+// Il avance tout seul. Deux choses indépendantes :
+//   - la voie (changerVoie), pour esquiver : le scooter glisse vers la voie voisine en 0,18 s,
+//     vite au début puis en ralentissant ;
+//   - le clignotant (tourner), pour choisir où tourner au prochain carrefour : à gauche, à droite,
+//     ou éteint (tout droit). On peut le changer autant de fois qu'on veut jusqu'au « point de
+//     virage », à l'entrée du carrefour ; il s'éteint alors, prêt pour le carrefour suivant.
+// Le virage lui-même est calculé par virages.js, depuis n'importe quelle voie.
 // Frein tenu : la vitesse baisse vite jusqu'à vitesseFrein ; lâché, elle remonte plus doucement.
 // =========================================================
 
@@ -18,7 +21,6 @@ import { creerObjet } from './chargement.js';
 import { DIRECTIONS, noeudEn } from './ville.js';
 import { creerLivreur } from './livreur.js';
 import { angleDe, choisirSortie, commencerVirage, placerDansVirage } from './virages.js';
-import { creerRepereVerrou, distanceDuVerrou } from './verrou.js';
 
 // Numéro de la voie la plus à droite (1 avec 3 voies) ; la plus à gauche est son opposé.
 const VOIE_BORD = (CONFIG.VILLE.voies - 1) / 2;
@@ -28,15 +30,13 @@ const VOIE_BORD = (CONFIG.VILLE.voies - 1) / 2;
  * @param {{ graphe: Object, dimensions: Object }} ville  ce que renvoie creerVille()
  * @param {Object} modeles  ce que renvoie chargerModeles()
  * @returns {{ objet: THREE.Group, avancer: (delta: number, freine: boolean) => void,
- *             changerVoie: (sens: number) => void, allerVoie: (voie: number) => void, sortie: () => string|null, vitesse: () => number,
- *             voie: () => number,
+ *             changerVoie: (sens: number) => void, tourner: (sens: number) => void,
+ *             clignotant: () => number, sortie: () => string|null, vitesse: () => number,
  *             situation: () => ({ rue: number, position: number }|null),
  *             cap: () => ({ noeud: Object, direction: string, distance: number }|null) }}
  */
 export function creerJoueur(scene, ville, modeles) {
   const etat = etatDeDepart(ville);
-  // Ce dont les fonctions de déplacement ont besoin, en plus de l'état.
-  const monde = { ville, repere: creerRepereVerrou(scene, ville), distanceVerrou: distanceDuVerrou(ville) };
 
   const objet = creerObjet(modeles.scooter);
   objet.name = 'joueur';
@@ -44,14 +44,14 @@ export function creerJoueur(scene, ville, modeles) {
   // D'abord tourner vers la direction (y), puis pencher autour de l'axe du scooter (z).
   objet.rotation.order = 'YXZ';
   scene.add(objet);
-  entrerDansLaRue(etat, monde);
   placer(objet, etat);
 
   return {
     objet,
     /** @param {number} sens  -1 pour la voie de gauche, +1 pour celle de droite */
-    changerVoie: (sens) => commencerGlissement(etat, etat.voie + sens),
-    allerVoie: (voie) => commencerGlissement(etat, voie), // -1, 0 ou +1, même deux voies plus loin
+    changerVoie: (sens) => commencerGlissement(etat, sens),
+    /** @param {number} sens  -1 pour tourner à gauche, +1 pour tourner à droite (voir actionnerClignotant) */
+    tourner: (sens) => actionnerClignotant(etat, sens),
     /**
      * @param {number} delta  durée de l'image en s
      * @param {boolean} freine  vrai si le joueur tient le frein
@@ -65,15 +65,16 @@ export function creerJoueur(scene, ville, modeles) {
       // du virage…) : chaque fonction avance jusqu'à la fin de son étape et rend ce qui reste à parcourir.
       let reste = etat.vitesse * delta; // m
       while (reste > 0) {
-        reste = etat.virage ? avancerDansVirage(etat, monde, reste) : avancerEnLigneDroite(etat, monde, reste);
+        reste = etat.virage ? avancerDansVirage(etat, reste) : avancerEnLigneDroite(etat, ville, reste);
       }
       placer(objet, etat);
     },
-    /** La sortie choisie au prochain carrefour ('gauche', 'toutDroit'…), ou null avant la ligne de verrou. */
+    /** Le clignotant : -1 à gauche, +1 à droite, 0 éteint (tout droit). */
+    clignotant: () => etat.clignotant,
+    /** La sortie décidée au prochain carrefour ('gauche', 'toutDroit'…), ou null avant le point de virage. */
     sortie: () => etat.sortie?.sorte ?? null,
     /** La vitesse du moment, en m/s. */
     vitesse: () => etat.vitesse,
-    voie: () => etat.voie, // la voie visée (-1 gauche, 0 milieu, +1 droite), même en plein glissement
     /**
      * La rue où roule le scooter (son numéro) et sa position dans cette rue, en m depuis
      * son carrefour de départ (rue.a), quel que soit le sens. null dans un carrefour (virage).
@@ -84,10 +85,18 @@ export function creerJoueur(scene, ville, modeles) {
   };
 }
 
-/** Lance le glissement vers une voie (-1 gauche, 0 milieu, +1 droite ; au-delà, on s'arrête au bord). */
-function commencerGlissement(etat, voulue) {
+/**
+ * Allume le clignotant pour le prochain carrefour, ou l'éteint s'il était déjà de ce côté :
+ * toucher deux fois ↰ revient à aller tout droit.
+ */
+function actionnerClignotant(etat, sens) {
+  etat.clignotant = etat.clignotant === sens ? 0 : sens;
+}
+
+/** Lance le glissement vers la voie voisine (sens -1 : gauche, +1 : droite). */
+function commencerGlissement(etat, sens) {
   if (etat.virage?.quartsDeTour === 2) return; // pendant un demi-tour, la trajectoire est fixée
-  const nouvelle = Math.max(-VOIE_BORD, Math.min(VOIE_BORD, voulue));
+  const nouvelle = Math.max(-VOIE_BORD, Math.min(VOIE_BORD, etat.voie + sens));
   if (nouvelle === etat.voie) return; // déjà sur la voie du bord
   etat.departGlissement = etat.ecartVoies; // peut-être au milieu d'un glissement : on repart d'où l'on est
   etat.voie = nouvelle;
@@ -116,45 +125,41 @@ function etatDeDepart(ville) {
     departGlissement: 0,         // ecartVoies au début du glissement
     avancement: 1,               // de 0 (début du glissement) à 1 (arrivé sur la voie)
     // Le carrefour suivant :
-    sortie: null,                // fixée à la ligne de verrou (voir choisirSortie dans virages.js)
+    clignotant: 0,               // -1 tourner à gauche, +1 à droite, 0 tout droit
+    sortie: null,                // fixée au point de virage (voir choisirSortie dans virages.js)
     virage: null,                // le virage en cours, ou null en ligne droite
   };
 }
 
-/** Le scooter vient d'entrer dans une rue : sa prochaine ligne de verrou s'allume. */
-function entrerDansLaRue(etat, monde) {
-  etat.sortie = null;
-  monde.repere.montrer(etat.noeud, etat.direction);
-}
-
 /**
- * Avance en ligne droite. La ligne de verrou fixe la sortie ; au bout de la ligne droite,
+ * Avance en ligne droite. Au point de virage (rayonVirage m avant le centre du carrefour, là où
+ * un virage commence), le clignotant fixe la sortie puis s'éteint. Au bout de la ligne droite,
  * on continue tout droit dans la rue suivante, ou on commence le virage.
  * @returns {number}  m qui restent à parcourir après la fin de la ligne droite (0 si on n'y est pas)
  */
-function avancerEnLigneDroite(etat, monde, reste) {
+function avancerEnLigneDroite(etat, ville, reste) {
+  const L = CONFIG.VILLE.longueurRue;
+  const pointDeVirage = L - CONFIG.JOUEUR.rayonVirage; // m depuis le carrefour quitté (43 m)
   const avant = etat.distance;
   etat.distance += reste;
-  if (avant < monde.distanceVerrou && etat.distance >= monde.distanceVerrou) {
-    // La voie visée compte, même si le glissement n'est pas fini (F-013, cas limite).
-    etat.sortie = choisirSortie(carrefourSuivant(etat, monde), etat.direction, etat.voie);
-    monde.repere.cacher();
+  if (avant < pointDeVirage && etat.distance >= pointDeVirage) {
+    etat.sortie = choisirSortie(carrefourSuivant(etat, ville), etat.direction, etat.clignotant);
+    etat.clignotant = 0; // un nouveau choix vaudra pour le carrefour d'après
   }
 
-  // Les virages commencent avant le centre du carrefour ; tout droit et demi-tour, au centre.
-  const L = CONFIG.VILLE.longueurRue;
+  // Les virages commencent au point de virage ; tout droit et demi-tour, au centre du carrefour.
   const tourne = etat.sortie?.sorte === 'gauche' || etat.sortie?.sorte === 'droite';
-  const finLigneDroite = tourne ? L - CONFIG.JOUEUR.rayonVirage : L;
+  const finLigneDroite = tourne ? pointDeVirage : L;
   if (etat.distance < finLigneDroite) return 0;
 
   const surplus = etat.distance - finLigneDroite;
-  const carrefour = carrefourSuivant(etat, monde);
-  // Sans sortie (impossible en partant d'un carrefour), on va où mène la voie du milieu.
+  const carrefour = carrefourSuivant(etat, ville);
+  // Sans sortie (impossible : on passe toujours le point de virage avant), tout droit si possible.
   const sortie = etat.sortie ?? choisirSortie(carrefour, etat.direction, 0);
   if (sortie.sorte === 'toutDroit') {
     etat.noeud = carrefour;
     etat.distance = 0;
-    entrerDansLaRue(etat, monde);
+    etat.sortie = null;
   } else {
     etat.virage = commencerVirage(carrefour, etat.direction, sortie, etat.ecartVoies * CONFIG.VILLE.largeurVoie);
   }
@@ -165,7 +170,7 @@ function avancerEnLigneDroite(etat, monde, reste) {
  * Avance dans le virage ; à la fin, on entre dans la rue de sortie.
  * @returns {number}  m qui restent à parcourir après la fin du virage (0 si on n'y est pas)
  */
-function avancerDansVirage(etat, monde, reste) {
+function avancerDansVirage(etat, reste) {
   const virage = etat.virage;
   virage.parcouru += reste;
   if (virage.parcouru < virage.longueur) return 0;
@@ -184,13 +189,13 @@ function avancerDansVirage(etat, monde, reste) {
     etat.distance = CONFIG.JOUEUR.rayonVirage; // le virage finit à R m du centre du carrefour
   }
   etat.virage = null;
-  entrerDansLaRue(etat, monde);
+  etat.sortie = null;
   return surplus;
 }
 
 /** Le carrefour au bout de la rue où roule le scooter. */
-function carrefourSuivant(etat, monde) {
-  return monde.ville.graphe.noeuds[etat.noeud.voisins[etat.direction]];
+function carrefourSuivant(etat, ville) {
+  return ville.graphe.noeuds[etat.noeud.voisins[etat.direction]];
 }
 
 /** Place et oriente le scooter d'après sa position sur le graphe. */

@@ -43,24 +43,25 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
 |---|---|---|---|---|---|
 | F-010 | Le scooter avance seul le long des rues (conduite sur rails) | 🔴 | ✅ | M2 | `joueur.js` (M2.1) : 12 m/s, au milieu de la route. Virages en arc en M2.3 |
-| F-011 | Le joueur change de voie en glissant le pouce gauche vers la gauche ou la droite (3 voies) | 🔴 | ✅ | M2 | Un glissement = une voie. `commandes.js` (M2.2) : seuil de 30 px, moitié gauche de l'écran, glissement de 0,18 s |
-| F-012 | Sur ordinateur, le joueur change de voie avec les flèches gauche/droite ou Q/D | 🔴 | ✅ | M2 | Pour tester. Touche gardée enfoncée = une seule voie (M2.2) |
-| F-013 | La voie occupée en passant la ligne de verrou, 10 m avant le carrefour, fixe la direction : gauche, droite, ou tout droit au milieu | 🔴 | ✅ | M2 | M2.3 : la prochaine ligne du joueur s'allume en cyan ; la voie visée compte, même en plein glissement |
-| F-014 | Après la ligne de verrou, le joueur peut encore esquiver sans changer la route choisie | 🔴 | ✅ | M2 | M2.3 : esquive possible jusque dans le virage (pas pendant un demi-tour) |
+| F-011 | Le joueur change de voie en glissant le pouce gauche vers la gauche ou la droite (3 voies), pour esquiver | 🔴 | ✅ | M2 | Un glissement = une voie. `commandes.js` (M2.2) : seuil de 30 px, moitié gauche de l'écran, glissement de 0,18 s. Depuis M5.3, la voie ne décide plus de la direction (F-013, F-019) |
+| F-012 | Sur ordinateur, le joueur tourne avec les flèches gauche/droite et change de voie avec Q/D | 🔴 | ✅ | M2 | Pour tester. Touche gardée enfoncée = une seule fois (M2.2). M5.3 : ← → deviennent les clignotants (comme ↰ ↱), Q/D restent les voies |
+| F-013 | Le clignotant fixe la direction au point de virage, à l'entrée du carrefour : à gauche, à droite, ou tout droit s'il est éteint | 🔴 | ✅ | M2 | M5.3 : remplace la ligne de verrou de M2.3 (la voie occupée 10 m avant le carrefour), jugée « vraiment compliquée » aux essais. Point de virage : 7 m avant le centre du carrefour, là où un virage commence |
+| F-014 | Changer de voie pour esquiver ne change jamais la route choisie | 🔴 | ✅ | M2 | M2.3 : esquive possible jusque dans le virage (pas pendant un demi-tour). M5.3 : on tourne depuis n'importe quelle voie |
 | F-015 | Le demi-tour n'existe qu'en bord de ville : un virage raté coûte un détour | 🔴 | ✅ | M2 | M2.3 : demi-cercle au centre du carrefour, quand ni la rue choisie ni la rue tout droit n'existent |
 | F-016 | La caméra suit le scooter de derrière (3e personne) et accompagne les virages en douceur | 🔴 | ✅ | M2 | Voir `Docs/Design/reference-camera-3e-personne.jpg`. `camera.js` (M2.1) : basse, angle amorti en 0,4 s ; virages en arc depuis M2.3. Réglages validés sur téléphone (M2.4) |
 | F-017 | Le joueur freine en maintenant le bouton de droite (flèche bas ou S) | 🟠 | 🚧 | M2 | M2.4 : clavier fait ; sur téléphone, zone provisoire (un doigt posé sur la moitié droite) en attendant le bouton tactile de M4 |
-| F-019 | Le joueur touche une des 3 flèches en bas de l'écran pour choisir où tourner : le scooter va tout seul dans la voie de cette flèche | 🔴 | ✅ | M5 | Ajoutée le 10 déc. après les premiers essais : « on ne comprend pas trop comment ça marche ». Agit dès que le doigt se pose ; la flèche de la voie visée se remplit de cyan ; après la ligne de verrou, les flèches estompées ne répondent plus. Le glissement (F-011) reste pour esquiver |
+| F-019 | Deux clignotants sous les pouces, ↰ en bas à gauche et ↱ en bas à droite : les toucher choisit où tourner au prochain carrefour | 🔴 | ✅ | M5 | Ajoutée le 10 déc. après les premiers essais (« on ne comprend pas trop comment ça marche », puis « on veut avoir la main totale sur la direction »). Agit dès que le doigt se pose ; retoucher le même l'éteint (tout droit) ; on change d'avis autant qu'on veut jusqu'au point de virage ; il s'éteint après, et on peut choisir le carrefour suivant aussitôt, même en plein virage. Le conseillé est cerclé de jaune, l'allumé clignote en cyan, un côté sans rue s'efface |
 | F-018 | Le joueur déclenche le turbo (bouton à droite, flèche haut ou Z) qui accélère le scooter | 🟡 | 📝 | M7 | Jauge : F-055 |
 
-### F-013 — Verrou de virage
-- **En tant que** joueur **je veux** que ma direction au carrefour soit fixée 10 m avant **afin de** ne pas tourner par erreur en esquivant une voiture.
+### F-013 — Choix de la direction (clignotants)
+- **En tant que** joueur **je veux** choisir où tourner sans que ma voie compte **afin de** garder la main sur ma route, et d'esquiver sans tourner par erreur.
 - **Critères d'acceptation** :
-  - [x] Une ligne au sol est visible 10 m avant chaque carrefour.
-  - [x] Voie de gauche en la passant = tourner à gauche ; droite = à droite ; milieu = tout droit.
-  - [x] Changer de voie après la ligne ne modifie plus la direction.
-  - [x] Si la direction choisie n'existe pas (rue absente en bord de ville), le scooter va tout droit, ou fait demi-tour s'il n'y a pas d'autre rue.
-- **Cas limites** : glissement pendant le passage exact de la ligne ; carrefour en T ; coin de la ville.
+  - [x] ↰ allume le clignotant gauche, ↱ le droit ; retoucher le même l'éteint (tout droit).
+  - [x] On peut changer d'avis autant de fois qu'on veut jusqu'au point de virage, à l'entrée du carrefour ; le dernier choix décide.
+  - [x] Le clignotant s'éteint au point de virage ; un nouveau choix vaut pour le carrefour suivant, même touché en plein virage (droite, droite = deux virages à droite).
+  - [x] On tourne depuis n'importe quelle voie, et changer de voie ne modifie jamais la direction.
+  - [x] Si la direction choisie n'existe pas (rue absente en bord de ville), le scooter va tout droit, ou fait demi-tour s'il n'y a pas d'autre rue ; le clignotant de ce côté est effacé et ne répond plus.
+- **Cas limites** : toucher juste avant ou juste après le point de virage ; carrefour en T ; coin de la ville.
 
 ## Ville
 | ID | Fonctionnalité | Priorité | Statut | Milestone | Notes |
@@ -116,7 +117,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-063 | En haut à droite : une mini-carte (rues, dépôts, adresses, scooter) | 🔴 | ✅ | M4 | Fait en M4.3 : 140 px, tourne avec le scooter (choix du développeur), 250 m autour ; un colis plus loin reste collé au bord |
 | F-064 | Une flèche au-dessus du scooter indique la direction à prendre | 🔴 | ✅ | M4 | Fait en M4.2 : vers l'adresse la plus proche en suivant les rues (le dépôt si la sacoche est vide) ; sa case de sacoche est agrandie |
 | F-065 | Un choc affiche « -5 s » en rose | 🔴 | ✅ | M3 | Fait en M3.4, sous l'heure |
-| F-066 | À l'approche d'un carrefour, trois flèches en bas au centre montrent où mène chaque voie ; celle conseillée est en jaune | 🟠 | ✅ | M4 | Fait en M4.2 : chaque flèche montre la vraie sortie de sa voie (demi-tour au bord de la ville) ; visibles en ligne droite, cachées dans les virages |
+| F-066 | À l'approche d'un carrefour, le clignotant qui mène à la destination est cerclé de jaune | 🟠 | ✅ | M4 | Fait en M4.2 avec trois flèches de voies en bas au centre ; depuis M5.3, ce sont les clignotants ↰ ↱ (F-019) qui le montrent ; aucun n'est cerclé quand il faut aller tout droit (la flèche cyan au-dessus du scooter le montre) |
 | F-067 | En bas à droite : bouton frein, puis bouton turbo avec sa jauge | 🟠 | ✅ | M4 | Frein fait en M4.1 (64 px) ; turbo ajouté en M7 |
 | F-068 | Les points gagnés apparaissent brièvement à l'écran (+100, Frôlé ! +10, x2) | 🟡 | 📝 | M6 | |
 
@@ -153,7 +154,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 |---|---|---|---|---|---|
 | F-100 | Le jeu s'ouvre dans le navigateur d'un téléphone Android ou iPhone par un lien https (GitHub Pages) | 🔴 | ✅ | M0 | https://gerarbolo.github.io/midnight-delivery/ (vérifié le 9 déc.) |
 | F-101 | Le jeu reste fluide sur un téléphone de milieu de gamme (viser 60 images/s, jamais sous 30) | 🔴 | 🚧 | M1 | Vérifié à chaque milestone. Fin de M1 : Android 60, iPhone 30 images/s (ville seule) |
-| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | ✅ | M2 | Changer de voie (M2.2), frein (M2.4), pause Échap ou P (M4.1) |
+| F-102 | Le jeu se joue aussi sur ordinateur au clavier, pour tester | 🔴 | ✅ | M2 | Changer de voie (M2.2, Q/D), frein (M2.4), pause Échap ou P (M4.1), tourner ← → (M5.3) |
 | F-103 | Le jeu s'installe sur l'écran d'accueil (PWA) et s'ouvre en plein écran paysage | 🟠 | 🚧 | M5 | M5.2 : manifest et icônes faits, installable selon Chrome ; à essayer sur Android et iPhone |
 | F-104 | L'interface évite l'encoche et les bords arrondis de l'écran | 🟠 | ✅ | M5 | `viewport-fit=cover` et marges `env(safe-area-inset-…)` sur le HUD, la mini-carte et les écrans |
 | F-105 | Une fois installé, le jeu fonctionne sans connexion | 🟡 | 📝 | M8 | |
@@ -167,7 +168,7 @@ Les identifiants sont rangés par dizaine selon le thème (F-0xx partie, F-01x c
 | F-110 | Chaque colis a un symbole (● ▲ ■) en plus de sa couleur, sur la sacoche, la mini-carte et les colonnes de lumière | 🟠 | ✅ | M4 | Aide aux daltoniens, décidée le 9 déc. Colonnes (M3.1), sacoche (M4.1) et mini-carte (M4.3) : formes dessinées par `symboles.js` |
 | F-111 | Les boutons tactiles font au moins 48 px et les textes restent lisibles en plein jeu | 🟠 | ✅ | M4 | Fait en M4.1 : pause 48 px, frein 64 px ; textes du HUD de 13 px au moins, avec une ombre |
 | F-112 | Les réglages (son, vibrations) sont mémorisés sur le téléphone | 🟡 | 📝 | M8 | |
-| F-113 | Des bulles d'aide guident la toute première partie (glisser, verrou, sacoche) | ⚪ | 📝 | — | Non retenu le 9 déc. ; les règles en 3 lignes suffisent pour l'instant |
+| F-113 | Des bulles d'aide guident la toute première partie (tourner, esquiver, sacoche) | ⚪ | 📝 | — | Non retenu le 9 déc. ; les règles en 3 lignes suffisent pour l'instant |
 
 ---
 

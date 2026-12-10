@@ -72,15 +72,17 @@
     </div>
     <!-- En haut à droite : la mini-carte, dessinée par js/minicarte.js. Toucher un colis le choisit. -->
     <canvas id="mini-carte"></canvas>
-    <!-- En bas au centre : où mène chaque voie au prochain carrefour (gauche, milieu, droite).
-         interface.js dessine chaque flèche (le tracé <path>) selon ce qu'elle annonce.
-         Ce sont des boutons : en toucher un envoie le scooter dans cette voie (commandes.js). -->
-    <div id="fleches-voies" hidden>
-      <button type="button"><svg viewBox="0 0 24 24"><path></path></svg></button>
-      <button type="button"><svg viewBox="0 0 24 24"><path></path></svg></button>
-      <button type="button"><svg viewBox="0 0 24 24"><path></path></svg></button>
-    </div>
-    <!-- En bas à droite : le frein, à portée du pouce droit (le turbo s'ajoutera en M7). -->
+    <!-- Sous les pouces : les clignotants ↰ (en bas à gauche) et ↱ (en bas à droite), pour tourner
+         au prochain carrefour (commandes.js). Flèches dessinées en SVG dans un carré de 24 × 24
+         (« M » = aller à, « V »/« H »/« L » = ligne, « Q » = courbe) plutôt qu'écrites :
+         les caractères ↰ ↱ manquent dans certaines polices de téléphone. -->
+    <button id="bouton-gauche" class="clignotant" type="button">
+      <svg viewBox="0 0 24 24"><path d="M15 21 V12 Q15 8 11 8 H5 M9 4 L5 8 L9 12"></path></svg>
+    </button>
+    <button id="bouton-droite" class="clignotant" type="button">
+      <svg viewBox="0 0 24 24"><path d="M9 21 V12 Q9 8 13 8 H19 M15 4 L19 8 L15 12"></path></svg>
+    </button>
+    <!-- À droite, au-dessus de ↱ : le frein, à portée du pouce droit (le turbo s'ajoutera en M7). -->
     <button id="bouton-frein" type="button"></button>
     <!-- « -5 s » après un choc : il monte et s'efface. -->
     <p id="annonce-choc"></p>

@@ -15,7 +15,7 @@ export const TEXTES = {
     titre: ['Midnight', 'Delivery'],
     accroche: 'La ville dort. Les colis n\'attendent pas.',
     regles: [
-      'Touche une flèche en bas pour choisir où tourner. Glisse le pouce (ou ← →) pour esquiver.',
+      'Touche une flèche sous ton pouce pour tourner au prochain carrefour. Glisse le pouce pour esquiver.',
       'Passe devant le dépôt ◆ pour charger 3 colis, puis devant leurs adresses ● ▲ ■.',
       'Livre un maximum de colis avant minuit. Chaque choc coûte 5 secondes.',
     ],
@@ -29,13 +29,8 @@ export const TEXTES = {
     vue: (dessus) => `Vue : ${dessus ? 'dessus' : 'joueur'} (touche V pour changer)`,
     vitesse: (kmh) => `${kmh} km/h · frein : flèche bas, S, ou le bouton FREIN · pause : Échap ou P`,
     essais: (liste) => `Réglages d'essai : ${liste.join(', ')}`,
-    // La sortie fixée à la ligne de verrou (null : la ligne cyan n'est pas encore passée)
-    sortie: (sorte) => `Prochain carrefour : ${{
-      gauche: 'à gauche',
-      toutDroit: 'tout droit',
-      droite: 'à droite',
-      demiTour: 'demi-tour',
-    }[sorte] ?? 'choisir sa voie avant la ligne cyan'}`,
+    // Le clignotant du joueur (-1, 0, +1) : où il tournera au prochain carrefour
+    clignotant: (sens) => `Clignotant : ${['à gauche', 'éteint (tout droit)', 'à droite'][sens + 1]} · tourner : ← →, esquiver : Q D`,
   },
 
   // Le HUD, par-dessus la 3D (M4.1)
@@ -51,6 +46,8 @@ export const TEXTES = {
     choc: (secondes) => `-${secondes} s`, // après un choc (F-065)
     frein: 'FREIN',
     pause: 'Pause', // lu par les lecteurs d'écran : le bouton ne montre que deux barres
+    gauche: 'Tourner à gauche au prochain carrefour', // lus par les lecteurs d'écran : ↰ et ↱ sont dessinés
+    droite: 'Tourner à droite au prochain carrefour',
   },
 
   // Le record (F-051, F-056), sur l'accueil et le résultat

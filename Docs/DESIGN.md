@@ -45,7 +45,6 @@ Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été *
 | `--brouillard` | `#0D1730` | Brouillard (à ajuster en 3D pour la profondeur) |
 | `--asphalte` | `#263449` | Routes, panneaux du HUD |
 | `--marquage` | `#8A97AB` | Tirets entre les voies |
-| `--verrou` | `#8A97AB` | Lignes de verrou au sol, discrètes comme les tirets (M2.3 ; d'abord `#D5DEEA` en M1.1). La prochaine ligne du joueur s'allume en plus en `--joueur`, 1,2 m d'épaisseur |
 | `--rue-carte` | `#4A5A75` | Rues de la mini-carte : l'asphalte éclairci pour ressortir sur la nuit (M4.3) |
 | `--trottoir` | `#3B475C` | Trottoirs et pâtés de maisons, un peu plus clairs que l'asphalte (choisie en M1.1, à confirmer) |
 | `--poteau` | `#2A3242` | Poteaux des réverbères (choisie en M1.3, à confirmer) |
@@ -98,13 +97,15 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 │                                                    │carte   │ │
 │                          ⬆ (flèche 3D)             └────────┘ │
 │                         🛵                                    │
-│  ← glisser →                                                  │
-│  (moitié gauche)        [↰][↑][↱]          [TURBO]  [FREIN]  │
+│  ← glisser →                                [TURBO] [FREIN]  │
+│ ┌────┐  (moitié gauche)                              ┌────┐  │
+│ │ ↰  │                                               │ ↱  │  │
+│ └────┘                                               └────┘  │
 └──────────────────────────────────────────────────────────────┘
 ```
-- **Moitié gauche** : zone de glissement invisible (aucun bouton), pour esquiver.
-- **Bas au centre** : les flèches des voies, des boutons qu'on touche pour choisir où tourner.
-- **Bas à droite** : turbo (au-dessus ou à gauche) et frein, à portée du pouce droit.
+- **Moitié gauche** : zone de glissement invisible, pour esquiver.
+- **Sous les pouces** : les clignotants ↰ (en bas à gauche) et ↱ (en bas à droite), pour choisir où tourner (M5.3).
+- **À droite, au-dessus de ↱** : frein (et turbo plus tard), à portée du pouce droit.
 
 ## Composants
 
@@ -125,12 +126,14 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - La destination du guidage : symbole 1,4 fois plus grand, cerclé de blanc `--texte`, dessiné par-dessus les autres.
 - Toucher un symbole (à moins de 24 px) le choisit comme destination.
 
-### Flèches de carrefour
-- Trois flèches en bas au centre, une par voie. Ce sont des **boutons** (F-019) : 64 × 56 px, coins arrondis de 14 px, fond `--panneau`, écart 14 px ; flèche de 34 px, trait de 2,6 aux bouts arrondis. Toucher une flèche envoie le scooter dans sa voie ; le bouton s'enfonce sous le doigt (93 %). Chacune montre où **mène vraiment** sa voie au prochain carrefour (↰ gauche, ↑ tout droit, ↱ droite, ⤺ demi-tour). Au bord de la ville, une voie dont la direction n'existe pas montre la sortie qu'elle donne à la place (tout droit, ou demi-tour) : aucune flèche n'est jamais absente.
-- Visibles en permanence en ligne droite (avec des rues de 50 m, on approche toujours d'un carrefour), cachées dans les virages.
-- Flèche conseillée en jaune `--colis-1`, cerclée de jaune (bord de 2 px) ; les autres en `--texte-2`. La flèche de la voie visée par le scooter a un fond cyan (`--joueur` à 30 %) : on voit tout de suite que le toucher a compté. Aucune n'est conseillée quand la destination est devant, dans la rue où l'on roule.
-- Après la ligne de verrou : la flèche de la sortie choisie reste allumée, les autres s'estompent (opacité 25 %) et ne répondent plus au doigt.
-- Dessinées en SVG (`TRACES` dans `interface.js`) plutôt qu'en caractères : ↰ ↱ manquent dans certaines polices de téléphone.
+### Clignotants ↰ ↱ (F-019, M5.3)
+- Deux boutons sous les pouces : ↰ en bas à gauche, ↱ en bas à droite, à 20 px des bords (plus les zones sûres). 84 × 72 px, coins arrondis de 18 px, fond `--panneau`, bord de 3 px ; flèche de 44 px en SVG, trait de 2,6 aux bouts arrondis. Le bouton FREIN est centré au-dessus de ↱, 14 px plus haut.
+- Toucher : le clignotant de ce côté s'allume pour le prochain carrefour ; retoucher le même l'éteint (tout droit). Le bouton s'enfonce sous le doigt (93 %).
+- **Allumé** : il clignote comme un clignotant de scooter, 0,4 s plein cyan (`--joueur`, flèche `--nuit`), 0,4 s fond normal avec flèche cyan, sans fondu.
+- **Conseillé** (le virage qui mène à la destination) : flèche et bord en jaune `--colis-1`. Aucun n'est conseillé quand il faut aller tout droit : la flèche cyan au-dessus du scooter le montre.
+- **Effacé** (opacité 25 %, ne répond plus) : pas de rue de ce côté au prochain carrefour (bord de la ville).
+- Pendant un virage ou une fois la sortie décidée, ni effacé ni conseillé : le carrefour suivant n'est pas encore connu.
+- Dessinés en SVG dans `index.html` plutôt qu'écrits : ↰ ↱ manquent dans certaines polices de téléphone (et ne sont pas utilisés dans les textes).
 
 ### Flèche de guidage (3D)
 - Flèche plate cyan (`--joueur`) de 1,1 m, à 2,4 m du sol (au-dessus du casque) et 1,2 m devant le scooter, orientée vers la prochaine rue à prendre (vers l'avant si la destination est devant). Relevée de ~50° vers la caméra : à plat, vue de derrière, elle disparaîtrait.

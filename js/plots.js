@@ -46,7 +46,7 @@ export function creerPlots(scene, ville) {
 
 /**
  * Tire les rues en chantier et aligne leurs plots, centrés sur le milieu de la rue :
- * ils restent loin des lignes de verrou des deux sens (le choix au carrefour n'est pas gêné).
+ * ils restent loin des carrefours (on ne les découvre pas en sortant d'un virage).
  * La rue de départ du joueur n'a jamais de chantier : il y roule sur la voie du milieu.
  */
 function placerPlots(ville) {

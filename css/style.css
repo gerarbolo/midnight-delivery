@@ -162,45 +162,45 @@ body {
 /* La destination du guidage : contour plus épais, case un peu agrandie. */
 .case.chargee.destination { border-width: 5px; transform: scale(1.1); }
 
-/* --- En bas au centre : les flèches des voies (guidage) --- */
-#fleches-voies {
+/* --- Sous les pouces : les clignotants ↰ et ↱ (F-019) ---
+   Toutes les règles commencent par « #hud » : sinon « #hud button » (plus précise) l'emporterait
+   sur leur couleur, leur bord et pointer-events. */
+#hud .clignotant {
   position: absolute;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 14px;
-}
-#fleches-voies[hidden] { display: none; }
-/* Chaque flèche est un bouton qu'on touche (64 × 56 px : bien plus grand que le doigt). */
-#fleches-voies button {
+  bottom: calc(20px + env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 56px;
+  width: 84px;
+  height: 72px;
   padding: 0;
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--panneau);
-  border: 2px solid transparent;
-  color: var(--texte-2);
-  touch-action: none;
+  border: 3px solid transparent;
+  color: var(--texte);
+  touch-action: none; /* le doigt peut rester posé sans que le navigateur s'en serve */
 }
-#fleches-voies button:active { transform: scale(0.93); } /* il s'enfonce sous le doigt */
-/* La voie où va le scooter : fond cyan (la couleur du joueur), pour voir que le toucher a compté. */
-#fleches-voies .actuelle { background: rgba(77, 227, 220, 0.3); } /* --joueur (cyan) à 30 % */
-#fleches-voies svg { width: 34px; height: 34px; }
-#fleches-voies path {
+#bouton-gauche { left: calc(20px + env(safe-area-inset-left)); }
+#bouton-droite { right: calc(20px + env(safe-area-inset-right)); }
+#hud .clignotant:active { transform: scale(0.93); } /* il s'enfonce sous le doigt */
+#hud .clignotant svg { width: 44px; height: 44px; }
+#hud .clignotant path {
   fill: none;
   stroke: currentColor; /* la couleur de la flèche, donnée par « color » */
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Jaune, cerclé de jaune : la flèche qui mène à la destination. */
-#fleches-voies .conseillee { color: var(--colis-1); border-color: var(--colis-1); }
-/* Après la ligne de verrou, la sortie est décidée : les autres flèches s'effacent et ne répondent
-   plus au doigt (il passe au travers, vers le jeu). */
-#fleches-voies .estompee { opacity: 0.25; pointer-events: none; }
+/* Cerclé de jaune : le virage qui mène à la destination. */
+#hud .clignotant.conseille { color: var(--colis-1); border-color: var(--colis-1); }
+/* Allumé : il clignote en cyan (la couleur du joueur), comme un clignotant de scooter. */
+#hud .clignotant.choisi { animation: clignoter 0.8s steps(1) infinite; }
+/* « steps(1) » : chaque moitié garde ses couleurs, sans fondu (allumé 0,4 s, éteint 0,4 s). */
+@keyframes clignoter {
+  0%  { background: var(--joueur); color: var(--nuit); }
+  50% { background: var(--panneau); color: var(--joueur); }
+}
+/* Ce côté ne mène nulle part au prochain carrefour (bord de la ville) : effacé, il ne répond plus. */
+#hud .clignotant.inutile { opacity: 0.25; pointer-events: none; }
 
 /* --- En haut à droite : la mini-carte (sa taille est réglée par minicarte.js, CONFIG.MINICARTE) --- */
 #mini-carte {
@@ -227,11 +227,12 @@ body {
 #hud-score-titre { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--texte-2); }
 #hud-score-valeur { font-size: 28px; line-height: 1.1; color: var(--texte); }
 
-/* --- En bas à droite : le frein, 64 px, rouge quand il est tenu --- */
+/* --- À droite, au-dessus de ↱ : le frein, 64 px, rouge quand il est tenu --- */
+/* Centré sur ↱ (84 × 72 px, à 20 px du bord) et 14 px au-dessus : 20 + 72 + 14 = 106 px du bas. */
 #bouton-frein {
   position: absolute;
-  right: calc(24px + env(safe-area-inset-right));
-  bottom: calc(24px + env(safe-area-inset-bottom));
+  right: calc(30px + env(safe-area-inset-right));
+  bottom: calc(106px + env(safe-area-inset-bottom));
   width: 64px;
   height: 64px;
   border-radius: 50%;

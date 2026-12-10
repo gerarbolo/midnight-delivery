@@ -23,7 +23,6 @@ import { creerMissions } from './missions.js';
 import { creerGuidage } from './guidage.js';
 import { creerChrono } from './chrono.js';
 import { creerCameraJoueur } from './camera.js';
-import { VOIES_DES_FLECHES } from './commandes.js';
 
 /**
  * Le décor, créé une fois au chargement.
@@ -99,7 +98,8 @@ export function avancerPartie(partie, delta, intentions, freine) {
   for (const intention of intentions) {
     if (intention === 'voieGauche') joueur.changerVoie(-1);
     if (intention === 'voieDroite') joueur.changerVoie(+1);
-    if (intention in VOIES_DES_FLECHES) joueur.allerVoie(VOIES_DES_FLECHES[intention]);
+    if (intention === 'tournerGauche') joueur.tourner(-1);
+    if (intention === 'tournerDroite') joueur.tourner(+1);
   }
   joueur.avancer(delta, freine);
   trafic.avancer(delta, joueur.objet);

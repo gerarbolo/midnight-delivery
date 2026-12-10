@@ -2,24 +2,23 @@
 // commandes.js — traduit le doigt et le clavier en « intentions » (F-011, F-012).
 //
 // Le reste du jeu ne sait pas si le joueur a glissé le pouce ou appuyé sur
-// une touche : il reçoit seulement des intentions ('voieGauche', 'voieDroite', 'flecheGauche'…,
-// 'pause'), et sait si le frein est tenu.
-//   - Téléphone : toucher une des 3 flèches en bas au centre : le scooter va dans cette voie,
-//     donc il prendra cette direction au carrefour. Glisser le pouce vers la gauche ou la droite
-//     sur la MOITIÉ GAUCHE de l'écran : une voie de côté, pour esquiver. Un glissement = une voie :
-//     il faut lever le doigt pour changer encore.
-//     Bouton FREIN (en bas à droite) tenu : frein. Bouton pause (en haut à gauche).
-//   - Ordinateur : flèches gauche / droite, ou Q / D. Garder la touche enfoncée
-//     ne change qu'une fois de voie. Flèche bas ou S, tenue : frein. Échap ou P : pause.
+// une touche : il reçoit seulement des intentions ('tournerGauche', 'tournerDroite', 'voieGauche',
+// 'voieDroite', 'pause'), et sait si le frein est tenu.
+//   - Téléphone : bouton ↰ (en bas à gauche) ou ↱ (en bas à droite) : clignotant pour tourner
+//     au prochain carrefour. Glisser le pouce vers la gauche ou la droite sur la MOITIÉ GAUCHE
+//     de l'écran : une voie de côté, pour esquiver. Un glissement = une voie : il faut lever
+//     le doigt pour changer encore. Bouton FREIN (au-dessus de ↱) tenu : frein. Bouton pause (en haut à gauche).
+//   - Ordinateur : flèches gauche / droite pour tourner, Q / D pour changer de voie. Garder la
+//     touche enfoncée ne compte qu'une fois. Flèche bas ou S, tenue : frein. Échap ou P : pause.
 // =========================================================
 
 import { CONFIG } from './config.js';
 
 const TOUCHES = {
-  ArrowLeft: 'voieGauche',
+  ArrowLeft: 'tournerGauche',
+  ArrowRight: 'tournerDroite',
   q: 'voieGauche',
   Q: 'voieGauche',
-  ArrowRight: 'voieDroite',
   d: 'voieDroite',
   D: 'voieDroite',
 };
@@ -28,15 +27,11 @@ const TOUCHES = {
 const TOUCHES_FREIN = ['arrowdown', 's'];
 const TOUCHES_PAUSE = ['escape', 'p'];
 
-// Les 3 flèches des voies, de gauche à droite : l'intention de chacune et la voie où elle mène
-// (-1 gauche, 0 milieu, +1 droite). Lu aussi par partie.js.
-export const VOIES_DES_FLECHES = { flecheGauche: -1, flecheMilieu: 0, flecheDroite: +1 };
-
 /**
  * Commence à écouter le doigt et le clavier.
  * @param {HTMLElement} zone  l'élément qu'on touche pour jouer (le canvas)
- * @param {{ frein: HTMLElement, pause: HTMLElement, fleches: HTMLElement[] }} boutons  le bouton frein,
- *   le bouton pause et les 3 flèches des voies du HUD (de gauche à droite)
+ * @param {{ frein: HTMLElement, pause: HTMLElement, gauche: HTMLElement, droite: HTMLElement }} boutons
+ *   les boutons du HUD : frein, pause, ↰ (tourner à gauche) et ↱ (tourner à droite)
  *   (les boutons des écrans, Reprendre compris, sont écoutés par ecrans.js)
  * @returns {{ prendre: () => string[], freine: () => boolean }}  prendre() rend les intentions
  *   arrivées depuis l'image précédente, dans l'ordre, puis vide la liste ; freine() dit si
@@ -45,7 +40,7 @@ export const VOIES_DES_FLECHES = { flecheGauche: -1, flecheMilieu: 0, flecheDroi
 export function creerCommandes(zone, boutons) {
   // Ce que notent les écouteurs, et que le jeu vient lire à chaque image.
   const notes = {
-    intentions: [],         // 'voieGauche' ou 'voieDroite', dans l'ordre d'arrivée
+    intentions: [],         // 'tournerGauche', 'voieDroite'…, dans l'ordre d'arrivée
     doigtsFrein: new Set(), // pointerId des doigts posés sur le bouton frein
     touchesFrein: new Set(), // touches de frein enfoncées
   };
@@ -99,19 +94,18 @@ function ecouterDoigts(zone, notes) {
 /**
  * Les boutons du HUD. Le frein agit dès que le doigt se pose (pointerdown) et tant qu'il reste
  * posé, même s'il glisse hors du bouton : on le lâche en levant le doigt (écouté dans ecouterDoigts).
- * Une flèche agit aussi dès que le doigt se pose : c'est plus rapide qu'un « click », qui attend
+ * ↰ et ↱ agissent aussi dès que le doigt se pose : c'est plus rapide qu'un « click », qui attend
  * le doigt levé.
  */
-function ecouterBoutons({ frein, pause, fleches }, notes) {
+function ecouterBoutons({ frein, pause, gauche, droite }, notes) {
   frein.addEventListener('pointerdown', (e) => notes.doigtsFrein.add(e.pointerId));
-  Object.keys(VOIES_DES_FLECHES).forEach((intention, k) => {
-    fleches[k].addEventListener('pointerdown', () => notes.intentions.push(intention));
-  });
+  gauche.addEventListener('pointerdown', () => notes.intentions.push('tournerGauche'));
+  droite.addEventListener('pointerdown', () => notes.intentions.push('tournerDroite'));
   // « click » : au doigt comme à la souris, et seulement si le doigt est levé sur le bouton.
   pause.addEventListener('click', () => notes.intentions.push('pause'));
 }
 
-/** Le clavier : flèches et Q / D pour changer de voie, flèche bas ou S tenue pour freiner, Échap ou P : pause. */
+/** Le clavier : flèches pour tourner, Q / D pour changer de voie, flèche bas ou S tenue pour freiner, Échap ou P : pause. */
 function ecouterClavier(notes) {
   window.addEventListener('keydown', (e) => {
     const nom = e.key.toLowerCase();

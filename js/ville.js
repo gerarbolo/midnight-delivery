@@ -206,17 +206,13 @@ function creerDalle(xMin, xMax, zMin, zMax) {
 }
 
 /**
- * Les marquages de toutes les rues, fusionnés en un seul objet :
- *   - des tirets entre les voies ;
- *   - une ligne de verrou en travers de la rue, distanceVerrou mètres avant
- *     le bord de chaque carrefour (une à chaque bout, pour les deux sens).
+ * Les marquages de toutes les rues, fusionnés en un seul objet : des tirets entre les voies.
  * Ils sont posés juste au-dessus de l'asphalte et ignorent l'éclairage, pour rester lisibles la nuit.
  */
 function creerMarquages(ville) {
   const V = CONFIG.VILLE;
   const demiRoute = ville.dimensions.largeurRoute / 2;
   const couleurTiret = new THREE.Color(CONFIG.COULEURS.marquage);
-  const couleurVerrou = new THREE.Color(CONFIG.COULEURS.verrou);
   const positions = [];
   const couleurs = [];
 
@@ -237,11 +233,6 @@ function creerMarquages(ville) {
         ajouter(u, u + V.longueurTiret, v - V.largeurLigne / 2, v + V.largeurLigne / 2, couleurTiret);
       }
     }
-
-    // Lignes de verrou : en roulant vers b, on franchit celle qui est proche de b, et inversement.
-    const e = V.epaisseurVerrou;
-    ajouter(fin - V.distanceVerrou - e / 2, fin - V.distanceVerrou + e / 2, -demiRoute, demiRoute, couleurVerrou);
-    ajouter(debut + V.distanceVerrou - e / 2, debut + V.distanceVerrou + e / 2, -demiRoute, demiRoute, couleurVerrou);
   }
 
   const geometrie = new THREE.BufferGeometry();

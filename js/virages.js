@@ -1,12 +1,12 @@
 // =========================================================
 // virages.js — ce que fait le scooter à un carrefour (F-013, F-015).
 //
-// 1. À la ligne de verrou, la voie du joueur fixe la « sortie » :
-//    voie de gauche = à gauche, milieu = tout droit, droite = à droite.
+// 1. Au point de virage, le clignotant du joueur fixe la « sortie » :
+//    à gauche, tout droit (clignotant éteint) ou à droite.
 //    Si cette rue n'existe pas (bord de ville) : tout droit, et sinon demi-tour.
 // 2. Au carrefour, le scooter tourne en suivant un arc de cercle autour d'un
 //    point fixe, le « pivot ». Sa voie est gardée pendant le virage : la voie
-//    intérieure tourne serré, l'extérieure large.
+//    intérieure tourne serré, l'extérieure large. On peut donc tourner depuis n'importe quelle voie.
 //
 // Repère : un angle de 0 regarde vers le sud (+z), π/2 vers l'est (+x).
 // Tourner à gauche fait monter l'angle, tourner à droite le fait baisser.
@@ -26,17 +26,17 @@ export function angleDe(direction) {
 }
 
 /**
- * La sortie décidée en passant la ligne de verrou.
+ * La sortie que donne un choix au carrefour.
  * @param {Object} carrefour  le carrefour où l'on arrive
  * @param {string} direction  la direction dans laquelle on y arrive
- * @param {number} voie  -1 gauche, 0 milieu, +1 droite
+ * @param {number} choix  -1 tourner à gauche, 0 tout droit, +1 tourner à droite
  * @returns {{ sorte: 'toutDroit'|'gauche'|'droite'|'demiTour', direction: string }}
  */
-export function choisirSortie(carrefour, direction, voie) {
+export function choisirSortie(carrefour, direction, choix) {
   const index = TOUR.indexOf(direction);
-  const voulue = TOUR[(index + Math.sign(voie) + 4) % 4]; // un quart de tour à gauche (-1) ou à droite (+1)
+  const voulue = TOUR[(index + Math.sign(choix) + 4) % 4]; // un quart de tour à gauche (-1) ou à droite (+1)
   if (carrefour.voisins[voulue] !== null) {
-    const sorte = voie < 0 ? 'gauche' : voie > 0 ? 'droite' : 'toutDroit';
+    const sorte = choix < 0 ? 'gauche' : choix > 0 ? 'droite' : 'toutDroit';
     return { sorte, direction: voulue };
   }
   if (carrefour.voisins[direction] !== null) return { sorte: 'toutDroit', direction };

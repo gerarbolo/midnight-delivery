@@ -57,7 +57,7 @@ function legende(joueur, vueDessus, reglagesEssayes) {
   const kmh = Math.round(joueur.vitesse() * 3.6); // 1 m/s = 3,6 km/h
   const lignes = [
     TEXTES.infos.vitesse(kmh),
-    TEXTES.infos.sortie(joueur.sortie()),
+    TEXTES.infos.clignotant(joueur.clignotant()),
     TEXTES.infos.vue(vueDessus.active()),
   ];
   if (reglagesEssayes.length > 0) lignes.push(TEXTES.infos.essais(reglagesEssayes));
@@ -79,7 +79,7 @@ function jouer(delta, jeu) {
   hud.afficher({
     heure: chrono.heure(), partRestante: chrono.partRestante(),
     score: missions.score(), sacoche: missions.sacoche(), freine: commandes.freine(), guidage: partie.conseil,
-    voie: joueur.voie(),
+    clignotant: joueur.clignotant(),
   });
   miniCarte.dessiner(joueur.objet, missions.sacoche(), missions.depots(), partie.conseil.cible);
   if (finie) finirPartie(jeu);
@@ -147,7 +147,7 @@ async function demarrer() {
   jeu.modeles = await chargerModeles((charges, total) => jeu.ecrans.progression(charges / total));
   jeu.monde = creerMonde(scene, jeu.modeles);
   jeu.commandes = creerCommandes(canvas, { frein: el('bouton-frein'), pause: el('bouton-pause'),
-    fleches: [...document.querySelectorAll('#fleches-voies button')] });
+    gauche: el('bouton-gauche'), droite: el('bouton-droite') });
   jeu.hud = creerInterface();
   jeu.miniCarte = creerMiniCarte(el('mini-carte'), jeu.monde.ville, (adresse) => jeu.partie.guidage.choisir(adresse));
   pauseAutomatique(jeu);
