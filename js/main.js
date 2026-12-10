@@ -1,6 +1,6 @@
 // =========================================================
 // main.js — point d'entrée du jeu : démarrage et boucle de jeu.
-// M1 : charge les 19 modèles et affiche la ville de nuit (vues de contrôle de debogage.js).
+// M2 : charge les 19 modèles, crée la ville de nuit et le scooter qui la parcourt.
 // =========================================================
 
 import * as THREE from 'three';
@@ -11,7 +11,9 @@ import { chargerModeles } from './chargement.js';
 import { creerVille } from './ville.js';
 import { creerBatiments } from './batiments.js';
 import { creerReverberes } from './reverberes.js';
-import { creerVuesDebogage } from './debogage.js';
+import { creerJoueur } from './joueur.js';
+import { creerCameraJoueur } from './camera.js';
+import { creerVueDessus } from './debogage.js';
 
 // --- Afficher les erreurs à l'écran (sur téléphone, on ne voit pas la console) ---
 const zoneErreurs = document.getElementById('erreurs');
@@ -57,11 +59,13 @@ async function demarrer() {
     zoneInfos.textContent = TEXTES.chargement.progression(charges, total);
   });
 
-  // La ville de nuit et les vues de contrôle (provisoires, remplacées par la caméra du joueur en M2).
+  // La ville de nuit, le scooter, la caméra qui le suit, et la vue de contrôle (provisoire).
   const ville = creerVille(scene);
   const batiments = creerBatiments(scene, ville, modeles);
   creerReverberes(scene, ville);
-  const vues = creerVuesDebogage(scene, camera, ville);
+  const joueur = creerJoueur(scene, ville, modeles);
+  const cameraJoueur = creerCameraJoueur(camera, joueur);
+  const vueDessus = creerVueDessus(scene, ville);
 
   // --- La boucle de jeu : appelée environ 60 fois par seconde ---
   let tempsPrecedent = performance.now();
@@ -72,10 +76,12 @@ async function demarrer() {
     const delta = Math.max(0, Math.min((maintenant - tempsPrecedent) / 1000, CONFIG.PERF.deltaMax));
     tempsPrecedent = maintenant;
 
-    vues.animer(delta);
-    batiments.mettreAJour(vues.camera()); // une fois la caméra placée : on garde les immeubles qu'elle voit
-    renderer.render(scene, vues.camera());
-    mettreAJourInfos(renderer, maintenant, TEXTES.infos.vue(vues.nomVue()));
+    joueur.avancer(delta);
+    cameraJoueur.suivre(delta); // après le scooter : la caméra le suit là où il vient d'arriver
+    const cameraActive = vueDessus.active() ? vueDessus.camera : camera;
+    batiments.mettreAJour(cameraActive); // une fois la caméra placée : on garde les immeubles qu'elle voit
+    renderer.render(scene, cameraActive);
+    mettreAJourInfos(renderer, maintenant, TEXTES.infos.vue(vueDessus.active()));
 
     requestAnimationFrame(boucle);
   }

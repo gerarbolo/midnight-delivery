@@ -32,8 +32,7 @@ export function creerScene(canvas) {
     CONFIG.CAMERA.procheMin,
     CONFIG.CAMERA.loin,
   );
-  camera.position.set(0, 2, 5); // 2 m de haut, 5 m en arrière
-  camera.lookAt(0, 0.5, 0);
+  // Sa place est fixée à chaque image par camera.js, derrière le scooter.
 
   // --- Lumières de nuit ---
   // Lumière d'ambiance : bleu nuit venant du ciel, plus sombre venant du sol.

@@ -40,6 +40,7 @@ export const CONFIG = {
   // --- Joueur (F-010 à F-018) ---
   JOUEUR: {
     vitesse: 12,            // m/s (≈ 43 km/h, provisoire)
+    depart: { i: 0, j: 4, direction: 'est' }, // carrefour de départ (colonne, ligne) et direction (provisoire : dépôts en M3)
     dureeChangementVoie: 0.18, // s (DESIGN.md › Animations)
     vitesseFrein: 5,        // m/s en freinant (provisoire)
   },
@@ -76,6 +77,10 @@ export const CONFIG = {
     phare: '#FFF1D0',       // phares, blanc chaud
     feuArriere: '#E2384D',  // feux arrière (--feu-arriere)
     poteau: '#2A3242',      // poteaux des réverbères (à confirmer)
+    // Livreur (le casque prend la couleur « joueur ») :
+    veste: '#2E3A52',       // veste sombre du livreur (--veste)
+    pantalon: '#1C2230',    // pantalon, chaussures et gants (--pantalon)
+    peau: '#C68B67',        // visage (--peau)
   },
 
   // --- Réverbères (F-022) : fabriqués dans le code, leur lumière est une tache peinte au sol ---
@@ -87,8 +92,14 @@ export const CONFIG = {
     intensite: 0.45,        // force de la tache (0 = invisible, 1 = couleur pleine au centre)
   },
 
-  // --- Caméra ---
+  // --- Caméra 3e personne (F-016) : basse, juste derrière le scooter ---
   CAMERA: {
+    distanceDerriere: 4.5,  // m entre le scooter et la caméra
+    hauteur: 2.2,           // m au-dessus du sol
+    viseeDevant: 8,         // m : la caméra regarde ce point devant le scooter…
+    hauteurVisee: 1,        // m : …à cette hauteur
+    amorti: 0.13,           // s : temps de réaction dans les virages ; la caméra rattrape 95 %
+                            //   de son retard en 3 fois ce temps, soit 0,4 s (DESIGN.md › Animations)
     champDeVision: 60,      // degrés (angle vertical de la caméra)
     procheMin: 0.1,         // m : en dessous, rien n'est dessiné
     loin: 1000,             // m : au-delà, rien n'est dessiné. Assez loin pour voir le campanile

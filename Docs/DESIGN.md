@@ -48,6 +48,9 @@ Les valeurs de l'interface viennent du dossier initial (PDF) ; elles ont été *
 | `--verrou` | `#D5DEEA` | Ligne de verrou, plus claire que les tirets (choisie en M1.1, à confirmer) |
 | `--trottoir` | `#3B475C` | Trottoirs et pâtés de maisons, un peu plus clairs que l'asphalte (choisie en M1.1, à confirmer) |
 | `--poteau` | `#2A3242` | Poteaux des réverbères (choisie en M1.3, à confirmer) |
+| `--veste` | `#2E3A52` | Veste du livreur (choisie en M2.1, à confirmer) |
+| `--pantalon` | `#1C2230` | Pantalon, chaussures et gants du livreur (M2.1) |
+| `--peau` | `#C68B67` | Visage du livreur (M2.1) |
 | `--lumiere` | `#FFC56B` | Réverbères, fenêtres allumées, phares |
 | `--feu-arriere` | `#E2384D` | Feux arrière des voitures (assez sombre pour ne pas se confondre avec le rose danger) |
 | `--texte` | `#E8EEF6` | Texte principal |
@@ -180,7 +183,10 @@ Disposition du HUD en partie (maquette : `Design/maquette-hud.svg`) :
 - **Pièges** : une règle du type « tout ce qui contient *light* ou commence par *windows* » se trompe : `body_brick_red_light` est une brique *claire*, et `windows` de la camionnette sont ses vitres noires. Three.js retire aussi les points des noms (`scooter.headlight.lens` devient `scooterheadlightlens`).
 
 ### Livreur
-Personnage en blocs (cubes) fabriqué dans le code : casque cyan, veste sombre, posé sur le scooter. Il penche légèrement dans les virages.
+Personnage en blocs (cubes) fabriqué dans le code (`js/livreur.js`) : casque `--joueur` (cyan), veste `--veste`, pantalon `--pantalon`, visage `--peau`. Assis sur la selle, buste penché de 17° vers l'avant, bras tendus jusqu'aux poignées, pieds sur le plancher. Vu de derrière, on voit surtout le casque cyan au-dessus du coffre de livraison : c'est le repère du joueur. Il penchera légèrement dans les virages (M2.3).
+
+### Caméra
+Basse, juste derrière le scooter, comme dans la référence `Design/reference-camera-3e-personne.jpg` : 2,2 m de haut, 4,5 m derrière, elle vise un point à 1 m de haut, 8 m devant. Le scooter occupe le bas de l'écran, au centre, et laisse voir la rue loin devant. Réglages dans `CONFIG.CAMERA`.
 
 ### Icônes d'interface
 Dessinées en SVG dans le code (pause, son, flèches, symboles ● ▲ ■ ◆), trait épais, coins arrondis.

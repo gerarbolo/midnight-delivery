@@ -204,8 +204,12 @@ function preparerGeometrie(piece) {
   return geometrie;
 }
 
-/** Remplit l'attribut « color » : chaque sommet reçoit la couleur de sa pièce. */
-function colorerSommets(geometrie, couleur) {
+/**
+ * Remplit l'attribut « color » : chaque sommet reçoit la couleur de sa pièce.
+ * Exportée pour les objets fabriqués dans le code (livreur.js), qui utilisent les mêmes matériaux.
+ * @param {THREE.Color} couleur
+ */
+export function colorerSommets(geometrie, couleur) {
   const nombre = geometrie.attributes.position.count;
   const couleurs = new Float32Array(nombre * 3);
   for (let i = 0; i < nombre; i++) {

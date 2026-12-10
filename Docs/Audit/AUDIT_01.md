@@ -217,7 +217,7 @@ Les 5 lots ont été appliqués le jour même, à la demande du développeur. Ap
 | Constats | État |
 |---|---|
 | BUG-01 à BUG-06, MORT-02, DUP-01, TAI-01, TAI-03, COM-01 à COM-03, CLA-01 à CLA-03 | ✅ Corrigés |
-| MORT-01, TAI-02 | ⏳ Prévus en M2 (caméra du joueur, suppression de `debogage.js`) |
+| MORT-01, TAI-02 | ✅ Traités en M2.1 : position de départ de la caméra retirée de `scene.js` ; `debogage.js` réduit à la vue de dessus (`creerVueDessus`, 37 lignes) |
 | FAC-01 | ⏳ Prévu en M3.3 (trafic) |
 | MORT-03 | ⏳ À revoir à l'audit de M5 |
 

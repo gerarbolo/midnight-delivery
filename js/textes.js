@@ -16,7 +16,7 @@ export const TEXTES = {
     // Panneau de contrôle en haut à gauche (développement)
     ligne: (revision, ips, dessins, triangles) =>
       `Three.js r${revision} · ${ips} images/s · ${dessins} dessins · ${triangles} triangles`,
-    vue: (nom) => `Vue : ${nom} (toucher l'écran ou touche V pour changer)`,
+    vue: (dessus) => `Vue : ${dessus ? 'dessus' : 'joueur'} (touche V pour changer)`,
   },
 
   erreur: (message) => `Erreur : ${message}`,

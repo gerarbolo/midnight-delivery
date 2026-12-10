@@ -19,15 +19,15 @@ Lire `Docs/ARCHITECTURE.md`, `Docs/MILESTONES.md` et `js/config.js` avant de cod
 - **Pas d'outil de compilation** : modules ES natifs, Three.js r180 copié dans `lib/three/` (ne pas changer de version, ne rien charger depuis Internet).
 - **Pièces lumineuses des modèles** : listées par leur **nom exact** dans `CONFIG.MODELES`, jamais par une règle automatique. Three.js retire les points des noms (pièges P-10 et P-11 de `Docs/KNOWLEDGES.md`).
 - **Budget téléphone** : moins de ~150 dessins et ~300 000 triangles par image au niveau de la rue. Les objets répétés sont des `InstancedMesh` ; les immeubles sont triés à chaque image (piège P-12).
-- **Fichier provisoire** : `js/debogage.js` (vues « dessus » et « rue », remplacé par la caméra du joueur en M2).
+- **Fichier provisoire** : `js/debogage.js` (vue « dessus » sur la touche V, à supprimer pour le rendu en M5).
 
 ## Vérifier son travail
 - **Serveur local**, depuis le dossier `Jeux` : `python3 -m http.server 8080`. Ouvrir `index.html` en double-clic ne marche pas.
 - **Sur téléphone** (même Wi-Fi) : `http://<adresse du Mac>:8080`, adresse donnée par `ipconfig getifaddr en0`.
 - **Sans téléphone** : Chrome sans fenêtre sur un serveur local, par exemple
-  `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1280,640 --virtual-time-budget=20000 --screenshot=capture.png "http://127.0.0.1:8080/?vue=rue"`.
+  `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1280,640 --virtual-time-budget=20000 --screenshot=capture.png "http://127.0.0.1:8080/"`.
   Le panneau en haut à gauche donne images/s, dessins et triangles ; `--dump-dom` montre les erreurs (`#erreurs`).
-- **Adresse utile** : `?vue=rue` (démarrer au niveau de la rue).
+- **Adresse utile** : `?vue=dessus` (démarrer avec la ville vue d'avion ; la touche V change de vue).
 - Les fichiers temporaires de test vont dans le dossier de brouillon de la session, jamais dans le projet.
 
 ## Git et publication

@@ -9,7 +9,7 @@ Dernière mise à jour : 2026-12-09
 |---|---|---|---|---|---|
 | M0 | Fondations : projet, Three.js, modèles, mise en ligne | F-100 | 3/3 | 🔍 fait avec M1 ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
 | M1 | La ville de nuit | F-020, F-021, F-022, F-024, F-025, F-101 | 3/3 | 🔍 fait ([AUDIT_01](Audit/AUDIT_01.md)) | ✅ |
-| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 0/4 | | 📝 |
+| M2 | Conduite sur rails | F-010 à F-017, F-023, F-102 | 1/4 | | 🚧 |
 | M3 | Boucle de livraison | F-001, F-002, F-030 à F-034, F-040 à F-043, F-050, F-065 | 0/4 | | 📝 |
 | M4 | Interface et guidage | F-036, F-060 à F-064, F-066, F-067, F-110, F-111 | 0/3 | | 📝 |
 | M5 | Écrans, téléphone et rendu de la formation | F-003, F-004, F-005, F-051, F-056, F-070 à F-076, F-103, F-104 | 0/4 | 🔍 | 📝 |
@@ -131,14 +131,14 @@ Correspondance avec les couches du briefing : **couche 1 = M0 à M5**, couche 2 
 **Dépend de** : M1
 **Fonctionnalités** : F-010 à F-017, F-023, F-102
 
-### M2.1 — Scooter sur rails et caméra · 📝
+### M2.1 — Scooter sur rails et caméra · ✅
 - **Fonctionnalités** : F-010, F-016, F-023
 - **Tâches** :
-  - [ ] `joueur.js` : position sur le graphe (rue, distance, voie), avance automatique
-  - [ ] Caméra 3e personne basse derrière le scooter, amortie
-  - [ ] `livreur.js` : livreur en blocs sur le scooter
+  - [x] `joueur.js` : position sur le graphe (rue, distance, voie), avance automatique
+  - [x] Caméra 3e personne basse derrière le scooter, amortie (`camera.js`)
+  - [x] `livreur.js` : livreur en blocs sur le scooter
 - **Critère de fin** : le scooter roule tout droit dans une rue et la caméra le suit sans à-coups.
-- **Terminée le** : —
+- **Terminée le** : 2026-12-10. Simulation de 5 minutes de conduite (dont des images lentes de 0,1 s) : le scooter va exactement à 12 m/s, ne sort jamais des routes, et en ligne droite la caméra le suit à la même vitesse, sans à-coup. Provisoire jusqu'à M2.3 : au carrefour, tout droit sinon à droite (le scooter fait le tour de la ville), virage instantané que la caméra adoucit en 0,4 s. Vue du joueur : 25 dessins, 157 000 à 171 000 triangles, sans erreur ; ville identique à la référence. `debogage.js` réduit à la vue de dessus (touche V, `?vue=dessus`) ; MORT-01 et TAI-02 de l'audit traités. Mesure sur téléphone : à faire.
 
 ### M2.2 — Changer de voie · 📝
 - **Fonctionnalités** : F-011, F-012, F-102

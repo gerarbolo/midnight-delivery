@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-12-09
 
-> **État** : M1 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
+> **État** : M2.1 terminée (10 déc. 2026) : existent `index.html`, `css/style.css`, `js/main.js`, `js/scene.js`, `js/config.js`, `js/textes.js`, `js/chargement.js`, `js/ville.js`, `js/batiments.js`, `js/reverberes.js`, `js/joueur.js`, `js/livreur.js`, `js/camera.js`, `js/debogage.js` (provisoire), `lib/three/` et les 19 modèles dans `assets/modeles/`. Le reste du document décrit l'architecture **cible**, tirée du briefing, et sera corrigé au fil de la construction.
 
 ## Vue d'ensemble
 Midnight Delivery est un jeu d'arcade 3D pour téléphone, en paysage, qui tourne dans le navigateur. Il est écrit en JavaScript, sans moteur de jeu, avec la bibliothèque Three.js pour la 3D. Le même code sert trois cibles : le navigateur (pour tester), la version web installable (PWA, hébergée sur GitHub Pages) et plus tard les applications Android et iPhone via Capacitor.
@@ -49,8 +49,9 @@ Jeux/
 │   ├── config.js           # TOUS les réglages (vitesses, durées, points, couleurs)
 │   ├── textes.js           # TOUS les textes affichés (français)
 │   ├── chargement.js       # chargement des .glb, barre de progression, échelle, fusion
-│   ├── debogage.js         # PROVISOIRE (M1) : vues de contrôle « dessus » et « rue », remplacé par la caméra du joueur en M2
-│   ├── scene.js            # moteur de rendu, caméra 3e personne, lumières, brouillard
+│   ├── debogage.js         # PROVISOIRE : vue de contrôle « dessus » (touche V), à supprimer en M5
+│   ├── scene.js            # moteur de rendu, caméra, lumières, brouillard
+│   ├── camera.js           # caméra 3e personne qui suit le scooter, amortie dans les virages
 │   ├── ville.js            # grille 8×8, graphe des rues, routes, trottoirs, marquages
 │   ├── batiments.js        # placement des immeubles (graine fixe), campanile, cafés, tri des immeubles visibles
 │   ├── reverberes.js       # réverbères fabriqués dans le code, lumière simulée au sol
@@ -136,10 +137,10 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Utilisé par** : `ville.js`, `joueur.js`, `trafic.js`, `missions.js`
 - **Points d'attention** : un immeuble passe de ~35 dessins par image à 2 (corps + fenêtres). Sans cela, 8 × 8 carrefours dépassent largement ce qu'un téléphone supporte. Les pièces en miroir (échelle négative) ont leurs triangles remis à l'endroit après fusion. Une pièce lumineuse introuvable affiche un avertissement dans la console.
 
-### debogage.js — vues de contrôle (provisoire)
-- **Rôle** : deux vues de la ville, sans joueur. « dessus » : caméra orthographique (sans perspective) qui cadre toute la ville, brouillard coupé. « rue » : la caméra du jeu roule au milieu de la rue centrale à la vitesse du scooter, avec le brouillard. Toucher l'écran ou la touche V change de vue ; `?vue=rue` démarre dans la rue.
-- **Fonction** : `creerVuesDebogage(scene, camera, ville)` renvoie `animer(delta)`, `camera()` (la caméra à utiliser pour dessiner) et `nomVue()`.
-- **Durée de vie** : remplacé par la caméra 3e personne en M2.1.
+### debogage.js — vue de contrôle (provisoire)
+- **Rôle** : la ville entière vue d'avion : caméra orthographique (sans perspective) qui cadre toute la ville, brouillard coupé. La touche V passe de la caméra du joueur à cette vue ; `?vue=dessus` démarre dans cette vue. Pas de toucher sur téléphone : en M2.2, le toucher sert à conduire.
+- **Fonction** : `creerVueDessus(scene, ville)` renvoie `active()` (vrai si la vue de dessus est affichée) et `camera`.
+- **Durée de vie** : à supprimer pour le rendu (M5). La vue « rue » de M1 a été remplacée par la caméra du joueur en M2.1.
 
 ### reverberes.js — les réverbères
 - **Rôle** : place 2 réverbères par rue (un de chaque côté, au tiers et aux deux tiers, en quinconce) et les dessine en 3 `InstancedMesh` : poteaux (Lambert), lanternes (Basic, brillent), taches de lumière au sol.
@@ -148,7 +149,7 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Dépend de** : `ville.js` (`repereDeRue`), `scene.js` (`reglerBrouillard`), `config.js` (`REVERBERES`), `BufferGeometryUtils`
 
 ### scene.js — rendu
-- **Rôle** : crée le moteur de rendu, la caméra 3e personne, les lumières de nuit et le brouillard.
+- **Rôle** : crée le moteur de rendu, la caméra (placée ensuite par `camera.js`), les lumières de nuit et le brouillard.
 - **Fonctions** : `creerScene(canvas)` ; `reglerBrouillard(materiau, { maximum, versNoir })` retouche le calcul du brouillard d'un matériau (part de brouillard plafonnée pour le campanile ; extinction vers le noir pour les taches de lumière).
 - **Points d'attention** : densité de pixels plafonnée (`PERF.pixelRatioMax`, ex. 1,5) ; la caméra voit loin (`CAMERA.loin`) pour le campanile, mais `batiments.js` ne dessine pas les immeubles cachés par le brouillard ; ombres coupées ou limitées au scooter.
 
@@ -180,9 +181,23 @@ L'écran « Tournez votre téléphone » se superpose à n'importe quel état qu
 - **Points d'attention** : les immeubles identiques sont dessinés en une fois (`InstancedMesh`). La disposition est tirée au hasard avec une graine fixe, pour que la ville soit la même à chaque partie (on apprend la carte).
 
 ### joueur.js — scooter sur rails
-- **Rôle** : position du scooter sur le graphe (segment courant + distance parcourue + voie), changement de voie en douceur, verrou de virage, demi-tour en bord de ville, frein, turbo.
-- **Dépend de** : `ville.js`, `commandes.js`, `livreur.js`, `config.js`
-- **Points d'attention** : la direction est enregistrée au passage de la ligne de verrou, puis appliquée au carrefour, quelle que soit la voie à ce moment-là.
+- **Rôle** : position du scooter sur le graphe, avance automatique ; à venir : changement de voie en douceur (M2.2), verrou de virage et demi-tour en bord de ville (M2.3), frein (M2.4), turbo (M7).
+- **Position** : le carrefour qu'on vient de quitter, la direction prise (`nord`, `est`, `sud`, `ouest`), la distance parcourue depuis ce carrefour (m) et la voie (-1 gauche, 0 milieu, +1 droite). Le scooter est placé au milieu de la route, décalé de `voie × largeurVoie` vers sa droite, et tourné vers sa direction (le modèle regarde vers +z).
+- **Fonction** : `creerJoueur(scene, ville, modeles)` renvoie `objet` (le scooter, avec le livreur en enfant) et `avancer(delta)`.
+- **Provisoire (M2.1)** : au carrefour, `choisirDirection` prend tout droit, sinon à droite, sinon à gauche, sinon demi-tour : le scooter fait le tour de la ville. Le virage est instantané (un quart de tour d'un coup) ; l'arc de cercle arrive en M2.3.
+- **Dépend de** : `ville.js` (`DIRECTIONS`, `noeudEn`), `chargement.js` (`creerObjet`), `livreur.js`, `config.js` (`JOUEUR.depart`, `JOUEUR.vitesse`) ; plus tard `commandes.js`.
+- **Points d'attention** : la direction est enregistrée au passage de la ligne de verrou, puis appliquée au carrefour, quelle que soit la voie à ce moment-là (M2.3). Au carrefour, la distance qui dépasse est reportée sur la rue suivante (`while` : une image très lente peut faire passer deux carrefours).
+
+### livreur.js — le livreur en blocs
+- **Rôle** : fabrique le livreur dans le code : 14 pavés colorés (bassin, buste penché, tête, casque cyan, cuisses, tibias, chaussures, bras tendus jusqu'aux poignées, gants), fusionnés en un seul objet avec des couleurs de sommets (un seul dessin, matériau `MATERIAUX.corps`).
+- **Fonction** : `creerLivreur()` renvoie un `Mesh` placé dans le repère du scooter (selle à 0,81 m, poignées à ±0,37 m, mesurées en M2.1), à ajouter en enfant du scooter.
+- **Dépend de** : `chargement.js` (`MATERIAUX`, `colorerSommets`), `config.js` (`COULEURS.veste`, `pantalon`, `peau`, `joueur`), `BufferGeometryUtils`
+
+### camera.js — caméra 3e personne
+- **Rôle** : place la caméra du jeu derrière le scooter, basse (`CAMERA.hauteur`), à `CAMERA.distanceDerriere`, et la fait regarder un point devant lui (`viseeDevant`, `hauteurVisee`).
+- **Amorti** : seul l'angle de la caméra est amorti ; il rattrape celui du scooter d'une part `1 − e^(−delta / amorti)` de son retard à chaque image (la même douceur à 30 ou 60 images/s), par le chemin le plus court. La position suit le scooter sans retard : en ligne droite, la caméra ne flotte pas.
+- **Fonction** : `creerCameraJoueur(camera, joueur)` renvoie `suivre(delta)`, à appeler après `joueur.avancer(delta)`.
+- **Dépend de** : `config.js` (`CAMERA`)
 
 ### commandes.js — entrées
 - **Rôle** : traduit le toucher et le clavier en **intentions** (`voieGauche`, `voieDroite`, `freiner`, `turbo`, `pause`). Le reste du jeu ne lit que ces intentions.
@@ -219,6 +234,9 @@ flowchart LR
   MAIN --> SC[scene.js]
   MAIN --> V[ville.js]
   MAIN --> J[joueur.js]
+  MAIN --> CAM[camera.js]
+  J -- scooter --> CAM
+  L[livreur.js] --> J
   MAIN --> T[trafic.js]
   MAIN --> M[missions.js]
   MAIN --> UI[interface.js]
@@ -272,9 +290,11 @@ Une image de jeu (environ 1/60 s) :
 | 2026-12-09 | Brouillard de 20 à 90 m (au lieu de 10 à 60) | Avec des rues de 50 m, il faut voir le carrefour suivant pour choisir sa voie avant la ligne de verrou ; pire cas mesuré : 179 000 triangles d'immeubles | 60 m (carrefour suivant caché), 110 m (230 000 triangles, trop près du budget) |
 | 2026-12-09 | Réverbères en lumière simulée (tache au sol additive) | Des centaines de vraies lampes sont impossibles sur téléphone | Quelques vraies lampes qui suivent le joueur (plus complexe, à garder pour plus tard si besoin) |
 | 2026-12-09 | Tri des immeubles visibles fait par le jeu, à chaque image | Un `InstancedMesh` est dessiné en entier dès qu'un exemplaire est visible (2 millions de triangles) | Découper la ville en quartiers fusionnés (beaucoup plus de mémoire) |
+| 2026-12-10 | Caméra : seul l'angle est amorti, la position suit le scooter sans retard | En ligne droite, la caméra reste exactement à la même place derrière le scooter (pas de flottement) ; dans un virage, elle tourne en ~0,4 s | Amortir aussi la position (le scooter s'éloigne puis se rapproche à chaque accélération) ; caméra rigide (virages brutaux, mal de mer) |
+| 2026-12-10 | Livreur fusionné en un seul objet, enfant du scooter | Un seul dessin de plus ; il suit le scooter sans calcul | Un objet par membre (14 dessins), modèle 3D externe (aucun dans les ressources) |
 
 ## À préciser
-- Vitesse du scooter, longueur des rues et largeur des voies : à fixer en M2 (valeurs de départ dans `config.js`).
+- Vitesse du scooter (12 m/s) et réglages de la caméra : à régler en jouant sur téléphone en M2.4.
 - Vespa : 14 696 triangles, trois fois plus que le scooter ; à alléger si le téléphone ralentit avec elle.
 - Le scooter du joueur mesure 0,74 × 1,45 × 2,20 m (mesuré en M0.2, fanion compris) et regarde vers +z comme les autres. Le fanion peut être gardé (repère visuel) ou masqué (`masquer` dans `config.js`).
 - `Building 2` (palais vénitien) contient un morceau de canal et des poteaux d'amarrage (`canal`, `mooring_poles`) : à masquer ou à placer en bord d'eau.
@@ -282,4 +302,4 @@ Une image de jeu (environ 1/60 s) :
 - Copie de Lato en local (`assets/polices/`) ou police système en repli.
 - **Deux lignes de verrou par rue** (une par sens), à 19,5 m l'une de l'autre avec des rues de 50 m : en roulant, on croise d'abord celle de l'autre sens. À trancher en M2.3 en conduisant : n'éclairer que la prochaine ligne utile, la dessiner en dents de requin tournées vers le joueur, ou allonger les rues.
 - **Pub très fréquent** : le pub (`immeuble5`, le plus étroit) sert souvent à combler la fin des rangées : 112 pubs sur 462 bâtiments. À équilibrer si la ville paraît répétitive (poids par immeuble dans `config.js`).
-- **iPhone à 30 images/s** (Android à 60) dans la vue « rue », mesuré le 10 déc. : pile au seuil. Vérifier d'abord que le mode « Économie d'énergie » de l'iPhone est coupé (il bloque Safari à 30 images/s). Si le scooter et le trafic le font passer sous 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.
+- **iPhone à 30 images/s** (Android à 60) au niveau de la rue, mesuré le 10 déc. (avant le scooter) : pile au seuil. Vérifier d'abord que le mode « Économie d'énergie » de l'iPhone est coupé (il bloque Safari à 30 images/s). Si le scooter et le trafic le font passer sous 30 : brouillard ramené à 75 m, puis densité de pixels à 1,25.
